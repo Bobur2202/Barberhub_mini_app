@@ -7,8 +7,10 @@ from pydantic import BaseModel, Field
 class AppointmentStatus(str, Enum):
     pending = "pending"
     accepted = "accepted"
+    in_progress = "in_progress"
     completed = "completed"
     cancelled = "cancelled"
+    no_show = "no_show"
 
 
 class Service(BaseModel):
@@ -132,6 +134,7 @@ class Appointment(BaseModel):
     multi_person_details: Optional[dict] = None
     queue_status: str = "waiting"
     estimated_wait_minutes: Optional[int] = 20
+    group_id: Optional[str] = None
 
 
 DEFAULT_PLATFORM_SETTINGS = {

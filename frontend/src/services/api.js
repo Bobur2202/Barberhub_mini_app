@@ -56,6 +56,19 @@ export async function getBarbers(query = '') {
 /**
  * 2. Mijoz yangi navbat bron qilishi
  */
+export async function getBarberAvailability(barberId, { date, serviceId, companionServiceId = null }) {
+  const params = new URLSearchParams({
+    date,
+    service_id: serviceId,
+  });
+  if (companionServiceId) {
+    params.set('companion_service_id', companionServiceId);
+  }
+  return apiFetch(`/barbers/${encodeURIComponent(barberId)}/availability?${params.toString()}`, {
+    method: 'GET',
+  });
+}
+
 export async function createAppointment(appointmentPayload) {
   return apiFetch('/appointments', {
     method: 'POST',

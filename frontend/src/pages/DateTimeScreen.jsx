@@ -1,7 +1,17 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Calendar, Clock, Check, Users, UserPlus, AlertCircle, Sparkles, Sun, Sunrise, Moon } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Calendar, Clock, Check, Users, UserPlus, AlertCircle, Sparkles, Sun, Sunrise, Moon, RefreshCw } from 'lucide-react';
 import { getTranslatedServiceName } from '../data/serviceTranslations';
+import { getBarberAvailability } from '../services/api';
 import { hapticFeedback } from '../utils/haptics';
+
+function addMinutesToHHMM(hhmm, minutes) {
+  if (!hhmm || !hhmm.includes(':')) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  const total = h * 60 + m + minutes;
+  const nh = Math.floor(total / 60) % 24;
+  const nm = total % 60;
+  return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
+}
 
 export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack, onContinue }) {
   // Generate next 7 days dynamically
@@ -31,10 +41,11 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
       const dayName = (dayNames[lang] || dayNames.uz)[dayIdx];
       const monthName = (monthNames[lang] || monthNames.uz)[d.getMonth()];
       const dateNum = d.getDate();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const dateStr = `${yyyy}-${mm}-${dd}`;
 
-      // Check if this day is a day off:
-      // i === 0 (today) and !isWorkingToday -> day off
-      // or if uzKey is in daysOff list
       const isDayOff = (i === 0 && !isWorkingToday) || daysOff.includes(uzKey);
 
       days.push({
@@ -43,6 +54,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
         uzKey: uzKey,
         dayName: i === 0 ? (lang === 'ru' ? 'Сегодня' : lang === 'en' ? 'Today' : 'Bugun') : dayName,
         dateNum: dateNum,
+        dateStr: dateStr,
         full: `${dateNum}-${monthName}, ${dayName}`,
         isDayOff: isDayOff,
       });
@@ -54,67 +66,70 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
   // Default selected day: first day that is not day off, otherwise day 0
   const initialDay = daysList.find(d => !d.isDayOff) || daysList[0];
   const [selectedDay, setSelectedDay] = useState(initialDay);
-
-  // Generate time slots based on barber's set working hours (e.g. 09:00 - 22:00)
-  const generateTimeSlots = () => {
-    const startStr = barber?.workHours?.start || "09:00";
-    const endStr = barber?.workHours?.end || "22:00";
-
-    const [startH, startM] = startStr.split(':').map(Number);
-    const [endH, endM] = endStr.split(':').map(Number);
-
-    const startMinutes = (startH || 9) * 60 + (startM || 0);
-    const endMinutes = (endH || 22) * 60 + (endM || 0);
-
-    // Tushlik / Tanaffus vaqti hisobi
-    const breakData = barber?.breakTime || barber?.break_time;
-    let breakStartMin = -1;
-    let breakEndMin = -1;
-    if (breakData && breakData.enabled !== false && breakData.start && breakData.end) {
-      const [bsh, bsm] = breakData.start.split(':').map(Number);
-      const [beh, bem] = breakData.end.split(':').map(Number);
-      breakStartMin = (bsh || 13) * 60 + (bsm || 0);
-      breakEndMin = (beh || 14) * 60 + (bem || 0);
-    }
-
-    const slots = [];
-    let current = startMinutes;
-    let idx = 0;
-
-    while (current + 35 <= endMinutes) {
-      const h = Math.floor(current / 60);
-      const m = current % 60;
-      const timeFormatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-
-      // Tushlik oralig'iga tushishini tekshirish
-      const isBreak = breakStartMin !== -1 && current >= breakStartMin && current < breakEndMin;
-      // Simulate occasional booked slots
-      const isBooked = !isBreak && (idx === 1 || idx === 5 || idx === 9);
-
-      slots.push({
-        time: timeFormatted,
-        status: isBreak ? 'break' : isBooked ? 'booked' : 'available'
-      });
-
-      current += 45; // 45-minute slots
-      idx++;
-    }
-
-    return slots.length > 0 ? slots : [
-      { time: '09:00', status: 'available' },
-      { time: '10:00', status: 'booked' },
-      { time: '11:00', status: 'available' },
-      { time: '14:00', status: 'available' },
-      { time: '15:00', status: 'available' },
-      { time: '16:00', status: 'available' },
-      { time: '18:00', status: 'available' },
-      { time: '20:00', status: 'available' }
-    ];
-  };
-
-  const timeSlots = generateTimeSlots();
+  const [timeSlots, setTimeSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(true);
+  const [slotsError, setSlotsError] = useState(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [selectedTime, setSelectedTime] = useState(null);
   const [timePeriodFilter, setTimePeriodFilter] = useState('all'); // 'all' | 'morning' | 'afternoon' | 'evening'
+
+  // 👨‍👦 Multi-person Booking State
+  const [isMultiPerson, setIsMultiPerson] = useState(false);
+  const [companionType, setCompanionType] = useState('child'); // 'child' | 'friend'
+
+  // Companion details
+  const companionPrice = companionType === 'child' ? 40000 : service.price;
+  const companionTitle = companionType === 'child' ? (t.companion_son || "👶 O'g'lim (Bola)") : (t.companion_friend || "🙋‍♂️ Do'stim / Akam");
+  const companionService = companionType === 'child' ? (t.companion_son_service || "Bolalar soch turmagi") : getTranslatedServiceName(service.name, lang);
+  const companionServiceObj = isMultiPerson
+    ? (barber?.services || []).find((s) =>
+        companionType === 'child'
+          ? (s.name || '').toLowerCase().includes('bola') || (s.name || '').toLowerCase().includes('child')
+          : s.id === service.id
+      ) || service
+    : null;
+
+  useEffect(() => {
+    let active = true;
+    if (!barber?.id || !selectedDay?.dateStr || !service?.id) {
+      setTimeSlots([]);
+      setSlotsLoading(false);
+      return;
+    }
+
+    setSlotsLoading(true);
+    setSlotsError(null);
+    getBarberAvailability(barber.id, {
+      date: selectedDay.dateStr,
+      serviceId: service.id,
+      companionServiceId: isMultiPerson ? companionServiceObj?.id || service.id : null,
+    })
+      .then((res) => {
+        if (!active) return;
+        const slots = Array.isArray(res?.slots) ? res.slots : [];
+        setTimeSlots(slots);
+        setSelectedTime((prev) => (prev && slots.some((s) => s.time === prev && s.status === 'available') ? prev : null));
+      })
+      .catch((err) => {
+        if (!active) return;
+        setSlotsError(
+          err?.message ||
+            (lang === 'ru'
+              ? 'Не удалось загрузить свободное время'
+              : lang === 'en'
+              ? 'Failed to load available slots'
+              : "Bo'sh vaqtlarni yuklab bo'lmadi")
+        );
+        setTimeSlots([]);
+      })
+      .finally(() => {
+        if (active) setSlotsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [barber?.id, selectedDay?.dateStr, service?.id, isMultiPerson, companionServiceObj?.id, reloadTick, lang]);
 
   // Smart Slot Grouping (🌅 Ertalab, ☀️ Kunduz, 🌙 Kechqurun)
   const morningSlots = timeSlots.filter((s) => {
@@ -138,34 +153,11 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
     ? eveningSlots
     : timeSlots;
 
-  // 👨‍👦 Multi-person Booking State
-  const [isMultiPerson, setIsMultiPerson] = useState(false);
-  const [companionType, setCompanionType] = useState('child'); // 'child' | 'friend'
+  const serviceDuration = Number(service?.duration_min || service?.duration || 30);
+  const secondSlot = isMultiPerson && selectedTime ? addMinutesToHHMM(selectedTime, serviceDuration) : null;
+  const multiPersonError = '';
 
-  // Companion details
-  const companionPrice = companionType === 'child' ? 40000 : service.price;
-  const companionTitle = companionType === 'child' ? (t.companion_son || "👶 O'g'lim (Bola)") : (t.companion_friend || "🙋‍♂️ Do'stim / Akam");
-  const companionService = companionType === 'child' ? (t.companion_son_service || "Bolalar soch turmagi") : getTranslatedServiceName(service.name, lang);
-
-  // Find consecutive slot if multi-person is active
-  const selectedIndex = timeSlots.findIndex((s) => s.time === selectedTime);
-  let secondSlot = null;
-  let multiPersonError = '';
-
-  if (isMultiPerson && selectedTime && selectedIndex !== -1) {
-    const nextSlot = timeSlots[selectedIndex + 1];
-    if (!nextSlot || nextSlot.status !== 'available') {
-      multiPersonError = lang === 'ru'
-        ? "Требуется 2 последовательных свободных времени. Следующий слот занят или на перерыве. Выберите другое время."
-        : lang === 'en'
-        ? "Requires 2 consecutive available slots. The next slot is booked or on break. Please choose another time."
-        : "Ketma-ket 2 ta bo'sh vaqt kerak. Ushbu soatdan keyingi vaqt band yoki tushlik. Boshqa vaqtni tanlang.";
-    } else {
-      secondSlot = nextSlot.time;
-    }
-  }
-
-  const isContinueDisabled = !selectedTime || (isMultiPerson && (!secondSlot || !!multiPersonError));
+  const isContinueDisabled = !selectedTime || slotsLoading || !!slotsError || (isMultiPerson && !secondSlot);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] pb-32 max-w-md mx-auto text-slate-900 dark:text-white">
@@ -373,7 +365,29 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
           </span>
         </div>
 
-        {selectedDay.isDayOff ? (
+        {slotsLoading ? (
+          <div className="grid grid-cols-3 gap-2.5">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-12 rounded-xl bg-gray-200/70 dark:bg-slate-800/70 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : slotsError ? (
+          <div className="bg-red-50 dark:bg-red-950/40 rounded-2xl p-5 text-center border border-red-200 dark:border-red-900 my-2">
+            <AlertCircle className="w-7 h-7 text-red-500 mx-auto mb-2" />
+            <p className="text-xs font-semibold text-red-700 dark:text-red-300 mb-3">{slotsError}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{lang === 'ru' ? 'Повторить' : lang === 'en' ? 'Retry' : 'Qayta urinish'}</span>
+            </button>
+          </div>
+        ) : selectedDay.isDayOff || (timeSlots.length > 0 && timeSlots.every((s) => s.status === 'day_off')) ? (
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center shadow-sm border border-red-100 dark:border-red-950/50 my-2">
             <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-3">
               <Clock className="w-6 h-6" />
@@ -421,6 +435,8 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
               {displayedSlots.map((slot, idx) => {
                 const isBreak = slot.status === 'break';
                 const isBooked = slot.status === 'booked';
+                const isPast = slot.status === 'past' || slot.status === 'day_off';
+                const isDisabled = slot.status !== 'available';
                 const isFirstSelected = selectedTime === slot.time;
                 const isSecondSelected = isMultiPerson && secondSlot === slot.time;
                 const isSelected = isFirstSelected || isSecondSelected;
@@ -432,7 +448,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                 return (
                   <button
                     key={idx}
-                    disabled={isBooked || isBreak}
+                    disabled={isDisabled}
                     onClick={() => {
                       hapticFeedback.selection();
                       setSelectedTime(slot.time);
@@ -442,6 +458,8 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                         ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-800/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 cursor-not-allowed opacity-80'
                         : isBooked
                         ? 'bg-gray-200/60 dark:bg-slate-800/60 text-gray-400 dark:text-slate-500 line-through cursor-not-allowed border border-transparent'
+                        : isPast
+                        ? 'bg-gray-100/70 dark:bg-slate-900/40 text-gray-300 dark:text-slate-600 cursor-not-allowed opacity-50 border border-transparent'
                         : isFirstSelected
                         ? 'bg-brand-blue dark:bg-amber-500 text-white dark:text-slate-950 shadow-md shadow-blue-900/25 dark:shadow-amber-500/25 ring-2 ring-brand-blue/30 dark:ring-amber-400/40 scale-[1.02]'
                         : isSecondSelected

@@ -28,6 +28,8 @@ export default function ConfirmScreen({
   const [nameTouched, setNameTouched] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [isConflictError, setIsConflictError] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [confirmedData, setConfirmedData] = useState(null);
 
@@ -79,13 +81,15 @@ export default function ConfirmScreen({
   const totalPrice = dateTime.totalPrice || (service.price + (dateTime.secondPrice || 0));
 
   const handleBooking = async () => {
-    if (!canSubmit) {
+    if (!canSubmit || isSubmitting) {
       setPhoneTouched(true);
       setNameTouched(true);
       return;
     }
 
     setIsSubmitting(true);
+    setSubmitError(null);
+    setIsConflictError(false);
 
     // Telefon va ismni keyingi safar qayta yozmaslik uchun saqlab qo'yamiz
     try {
@@ -93,18 +97,20 @@ export default function ConfirmScreen({
       localStorage.setItem('barberhub_client_name', clientName);
     } catch (e) {}
 
+    const normalizedPhone = phoneNumber.replace(/\s+/g, '');
+    const isoDate = dateTime.day?.dateStr || new Date().toISOString().slice(0, 10);
+
     const payload = {
       barber_id: barber.id,
       barber_name: barber.name,
       barber_avatar: barber.avatar,
-      barber_phone: barber.phone || "+998 90 123 45 67",
+      barber_phone: barber.phone || "+998901234567",
       service_id: service.id,
       service_name: service.name,
       price: totalPrice,
       client_name: clientName.trim(),
-      client_phone: phoneNumber,
-      client_telegram_id: window.Telegram?.WebApp?.initDataUnsafe?.user?.id || null,
-      date_str: dateTime.day?.full || `${dateTime.day?.dateNum}-Noyabr`,
+      client_phone: normalizedPhone,
+      date_str: isoDate,
       time_slot: dateTime.time,
       is_multi_person: isMulti,
       multi_person_details: isMulti ? {
@@ -119,14 +125,33 @@ export default function ConfirmScreen({
 
     try {
       const result = await createAppointment(payload);
-      setConfirmedData(result || payload);
-    } catch (err) {
-      console.error('Booking xatosi:', err);
-      setConfirmedData(payload);
-    } finally {
-      setIsSubmitting(false);
+      setConfirmedData(result);
       hapticFeedback.notification('success');
       setShowSuccessModal(true);
+    } catch (err) {
+      console.error('Booking xatosi:', err);
+      hapticFeedback.notification('error');
+      if (err?.status === 409) {
+        setIsConflictError(true);
+        setSubmitError(
+          lang === 'ru'
+            ? 'Это время только что заняли или оно недоступно. Пожалуйста, выберите другое время.'
+            : lang === 'en'
+            ? 'This slot was just booked or is no longer available. Please choose another time.'
+            : "Bu vaqt hozirgina band qilindi yoki mavjud emas. Iltimos, boshqa vaqt tanlang."
+        );
+      } else {
+        setSubmitError(
+          err?.message ||
+            (lang === 'ru'
+              ? 'Не удалось оформить запись. Попробуйте еще раз.'
+              : lang === 'en'
+              ? 'Could not complete booking. Please try again.'
+              : "Navbatni saqlab bo'lmadi. Qayta urinib ko'ring.")
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -310,6 +335,24 @@ export default function ConfirmScreen({
             Siz band qilgan zahotingiz ma'lumotlar serverga tushadi va ustaning Telegramiga tasdiqlash xabari boradi.
           </div>
         </div>
+
+        {submitError && (
+          <div className="p-3.5 bg-red-50 dark:bg-red-950/40 rounded-2xl border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs font-semibold space-y-2">
+            <div className="flex items-start space-x-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+              <span>{submitError}</span>
+            </div>
+            {isConflictError && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="w-full py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
+              >
+                {lang === 'ru' ? 'Выбрать другое время' : lang === 'en' ? 'Choose another time' : 'Boshqa vaqt tanlash'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Sticky Bottom Bar */}

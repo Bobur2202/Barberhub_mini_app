@@ -52,7 +52,9 @@ async def reminder_worker():
 async def lifespan(app: FastAPI):
     """FastAPI bilan birgalikda Telegram bot va Eslatma (Reminder) xizmatini ishga tushirish"""
     bot_task = None
-    reminder_task = asyncio.create_task(reminder_worker())
+    reminder_task = None
+    if os.getenv("RUN_BACKGROUND_WORKERS", "false").lower() == "true":
+        reminder_task = asyncio.create_task(reminder_worker())
 
     if bot:
         print("[INFO] Telegram Bot polling ishga tushmoqda...")
@@ -172,7 +174,37 @@ async def get_barber_details(barber_id: str, db: AsyncSession = Depends(get_db))
     return barber_service.barber_orm_to_schema(b)
 
 
-@app.post("/api/appointments", response_model=Appointment)
+@app.get("/api/barbers/{barber_id}/availability")
+async def get_barber_availability(
+    barber_id: str,
+    date: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    service_id: str = Query(...),
+    companion_service_id: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    barber = await barber_service.get_barber_orm(db, barber_id)
+    if not barber:
+        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    service = next((s for s in barber.services if s.id == service_id), None)
+    if not service:
+        raise HTTPException(status_code=404, detail="Xizmat topilmadi")
+    companion_service = None
+    if companion_service_id:
+        companion_service = next((s for s in barber.services if s.id == companion_service_id), None)
+        if not companion_service:
+            raise HTTPException(status_code=404, detail="Ikkinchi xizmat topilmadi")
+
+    slots = await appointment_service.compute_availability(
+        db=db,
+        barber=barber,
+        date_str=date,
+        service=service,
+        companion_service=companion_service,
+    )
+    return {"date": date, "barber_id": barber.id, "slots": slots}
+
+
+@app.post("/api/appointments", response_model=Appointment, status_code=201)
 @limiter.limit("10/minute")
 async def create_appointment(
     request: Request,
@@ -181,22 +213,14 @@ async def create_appointment(
     db: AsyncSession = Depends(get_db),
 ):
     """Mijoz navbat band qilganda DB ga saqlash va Telegram orqali ustaga bildirishnoma jo'natish."""
-    barber = await barber_service.get_barber_orm(db, data.barber_id)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
-
-    service = next((s for s in barber.services if s.id == data.service_id), None)
-    if not service:
-        raise HTTPException(status_code=404, detail="Xizmat topilmadi")
-
-    apt = await appointment_service.create_appointment(
+    apt, total_price, barber = await appointment_service.create_appointment_atomic(
         db=db,
-        barber=barber,
-        service=service,
+        barber_id=data.barber_id,
+        service_id=data.service_id,
         data=data,
         client_telegram_id=int(user["id"]),
     )
-    apt_schema = appointment_service.appointment_orm_to_schema(apt)
+    apt_schema = appointment_service.appointment_orm_to_schema(apt, override_price=total_price)
 
     if barber.telegram_id:
         try:
@@ -269,6 +293,7 @@ async def update_appointment_status(
     if not a:
         raise HTTPException(status_code=404, detail="Navbat topilmadi")
     await get_barber_for_owner(a.barber_id, user, db)
+    appointment_service.validate_status_transition(a.status, status.value)
     a.status = status.value
     await db.commit()
     await db.refresh(a)
@@ -302,8 +327,7 @@ async def trigger_reminder_for_appointment(a, db: AsyncSession) -> dict:
             results["telegram"] = True
         except Exception as e:
             print(f"Telegram reminder xatosi: {e}")
-
-    if a.client_phone:
+    elif a.client_phone:
         try:
             sms_text = (
                 f"BarberHub: Eslatma! Soat {a.time_slot} da usta {a.barber_name} qabuliga "
@@ -321,17 +345,11 @@ async def trigger_reminder_for_appointment(a, db: AsyncSession) -> dict:
 
 
 async def check_and_send_reminders():
-    now_utc = datetime.now(timezone.utc)
     async with AsyncSessionLocal() as db:
         pending = await appointment_service.list_pending_reminders(db)
         for a in pending:
             try:
-                starts_at = a.starts_at
-                if starts_at.tzinfo is None:
-                    starts_at = starts_at.replace(tzinfo=timezone.utc)
-                diff_minutes = (starts_at - now_utc).total_seconds() / 60.0
-                if 40 <= diff_minutes <= 75:
-                    await trigger_reminder_for_appointment(a, db)
+                await trigger_reminder_for_appointment(a, db)
             except Exception as err:
                 print(f"Reminder hisoblash xatosi: {err}")
 
@@ -406,18 +424,21 @@ async def reschedule_appointment(
     if not is_client:
         await get_barber_for_owner(a.barber_id, user, db)
 
-    old_date, old_time = a.date_str, a.time_slot
-    starts_at, ends_at = appointment_service.compute_starts_ends_utc(data.date_str, data.time_slot, 45)
-    a.date_str = data.date_str
-    a.time_slot = data.time_slot
-    a.starts_at = starts_at
-    a.ends_at = ends_at
-    a.reminder_sent = False
-    await db.commit()
-    await db.refresh(a)
-
     barber = await barber_service.get_barber_orm(db, a.barber_id)
-    if barber and barber.telegram_id and bot:
+    if not barber:
+        raise HTTPException(status_code=404, detail="Usta topilmadi")
+
+    old_date, old_time = a.date_str, a.time_slot
+    a = await appointment_service.reschedule_appointment_atomic(
+        db=db,
+        apt=a,
+        barber=barber,
+        new_date_str=data.date_str,
+        new_time_slot=data.time_slot,
+        is_client=is_client,
+    )
+
+    if barber.telegram_id and bot:
         try:
             text = (
                 f"🔄 <b>NAVBAT VAQTI KO'CHIRILDI!</b>\n\n"
@@ -453,6 +474,20 @@ async def client_cancel_appointment(
     is_client = a.client_telegram_id is not None and int(a.client_telegram_id) == int(user["id"])
     if not is_client:
         await get_barber_for_owner(a.barber_id, user, db)
+
+    appointment_service.validate_status_transition(a.status, AppointmentStatus.cancelled.value)
+    if is_client:
+        starts_at = a.starts_at
+        if starts_at.tzinfo is None:
+            starts_at = starts_at.replace(tzinfo=timezone.utc)
+        now_utc = datetime.now(timezone.utc)
+        min_hours = appointment_service.get_cancel_min_hours()
+        if (starts_at - now_utc).total_seconds() < min_hours * 3600:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Navbatni kamida {min_hours} soat oldin bekor qilish mumkin",
+            )
+
     a.status = AppointmentStatus.cancelled.value
     await db.commit()
     await db.refresh(a)
