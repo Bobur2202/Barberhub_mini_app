@@ -413,7 +413,7 @@ export default function ConfirmScreen({
               <button
                 onClick={() => {
                   setShowSuccessModal(false);
-                  onBookingSuccess(confirmedData || payload, 'appointments');
+                  onBookingSuccess(confirmedData, 'appointments');
                 }}
                 className="w-full py-3.5 rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-brand-blue font-extrabold text-xs shadow-md transition-all flex items-center justify-center space-x-1.5"
               >
@@ -423,7 +423,7 @@ export default function ConfirmScreen({
               <button
                 onClick={() => {
                   setShowSuccessModal(false);
-                  onBookingSuccess(confirmedData || payload, 'catalog');
+                  onBookingSuccess(confirmedData, 'catalog');
                 }}
                 className="w-full py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-bold text-xs transition-all"
               >
