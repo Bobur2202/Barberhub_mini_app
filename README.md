@@ -108,9 +108,11 @@ Ilova ikki tomonlama (Dual-Mode) arxitekturaga ega:
 
 ### Backend & Bot:
 - **API Framework:** FastAPI 0.115 (Python 3.13 asinxron REST API)
+- **Ma'lumotlar bazasi:** SQLAlchemy 2.0 (async) + Alembic migratsiyalari (PostgreSQL / SQLite)
 - **Telegram Bot Framework:** Aiogram 3.x (Asinxron xabarlar, Inline tugmalar, MenuButtonWebApp)
+- **Autentifikatsiya:** Telegram WebApp `initData` (HMAC-SHA256) va RBAC
 - **Ma'lumotlar modellari:** Pydantic v2
-- **Kors-server:** CORS Middleware (Mahalliy va server so'rovlari uchun)
+- **Kors-server:** CORS Middleware (`CORS_ORIGINS` env orqali)
 
 ---
 
@@ -186,9 +188,17 @@ cd backend
 python -m venv venv
 venv\Scripts\activate       # Windows
 pip install -r requirements.txt
+alembic upgrade head        # Ma'lumotlar bazasi jadvallarini yaratish
+python -m scripts.seed      # (Ixtiyoriy) 3 ta demo ustani yuklash
 python -m uvicorn main:app --reload --port 8000
 ```
 👉 API Swagger hujjati: `http://localhost:8000/docs`
+
+### 3-usul: Docker Compose (PostgreSQL + API)
+```bash
+docker compose up --build -d
+docker compose exec api python -m scripts.seed
+```
 
 ---
 

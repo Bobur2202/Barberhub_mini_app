@@ -1,15 +1,17 @@
+import asyncio
 import hashlib
 import hmac
 import json
 import os
 import sys
 import time
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-# Ensure backend directory is on sys.path
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
@@ -23,10 +25,16 @@ os.environ["APP_ENV"] = "test"
 os.environ["CORS_ORIGINS"] = "http://localhost:5173"
 
 import main  # noqa: E402
-from database import Appointment, AppointmentStatus, Barber, Service  # noqa: E402
+from db.models import AdminORM, AppointmentORM, BarberORM, ServiceORM  # noqa: E402
+from db.session import Base, get_db  # noqa: E402
 
 
-def build_init_data(user_id: int, first_name: str = "TestUser", auth_date: int | None = None, bot_token: str = TEST_BOT_TOKEN) -> str:
+def build_init_data(
+    user_id: int,
+    first_name: str = "TestUser",
+    auth_date: int | None = None,
+    bot_token: str = TEST_BOT_TOKEN,
+) -> str:
     if auth_date is None:
         auth_date = int(time.time())
     payload = {
@@ -45,69 +53,84 @@ def auth_header(user_id: int, **kwargs) -> dict:
 
 
 @pytest.fixture(autouse=True)
-def isolate_storage(monkeypatch):
+def isolated_test_db(tmp_path, monkeypatch):
     monkeypatch.setenv("BOT_TOKEN", TEST_BOT_TOKEN)
     monkeypatch.setenv("OWNER_ID", TEST_OWNER_ID)
     monkeypatch.setenv("APP_ENV", "test")
     monkeypatch.setenv("DEV_USER_ID", "")
 
-    orig_barbers = list(main.BARBERS_DB)
-    orig_apts = list(main.APPOINTMENTS_DB)
+    db_file = tmp_path / "test_barberhub.db"
+    test_engine = create_async_engine(f"sqlite+aiosqlite:///{db_file.as_posix()}", future=True)
+    TestSessionLocal = async_sessionmaker(bind=test_engine, class_=AsyncSession, expire_on_commit=False)
 
-    monkeypatch.setattr(main, "save_barbers_to_disk", lambda *a, **kw: None)
-    monkeypatch.setattr(main, "save_appointments_to_disk", lambda *a, **kw: None)
-    monkeypatch.setattr(main, "save_super_admins_to_disk", lambda *a, **kw: None)
-    monkeypatch.setattr(main, "save_platform_settings_to_disk", lambda *a, **kw: None)
-    monkeypatch.setattr(main, "load_super_admins_from_disk", lambda: [{"id": TEST_OWNER_ID, "role": "owner"}])
+    async def setup_db():
+        async with test_engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with TestSessionLocal() as session:
+            session.add(AdminORM(id=TEST_OWNER_ID, name="Owner", role="owner"))
+            barber_a = BarberORM(
+                id="barber-a",
+                name="Barber A",
+                telegram_id=200001,
+            )
+            barber_a.services.append(
+                ServiceORM(id="svc-a", barber_id="barber-a", name="Haircut", duration_minutes=30, price=50000)
+            )
+            barber_b = BarberORM(
+                id="barber-b",
+                name="Barber B",
+                telegram_id=200002,
+            )
+            barber_b.services.append(
+                ServiceORM(id="svc-b", barber_id="barber-b", name="Beard", duration_minutes=20, price=30000)
+            )
+            session.add_all([barber_a, barber_b])
 
-    barber_a = Barber(
-        id="barber-a",
-        name="Barber A",
-        telegram_id=200001,
-        services=[Service(id="svc-a", name="Haircut", duration="30 daq", price=50000)],
-    )
-    barber_b = Barber(
-        id="barber-b",
-        name="Barber B",
-        telegram_id=200002,
-        services=[Service(id="svc-b", name="Beard", duration="20 daq", price=30000)],
-    )
-    main.BARBERS_DB[:] = [barber_a, barber_b]
+            now_utc = datetime.now(timezone.utc)
+            session.add_all([
+                AppointmentORM(
+                    id="apt-c1",
+                    barber_id="barber-a",
+                    barber_name="Barber A",
+                    service_name="Haircut",
+                    price=50000,
+                    client_name="Client One",
+                    client_phone="+998901112233",
+                    client_telegram_id=300001,
+                    date_str="2026-12-01",
+                    time_slot="10:00",
+                    starts_at=now_utc,
+                    ends_at=now_utc,
+                    status="completed",
+                ),
+                AppointmentORM(
+                    id="apt-c2",
+                    barber_id="barber-b",
+                    barber_name="Barber B",
+                    service_name="Beard",
+                    price=30000,
+                    client_name="Client Two",
+                    client_phone="+998909998877",
+                    client_telegram_id=300002,
+                    date_str="2026-12-01",
+                    time_slot="11:00",
+                    starts_at=now_utc,
+                    ends_at=now_utc,
+                    status="pending",
+                ),
+            ])
+            await session.commit()
 
-    apt_client_1 = Appointment(
-        id="apt-c1",
-        barber_id="barber-a",
-        barber_name="Barber A",
-        service_name="Haircut",
-        price=50000,
-        client_name="Client One",
-        client_phone="+998901112233",
-        client_telegram_id=300001,
-        date_str="2026-12-01",
-        time_slot="10:00",
-        status=AppointmentStatus.completed,
-        created_at="2026-11-30 10:00",
-    )
-    apt_client_2 = Appointment(
-        id="apt-c2",
-        barber_id="barber-b",
-        barber_name="Barber B",
-        service_name="Beard",
-        price=30000,
-        client_name="Client Two",
-        client_phone="+998909998877",
-        client_telegram_id=300002,
-        date_str="2026-12-01",
-        time_slot="11:00",
-        status=AppointmentStatus.pending,
-        created_at="2026-11-30 10:05",
-    )
-    main.APPOINTMENTS_DB[:] = [apt_client_1, apt_client_2]
+    asyncio.run(setup_db())
 
+    async def override_get_db():
+        async with TestSessionLocal() as session:
+            yield session
+
+    main.app.dependency_overrides[get_db] = override_get_db
     yield
-
-    main.BARBERS_DB[:] = orig_barbers
-    main.APPOINTMENTS_DB[:] = orig_apts
+    main.app.dependency_overrides.clear()
+    asyncio.run(test_engine.dispose())
 
 
 client = TestClient(main.app)
@@ -218,7 +241,6 @@ def test_platform_settings_hides_payment_card():
 
 
 def test_review_requires_completed_own_appointment_and_once_only():
-    # Cannot review another client's appointment
     r1 = client.post(
         "/api/barbers/barber-b/reviews",
         headers=auth_header(300001),
@@ -226,7 +248,6 @@ def test_review_requires_completed_own_appointment_and_once_only():
     )
     assert r1.status_code == 403
 
-    # Can review own completed appointment once
     r2 = client.post(
         "/api/barbers/barber-a/reviews",
         headers=auth_header(300001),
@@ -235,7 +256,6 @@ def test_review_requires_completed_own_appointment_and_once_only():
     assert r2.status_code == 200
     assert r2.json()["new_rating"] == 4.0
 
-    # Second review on same appointment fails
     r3 = client.post(
         "/api/barbers/barber-a/reviews",
         headers=auth_header(300001),

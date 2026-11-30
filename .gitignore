@@ -7,6 +7,12 @@ env/
 .env
 .env.local
 
+# Database & local data
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+
 # Build outputs
 dist/
 build/

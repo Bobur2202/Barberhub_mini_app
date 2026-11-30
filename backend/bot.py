@@ -28,33 +28,27 @@ if BOT_TOKEN and ":" in BOT_TOKEN and len(BOT_TOKEN) > 15:
 else:
     logger.info("BOT_TOKEN belgilanmagan. Telegram xabarnomalari konsolga (simulyatsiya) chiqariladi.")
 
-ACTIVE_BARBER_CHAT_IDS = set()
+from db.session import AsyncSessionLocal
+from services import user_service
 
-# Foydalanuvchilar tilini saqlash fayli
-USER_LANG_FILE = os.path.join(os.path.dirname(__file__), "data", "user_languages.json")
 
-def load_user_languages() -> dict:
-    if os.path.exists(USER_LANG_FILE):
-        try:
-            with open(USER_LANG_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
-
-def save_user_language(user_id: int, lang: str):
-    data = load_user_languages()
-    data[str(user_id)] = lang
+async def save_user_language(user_id: int, lang: str, first_name: str | None = None):
     try:
-        os.makedirs(os.path.dirname(USER_LANG_FILE), exist_ok=True)
-        with open(USER_LANG_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+        async with AsyncSessionLocal() as db:
+            await user_service.upsert_bot_user(
+                db, user_id=int(user_id), first_name=first_name, lang=lang
+            )
     except Exception as e:
         logger.error(f"Tilni saqlashda xatolik: {e}")
 
-def get_user_language(user_id: int) -> str:
-    data = load_user_languages()
-    return data.get(str(user_id), "uz")
+
+async def get_user_language(user_id: int) -> str:
+    try:
+        async with AsyncSessionLocal() as db:
+            return await user_service.get_user_language(db, int(user_id))
+    except Exception as e:
+        logger.error(f"Tilni o'qishda xatolik: {e}")
+        return "uz"
 
 
 def get_language_selection_keyboard():
@@ -275,7 +269,8 @@ async def start_handler(message: types.Message):
     Til tanlangach, Mini App o'sha tanlangan tilda ochiladi!
     """
     user_id = message.from_user.id
-    ACTIVE_BARBER_CHAT_IDS.add(user_id)
+    current_lang = await get_user_language(user_id)
+    await save_user_language(user_id, current_lang, first_name=message.from_user.first_name)
 
     prompt_text = (
         "👋 <b>Assalomu alaykum! Iltimos, muloqot tilini tanlang:</b>\n"
@@ -300,7 +295,7 @@ async def command_language(message: types.Message):
 async def callback_set_language(callback: types.CallbackQuery):
     lang = callback.data.split("_")[1]
     user_id = callback.from_user.id
-    save_user_language(user_id, lang)
+    await save_user_language(user_id, lang, first_name=callback.from_user.first_name)
 
     # Telegram Chat Menu tugmasini ham tanlangan til bo'yicha yangilaymiz
     if bot:
@@ -341,7 +336,7 @@ async def callback_choose_lang(callback: types.CallbackQuery):
 @dp.callback_query(F.data == "back_to_menu")
 async def callback_back_to_menu(callback: types.CallbackQuery):
     user_id = callback.from_user.id
-    lang = get_user_language(user_id)
+    lang = await get_user_language(user_id)
     welcome_text, keyboard = get_welcome_content(lang, callback.from_user.first_name, user_id)
     try:
         await callback.message.edit_text(welcome_text, reply_markup=keyboard, parse_mode=ParseMode.HTML)
@@ -362,7 +357,7 @@ async def about_bot_callback(callback: types.CallbackQuery):
     elif data == "about_bot_uz":
         lang = "uz"
     else:
-        lang = get_user_language(user_id)
+        lang = await get_user_language(user_id)
 
     about_text, keyboard = get_about_bot_content(lang)
     try:
@@ -421,22 +416,18 @@ async def send_appointment_notification_to_barber(
         logger.info(f"\n[TELEGRAM PUSH SIMULATSIYA] Ustaga xabar yuborildi (Chat ID: {barber_chat_id}):\n{text}")
         return
 
-    # Ustalar yoki tizim egasiga xabarni yetkazish
-    target_chat_ids = set(ACTIVE_BARBER_CHAT_IDS)
+    # Faqat tegishli ustaga xabarni yetkazish
     if barber_chat_id:
-        target_chat_ids.add(barber_chat_id)
-
-    for chat_id in target_chat_ids:
         try:
             await bot.send_message(
-                chat_id=chat_id,
+                chat_id=barber_chat_id,
                 text=text,
                 reply_markup=keyboard,
                 parse_mode=ParseMode.HTML
             )
-            logger.info(f"Bildirishnoma yuborildi: {chat_id}")
+            logger.info(f"Bildirishnoma yuborildi: {barber_chat_id}")
         except Exception as e:
-            logger.error(f"Xabar yuborishda xatolik ({chat_id}): {e}")
+            logger.error(f"Xabar yuborishda xatolik ({barber_chat_id}): {e}")
 
 
 async def send_appointment_status_to_client(
@@ -452,7 +443,7 @@ async def send_appointment_status_to_client(
     if not client_chat_id:
         return
 
-    lang = get_user_language(client_chat_id)
+    lang = await get_user_language(client_chat_id)
     barber_name = appointment_data.get("barber_name", "Usta")
     service = appointment_data.get("service_name", "Xizmat")
     date_str = appointment_data.get("date_str", "")
@@ -560,7 +551,7 @@ async def send_appointment_reminder_to_client(bot, client_chat_id: int, appointm
     if not client_chat_id:
         return
 
-    lang = get_user_language(client_chat_id)
+    lang = await get_user_language(client_chat_id)
     barber_name = appointment_data.get("barber_name", "Sartarosh")
     service = appointment_data.get("service_name", "Soch turmaklash")
     date_str = appointment_data.get("date_str", "Bugun")
