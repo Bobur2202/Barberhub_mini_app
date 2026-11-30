@@ -10,14 +10,20 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import List, Optional, Union
 from pydantic import BaseModel
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from database import (
     Barber,
+    BarberCreate,
     Service,
     Review,
+    ReviewCreate,
     Appointment,
     AppointmentCreate,
+    AppointmentStatus,
     APPOINTMENTS_DB,
     load_barbers_from_disk,
     save_barbers_to_disk,
@@ -26,8 +32,8 @@ from database import (
     save_super_admins_to_disk,
     load_platform_settings_from_disk,
     save_platform_settings_to_disk,
-    MASTER_SUPER_ADMIN_ID
 )
+from auth import current_user, is_super_admin_user, is_owner_user, get_owner_id
 from bot import (
     bot,
     dp,
@@ -65,17 +71,26 @@ async def lifespan(app: FastAPI):
     if reminder_task:
         reminder_task.cancel()
 
+limiter = Limiter(key_func=get_remote_address)
+
 app = FastAPI(
     title="BarberHub SaaS API",
     description="Erkaklar sartaroshxonalari Telegram Mini-App backend platformasi",
     version="1.0.0",
     lifespan=lifespan
 )
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Enable CORS for Mini-App Frontend
+# Enable CORS for Mini-App Frontend (from CORS_ORIGINS env, no wildcard with credentials)
+_raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+_cors_origins = [o.strip() for o in _raw_origins.split(",") if o.strip() and o.strip() != "*"]
+if not _cors_origins:
+    _cors_origins = ["http://localhost:5173"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -194,6 +209,35 @@ INITIAL_BARBERS = [
 # Doimiy xotiradan (JSON fayldan) yuklangan ustalar bazasi
 BARBERS_DB: List[Barber] = load_barbers_from_disk(INITIAL_BARBERS)
 
+def require_super_admin(user: dict = Depends(current_user)) -> dict:
+    admins = load_super_admins_from_disk()
+    if not is_super_admin_user(user["id"], admins):
+        raise HTTPException(
+            status_code=403,
+            detail="Kirish taqiqlangan! Bu sahifa faqat platforma egasi va super adminlar uchun."
+        )
+    return user
+
+def require_owner(user: dict = Depends(current_user)) -> dict:
+    if not is_owner_user(user["id"]):
+        raise HTTPException(
+            status_code=403,
+            detail="Faqat platforma egasi (Owner) ushbu amalni bajara oladi!"
+        )
+    return user
+
+def get_barber_for_owner(barber_id: str, user: dict) -> Barber:
+    barber = next(
+        (b for b in BARBERS_DB if b.id == barber_id or (b.telegram_id is not None and str(b.telegram_id) == str(barber_id))),
+        None
+    )
+    if not barber:
+        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    admins = load_super_admins_from_disk()
+    if str(barber.telegram_id) != str(user["id"]) and not is_super_admin_user(user["id"], admins):
+        raise HTTPException(status_code=403, detail="Sizda ushbu usta profilini o'zgartirish huquqi yo'q!")
+    return barber
+
 @app.get("/")
 def home():
     return {
@@ -240,7 +284,8 @@ def get_barber_details(barber_id: str):
     raise HTTPException(status_code=404, detail="Usta topilmadi")
 
 @app.post("/api/appointments", response_model=Appointment)
-async def create_appointment(data: AppointmentCreate):
+@limiter.limit("10/minute")
+async def create_appointment(request: Request, data: AppointmentCreate, user: dict = Depends(current_user)):
     """
     Mijoz navbat band qilganda saqlash va Telegram orqali ustaga bildirishnoma jo'natish.
     """
@@ -266,10 +311,10 @@ async def create_appointment(data: AppointmentCreate):
         price=total_price,
         client_name=data.client_name,
         client_phone=data.client_phone,
-        client_telegram_id=data.client_telegram_id,
+        client_telegram_id=int(user["id"]),
         date_str=data.date_str,
         time_slot=data.time_slot,
-        status="pending",
+        status=AppointmentStatus.pending,
         reviewed=False,
         is_multi_person=data.is_multi_person,
         multi_person_details=data.multi_person_details,
@@ -294,13 +339,14 @@ async def create_appointment(data: AppointmentCreate):
     return appointment
 
 @app.post("/api/appointments/{appointment_id}/call-client")
-async def call_client_to_chair(appointment_id: str):
+async def call_client_to_chair(appointment_id: str, user: dict = Depends(current_user)):
     """
     ⏳ Jonli Navbat Radari: Usta navbati yetgan mijozni chaqiradi
     Mijozga 'Navbatingiz tayyor, kiring!' xabari boradi va queue_status 'ready_call' ga o'tadi
     """
     for a in APPOINTMENTS_DB:
         if a.id == appointment_id:
+            get_barber_for_owner(a.barber_id, user)
             a.queue_status = "ready_call"
             save_appointments_to_disk(APPOINTMENTS_DB)
             
@@ -327,22 +373,25 @@ async def call_client_to_chair(appointment_id: str):
     raise HTTPException(status_code=404, detail="Navbat topilmadi")
 
 @app.get("/api/admin/appointments", response_model=List[Appointment])
-def get_admin_appointments(barber_id: Optional[str] = None):
+def get_admin_appointments(barber_id: Optional[str] = None, user: dict = Depends(current_user)):
     """
-    Usta kabineti uchun buyurtmalar ro'yxati.
+    Usta kabineti uchun buyurtmalar ro'yxati (faqat o'z ustasining navbatlari).
     """
     if barber_id:
-        return [a for a in APPOINTMENTS_DB if a.barber_id == barber_id]
-    return APPOINTMENTS_DB
+        barber = get_barber_for_owner(barber_id, user)
+        return [a for a in APPOINTMENTS_DB if a.barber_id == barber.id]
+    my_barber_ids = {b.id for b in BARBERS_DB if b.telegram_id is not None and str(b.telegram_id) == str(user["id"])}
+    return [a for a in APPOINTMENTS_DB if a.barber_id in my_barber_ids]
 
 @app.patch("/api/admin/appointments/{appointment_id}/status")
-async def update_appointment_status(appointment_id: str, status: str = Query(...)):
+async def update_appointment_status(appointment_id: str, status: AppointmentStatus = Query(...), user: dict = Depends(current_user)):
     """
     Usta navbatni qabul qilishi, bekor qilishi yoki 'keldi' deb belgilashi.
     Mijozga avtomatik tarzda Telegram orqali xabar boradi!
     """
     for a in APPOINTMENTS_DB:
         if a.id == appointment_id:
+            get_barber_for_owner(a.barber_id, user)
             a.status = status
             save_appointments_to_disk(APPOINTMENTS_DB)
 
@@ -353,7 +402,7 @@ async def update_appointment_status(appointment_id: str, status: str = Query(...
                         bot=bot,
                         client_chat_id=a.client_telegram_id,
                         appointment_data=a.model_dump(),
-                        status=status
+                        status=status.value
                     )
                 except Exception as err:
                     print(f"Mijozga bildirishnoma xatolik: {err}")
@@ -417,10 +466,11 @@ async def check_and_send_reminders():
             print(f"Reminder hisoblash xatosi: {err}")
 
 @app.post("/api/admin/appointments/{appointment_id}/send-reminder")
-async def send_manual_reminder(appointment_id: str):
+async def send_manual_reminder(appointment_id: str, user: dict = Depends(current_user)):
     """Usta yoki admin tomonidan mijozga SMS va Telegram eslatmasini qo'lda jo'natish"""
     for a in APPOINTMENTS_DB:
         if a.id == appointment_id:
+            get_barber_for_owner(a.barber_id, user)
             results = await trigger_reminder_for_appointment(a)
             return {
                 "success": True,
@@ -438,11 +488,9 @@ class ScheduleUpdate(BaseModel):
     break_time: Optional[dict] = None
 
 @app.put("/api/barbers/{barber_id}/schedule")
-def update_barber_schedule(barber_id: str, data: ScheduleUpdate):
+def update_barber_schedule(barber_id: str, data: ScheduleUpdate, user: dict = Depends(current_user)):
     """Ustaning bugungi ish holati, haftalik dam olish kunlari va tushlik vaqtini yangilash"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.is_working_today = data.is_working_today
     barber.days_off = data.days_off
     if data.work_hours:
@@ -458,15 +506,20 @@ def update_barber_schedule(barber_id: str, data: ScheduleUpdate):
         "break_time": barber.break_time
     }
 
+from pydantic import Field as PydanticField
+
 class RescheduleRequest(BaseModel):
-    date_str: str
-    time_slot: str
+    date_str: str = PydanticField(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time_slot: str = PydanticField(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
 
 @app.patch("/api/appointments/{appointment_id}/reschedule")
-async def reschedule_appointment(appointment_id: str, data: RescheduleRequest):
+async def reschedule_appointment(appointment_id: str, data: RescheduleRequest, user: dict = Depends(current_user)):
     """Mijoz navbatni boshqa sana yoki soatga ko'chirishi"""
     for a in APPOINTMENTS_DB:
         if a.id == appointment_id:
+            is_client = a.client_telegram_id is not None and int(a.client_telegram_id) == int(user["id"])
+            if not is_client:
+                get_barber_for_owner(a.barber_id, user)
             old_date = a.date_str
             old_time = a.time_slot
             a.date_str = data.date_str
@@ -493,52 +546,59 @@ async def reschedule_appointment(appointment_id: str, data: RescheduleRequest):
     raise HTTPException(status_code=404, detail="Navbat topilmadi")
 
 @app.get("/api/appointments/client", response_model=List[Appointment])
-def get_client_appointments(phone: Optional[str] = None):
-    """Mijozning o'z navbatlari ro'yxatini olish"""
-    if phone:
-        clean_phone = phone.replace(" ", "").replace("-", "")
-        return [
-            a for a in APPOINTMENTS_DB 
-            if a.client_phone.replace(" ", "").replace("-", "") == clean_phone
-        ]
-    return APPOINTMENTS_DB
+def get_client_appointments(user: dict = Depends(current_user)):
+    """Mijozning faqat o'z navbatlari ro'yxatini olish"""
+    return [
+        a for a in APPOINTMENTS_DB
+        if a.client_telegram_id is not None and int(a.client_telegram_id) == int(user["id"])
+    ]
 
 @app.patch("/api/appointments/{appointment_id}/cancel")
-def client_cancel_appointment(appointment_id: str):
+def client_cancel_appointment(appointment_id: str, user: dict = Depends(current_user)):
     """Mijoz navbatni bekor qilishi"""
     for a in APPOINTMENTS_DB:
         if a.id == appointment_id:
-            a.status = "cancelled"
+            is_client = a.client_telegram_id is not None and int(a.client_telegram_id) == int(user["id"])
+            if not is_client:
+                get_barber_for_owner(a.barber_id, user)
+            a.status = AppointmentStatus.cancelled
             save_appointments_to_disk(APPOINTMENTS_DB)
             return a
     raise HTTPException(status_code=404, detail="Navbat topilmadi")
 
 # ================= MIJOZ TOMONIDAN IZOH VA REYTING (REVIEWS) =================
 
-class ReviewCreate(BaseModel):
-    author: str
-    rating: int  # 1 to 5
-    comment: str
-    appointment_id: Optional[str] = None
-
 @app.post("/api/barbers/{barber_id}/reviews")
-def add_barber_review(barber_id: str, data: ReviewCreate):
+@limiter.limit("5/minute")
+def add_barber_review(request: Request, barber_id: str, data: ReviewCreate, user: dict = Depends(current_user)):
     """
-    Mijoz xizmatdan foydalangandan so'ng ustaga izoh va baho (1-5) berishi.
-    Ustaning umumiy reytingi va izohlar soni avtomatik qayta hisoblanadi.
+    Mijoz faqat yakunlangan (completed) navbatidan so'ng ustaga izoh va baho (1-5) berishi.
+    Har bir navbat uchun faqat 1 marta izoh qoldirish mumkin.
     """
     barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
     if not barber:
         raise HTTPException(status_code=404, detail="Usta topilmadi")
 
+    apt = next((a for a in APPOINTMENTS_DB if a.id == data.appointment_id), None)
+    if not apt:
+        raise HTTPException(status_code=404, detail="Navbat topilmadi")
+    if apt.barber_id != barber.id:
+        raise HTTPException(status_code=400, detail="Navbat ushbu ustaga tegishli emas")
+    if apt.client_telegram_id is None or int(apt.client_telegram_id) != int(user["id"]):
+        raise HTTPException(status_code=403, detail="Siz faqat o'z navbatingizga sharh qoldira olasiz")
+    if apt.status != AppointmentStatus.completed:
+        raise HTTPException(status_code=400, detail="Faqat yakunlangan navbat uchun sharh qoldirish mumkin")
+    if apt.reviewed:
+        raise HTTPException(status_code=400, detail="Ushbu navbat uchun allaqachon sharh qoldirilgan")
+
     rating_val = max(1, min(5, data.rating))
 
     new_review = Review(
         id=f"rev-{uuid.uuid4().hex[:8]}",
-        author=data.author or "Mijoz",
+        author=data.author or user.get("first_name") or "Mijoz",
         rating=rating_val,
         date=datetime.now().strftime("%d-%m-%Y"),
-        comment=data.comment or "Xizmat a'lo darajada!"
+        comment=data.comment
     )
 
     if not hasattr(barber, 'reviews') or barber.reviews is None:
@@ -554,15 +614,10 @@ def add_barber_review(barber_id: str, data: ReviewCreate):
 
     save_barbers_to_disk(BARBERS_DB)
 
-    # Agar appointment_id berilgan bo'lsa, navbatni "izoh qoldirilgan" deb belgilaymiz
-    if data.appointment_id:
-        for apt in APPOINTMENTS_DB:
-            if apt.id == data.appointment_id:
-                apt.reviewed = True
-                apt.client_rating = rating_val
-                apt.client_comment = data.comment
-                save_appointments_to_disk(APPOINTMENTS_DB)
-                break
+    apt.reviewed = True
+    apt.client_rating = rating_val
+    apt.client_comment = data.comment
+    save_appointments_to_disk(APPOINTMENTS_DB)
 
     return {
         "success": True,
@@ -574,55 +629,87 @@ def add_barber_review(barber_id: str, data: ReviewCreate):
 # ================= USTA XIZMATLARINI BOSHQARISH (CRUD) =================
 
 @app.post("/api/barbers", response_model=Barber)
-def register_barber(barber: Barber):
-    """Yangi usta ro'yxatdan o'tganda katalogga va doimiy faylga qo'shish"""
-    idx = next((i for i, b in enumerate(BARBERS_DB) if b.id == barber.id or (b.telegram_id and barber.telegram_id and b.telegram_id == barber.telegram_id)), None)
-    if idx is not None:
-        BARBERS_DB[idx] = barber
+def register_barber(data: BarberCreate, user: dict = Depends(current_user)):
+    """Yangi usta ro'yxatdan o'tganda katalogga va doimiy faylga qo'shish (faqat o'z telegram_id si uchun)"""
+    caller_tg_id = int(user["id"])
+    existing = next((b for b in BARBERS_DB if b.telegram_id is not None and int(b.telegram_id) == caller_tg_id), None)
+    if existing:
+        existing.name = data.name
+        existing.role = data.role
+        existing.address = data.address
+        existing.bio = data.bio
+        existing.avatar = data.avatar
+        existing.coordinates = data.coordinates
+        existing.services = data.services
+        if data.work_hours is not None:
+            existing.work_hours = data.work_hours
+        if data.break_time is not None:
+            existing.break_time = data.break_time
+        if data.starting_price is not None:
+            existing.starting_price = data.starting_price
+        if data.distance is not None:
+            existing.distance = data.distance
+        if data.phone is not None:
+            existing.phone = data.phone
+        barber = existing
     else:
-        # Yangi usta uchun platforma sozlamalaridagi sinov muddatini berish
         settings = load_platform_settings_from_disk()
-        barber.trial_days_left = int(settings.get("trial_days", 14))
-        barber.is_trial = True
-        barber.subscription_status = "trial"
+        barber = Barber(
+            id=f"barber-{uuid.uuid4().hex[:8]}",
+            name=data.name,
+            role=data.role,
+            address=data.address,
+            bio=data.bio,
+            avatar=data.avatar,
+            coordinates=data.coordinates,
+            services=data.services,
+            work_hours=data.work_hours or {"start": "09:00", "end": "22:00"},
+            break_time=data.break_time or {"enabled": True, "start": "13:00", "end": "14:00"},
+            starting_price=data.starting_price if data.starting_price is not None else 50000,
+            distance=data.distance or "0.8 km",
+            phone=data.phone,
+            telegram_id=caller_tg_id,
+            rating=5.0,
+            reviews_count=0,
+            is_vip=False,
+            is_verified=False,
+            trial_days_left=int(settings.get("trial_days", 14)),
+            is_trial=True,
+            subscription_status="trial",
+        )
         BARBERS_DB.insert(0, barber)
     save_barbers_to_disk(BARBERS_DB)
     return barber
 
 @app.delete("/api/barbers/{barber_id}")
-def delete_barber_account(barber_id: str):
+def delete_barber_account(barber_id: str, user: dict = Depends(current_user)):
     """
     Ustaning o'z xohishi bilan akkauntini butunlay o'chirishi (Delete Account).
+    Faqat usta egasi yoki Super Admin o'chira oladi.
     """
     global BARBERS_DB, APPOINTMENTS_DB
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     
-    BARBERS_DB = [b for b in BARBERS_DB if b.id != barber_id]
+    BARBERS_DB = [b for b in BARBERS_DB if b.id != barber.id]
     save_barbers_to_disk(BARBERS_DB)
 
-    APPOINTMENTS_DB = [a for a in APPOINTMENTS_DB if a.barber_id != barber_id]
+    APPOINTMENTS_DB = [a for a in APPOINTMENTS_DB if a.barber_id != barber.id]
     save_appointments_to_disk(APPOINTMENTS_DB)
 
     return {"success": True, "message": "Akkaunt muvaffaqiyatli o'chirildi"}
 
 @app.post("/api/barbers/{barber_id}/services", response_model=Service)
-def add_barber_service(barber_id: str, service: Service):
+def add_barber_service(barber_id: str, service: Service, user: dict = Depends(current_user)):
     """Usta o'z profiliga yangi xizmat qo'shishi"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.services.append(service)
     save_barbers_to_disk(BARBERS_DB)
     return service
 
 @app.put("/api/barbers/{barber_id}/services/{service_id}", response_model=Service)
-def update_barber_service(barber_id: str, service_id: str, updated_service: Service):
+def update_barber_service(barber_id: str, service_id: str, updated_service: Service, user: dict = Depends(current_user)):
     """Usta o'z xizmatini tahrirlashi (narx, chegirma, aksiya)"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     
     for idx, s in enumerate(barber.services):
         if s.id == service_id:
@@ -632,11 +719,9 @@ def update_barber_service(barber_id: str, service_id: str, updated_service: Serv
     raise HTTPException(status_code=404, detail="Xizmat topilmadi")
 
 @app.delete("/api/barbers/{barber_id}/services/{service_id}")
-def delete_barber_service(barber_id: str, service_id: str):
+def delete_barber_service(barber_id: str, service_id: str, user: dict = Depends(current_user)):
     """Usta xizmatni o'chirishi"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     
     barber.services = [s for s in barber.services if s.id != service_id]
     save_barbers_to_disk(BARBERS_DB)
@@ -655,11 +740,9 @@ class SubscriptionRequest(BaseModel):
     amount: int
 
 @app.post("/api/barbers/{barber_id}/card")
-def link_barber_card(barber_id: str, data: CardLinkRequest):
+def link_barber_card(barber_id: str, data: CardLinkRequest, user: dict = Depends(current_user)):
     """Ustaning bank kartasini (Uzcard / Humo / Visa / Mastercard) avtomatik to'lov uchun ulash"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     
     clean_num = data.card_number.replace(" ", "")
     masked_number = f"{clean_num[:4]} **** **** {clean_num[-4:]}"
@@ -686,21 +769,17 @@ def link_barber_card(barber_id: str, data: CardLinkRequest):
     return {"success": True, "card": barber.linked_card}
 
 @app.delete("/api/barbers/{barber_id}/card")
-def unlink_barber_card(barber_id: str):
+def unlink_barber_card(barber_id: str, user: dict = Depends(current_user)):
     """Ustaning ulangan kartasini o'chirish/almashtirish"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.linked_card = None
     save_barbers_to_disk(BARBERS_DB)
     return {"success": True, "message": "Karta muvaffaqiyatli o'chirildi"}
 
 @app.post("/api/barbers/{barber_id}/cancel-subscription")
-def cancel_barber_subscription(barber_id: str):
+def cancel_barber_subscription(barber_id: str, user: dict = Depends(current_user)):
     """Ustaning oylik avtomatik obunasini bekor qilish"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.subscription_status = "cancelled"
     save_barbers_to_disk(BARBERS_DB)
     return {
@@ -710,36 +789,16 @@ def cancel_barber_subscription(barber_id: str):
     }
 
 @app.post("/api/barbers/{barber_id}/vip-boost")
-def activate_vip_boost(barber_id: str):
+def activate_vip_boost(barber_id: str, user: dict = Depends(current_user)):
     """
     VIP Boost: Ustaning reytingini sun'iy 5.0 ga ko'tarish va uni katalog tepasida
     birinchi o'ringa chiqarish (30 kunga)
     """
-    barber = next((b for b in BARBERS_DB if b.id == barber_id or str(getattr(b, 'telegram_id', '')) == str(barber_id)), None)
-    if not barber:
-        new_barber = Barber(
-            id=barber_id,
-            name="Sartarosh",
-            role="Erkaklar sartaroshi",
-            rating=5.0,
-            reviews_count=1,
-            distance="1.0 km",
-            starting_price=50000,
-            address="Toshkent shahri",
-            avatar="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250",
-            bio="Malakali usta",
-            telegram_id=int(barber_id) if barber_id.isdigit() else 1973875822,
-            services=[],
-            is_vip=True,
-            custom_boosted_rating=5.0
-        )
-        BARBERS_DB.insert(0, new_barber)
-        barber = new_barber
-    else:
-        barber.is_vip = True
-        barber.rating = 5.0
-        barber.custom_boosted_rating = 5.0
-        barber.vip_expires_at = datetime.now().isoformat()
+    barber = get_barber_for_owner(barber_id, user)
+    barber.is_vip = True
+    barber.rating = 5.0
+    barber.custom_boosted_rating = 5.0
+    barber.vip_expires_at = datetime.now().isoformat()
     save_barbers_to_disk(BARBERS_DB)
     return {
         "success": True, 
@@ -749,11 +808,9 @@ def activate_vip_boost(barber_id: str):
     }
 
 @app.post("/api/barbers/{barber_id}/subscription")
-def pay_subscription(barber_id: str, data: SubscriptionRequest):
+def pay_subscription(barber_id: str, data: SubscriptionRequest, user: dict = Depends(current_user)):
     """Tarif to'lovini amalga oshirish (Click, Payme, Uzum, Paynet, Stars, Auto-Debit)"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     
     barber.subscription_status = "active"
     barber.is_trial = False
@@ -785,13 +842,26 @@ class PlatformSettingsUpdate(BaseModel):
 
 @app.get("/api/platform/settings")
 def get_platform_settings():
-    """Joriy obuna va VIP narxlarini olish (Usta va Super Admin uchun)"""
-    return load_platform_settings_from_disk()
+    """Ommaviy platforma sozlamalari (karta ma'lumotlarisiz)"""
+    settings = load_platform_settings_from_disk()
+    public_keys = [
+        "subscription_price",
+        "vip_boost_price",
+        "click_url",
+        "payme_url",
+        "trial_days",
+        "support_telegram",
+        "announcement_active",
+        "announcement_text",
+        "announcement_type",
+        "maintenance_mode",
+        "maintenance_message",
+    ]
+    return {k: settings[k] for k in public_keys if k in settings}
 
 @app.put("/api/super-admin/platform-settings")
-def update_platform_settings(data: PlatformSettingsUpdate, telegram_id: Optional[str] = None):
+def update_platform_settings(data: PlatformSettingsUpdate, user: dict = Depends(require_super_admin)):
     """Super Admin tomonidan obuna va VIP narxlarini, to'lov kartasini boshqarish"""
-    verify_super_admin_access(telegram_id)
     current = load_platform_settings_from_disk()
     update_dict = data.model_dump(exclude_unset=True)
     for k, v in update_dict.items():
@@ -813,31 +883,25 @@ class SalonPhotoAdd(BaseModel):
     photo_url: str
 
 @app.put("/api/barbers/{barber_id}/work-hours")
-def update_work_hours(barber_id: str, data: WorkHoursUpdate):
+def update_work_hours(barber_id: str, data: WorkHoursUpdate, user: dict = Depends(current_user)):
     """Ustaning ish vaqtini yangilash (masalan 09:00 dan 22:00 gacha)"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.work_hours = {"start": data.start, "end": data.end}
     save_barbers_to_disk(BARBERS_DB)
     return {"success": True, "work_hours": barber.work_hours}
 
 @app.put("/api/barbers/{barber_id}/avatar")
-def update_barber_avatar(barber_id: str, data: AvatarUpdate):
+def update_barber_avatar(barber_id: str, data: AvatarUpdate, user: dict = Depends(current_user)):
     """Ustaning profil rasmini yangilash"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     barber.avatar = data.avatar_url
     save_barbers_to_disk(BARBERS_DB)
     return {"success": True, "avatar": barber.avatar}
 
 @app.post("/api/barbers/{barber_id}/salon-photos")
-def add_salon_photo(barber_id: str, data: SalonPhotoAdd):
+def add_salon_photo(barber_id: str, data: SalonPhotoAdd, user: dict = Depends(current_user)):
     """Sartaroshxona galereyasiga yangi rasm qo'shish"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     if not hasattr(barber, 'salon_photos') or barber.salon_photos is None:
         barber.salon_photos = []
     barber.salon_photos.insert(0, data.photo_url)
@@ -845,11 +909,9 @@ def add_salon_photo(barber_id: str, data: SalonPhotoAdd):
     return {"success": True, "salon_photos": barber.salon_photos}
 
 @app.delete("/api/barbers/{barber_id}/salon-photos")
-def delete_salon_photo(barber_id: str, photo_url: str = Query(...)):
+def delete_salon_photo(barber_id: str, photo_url: str = Query(...), user: dict = Depends(current_user)):
     """Sartaroshxona galereyasidan rasmni o'chirish"""
-    barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
-    if not barber:
-        raise HTTPException(status_code=404, detail="Usta topilmadi")
+    barber = get_barber_for_owner(barber_id, user)
     if hasattr(barber, 'salon_photos') and barber.salon_photos:
         barber.salon_photos = [p for p in barber.salon_photos if p != photo_url]
     save_barbers_to_disk(BARBERS_DB)
@@ -870,44 +932,25 @@ class AddSuperAdminPayload(BaseModel):
     name: Optional[str] = "Admin"
     note: Optional[str] = None
 
-def verify_super_admin_access(telegram_id: Optional[str] = None):
-    """Faqat ro'yxatdagi super adminlar va Bosh admin (1973875822) uchun ruxsat berish"""
-    admins = load_super_admins_from_disk()
-    admin_ids = [str(a.get("id")) for a in admins]
-    admin_ids.append(MASTER_SUPER_ADMIN_ID)
-    
-    if not telegram_id or str(telegram_id).strip() not in admin_ids:
-        raise HTTPException(
-            status_code=403, 
-            detail="Kirish taqiqlangan! Bu sahifa faqat platforma egasi va super adminlar uchun."
-        )
-    return True
-
 @app.get("/api/super-admin/check-access")
-def check_super_admin_access(telegram_id: Optional[str] = None):
-    """Foydalanuvchi Super Admin ekanligini xavfsiz tekshirish"""
+def check_super_admin_access(user: dict = Depends(current_user)):
+    """Foydalanuvchi Super Admin ekanligini token orqali xavfsiz tekshirish"""
     admins = load_super_admins_from_disk()
-    is_admin = False
-    is_owner = False
-    if telegram_id:
-        tg_str = str(telegram_id).strip()
-        is_owner = (tg_str == MASTER_SUPER_ADMIN_ID)
-        is_admin = is_owner or any(str(a.get("id")) == tg_str for a in admins)
+    is_admin = is_super_admin_user(user["id"], admins)
+    is_owner = is_owner_user(user["id"])
     return {
         "is_super_admin": is_admin,
         "is_owner": is_owner
     }
 
 @app.get("/api/super-admin/admins")
-def get_super_admins_list(telegram_id: Optional[str] = None):
+def get_super_admins_list(user: dict = Depends(require_super_admin)):
     """Super adminlar ro'yxatini olish"""
-    verify_super_admin_access(telegram_id)
     return load_super_admins_from_disk()
 
 @app.post("/api/super-admin/admins")
-def add_super_admin_account(data: AddSuperAdminPayload, telegram_id: Optional[str] = None):
-    """Yangi super admin qo'shish (Faqat mavjud adminlar bajara oladi)"""
-    verify_super_admin_access(telegram_id)
+def add_super_admin_account(data: AddSuperAdminPayload, user: dict = Depends(require_owner)):
+    """Yangi super admin qo'shish (Faqat platforma egasi / Owner bajara oladi)"""
     clean_id = str(data.telegram_id).strip()
     if not clean_id.isdigit():
         raise HTTPException(status_code=400, detail="Telegram ID faqat raqamlardan iborat bo'lishi kerak!")
@@ -928,10 +971,10 @@ def add_super_admin_account(data: AddSuperAdminPayload, telegram_id: Optional[st
     return {"success": True, "admin": new_admin, "admins": admins}
 
 @app.delete("/api/super-admin/admins/{admin_id}")
-def delete_super_admin_account(admin_id: str, telegram_id: Optional[str] = None):
-    """Super adminni o'chirish (Bosh admin - Egasi hech qachon o'chirilmaydi!)"""
-    verify_super_admin_access(telegram_id)
-    if str(admin_id) == MASTER_SUPER_ADMIN_ID:
+def delete_super_admin_account(admin_id: str, user: dict = Depends(require_owner)):
+    """Super adminni o'chirish (Faqat Owner bajara oladi; egasining o'zi o'chirilmaydi)"""
+    owner_id = get_owner_id()
+    if owner_id and str(admin_id) == owner_id:
         raise HTTPException(status_code=400, detail="Platforma egasini (Bosh adminni) o'chirib bo'lmaydi!")
     
     admins = load_super_admins_from_disk()
@@ -940,7 +983,7 @@ def delete_super_admin_account(admin_id: str, telegram_id: Optional[str] = None)
     return {"success": True, "admins": new_admins}
 
 @app.get("/api/super-admin/stats")
-def get_super_admin_stats(telegram_id: Optional[str] = None):
+def get_super_admin_stats(user: dict = Depends(require_super_admin)):
     """
     Platforma egasi uchun barcha statistikalar:
     - Jami ustalar soni (viloyatlar kesimida)
@@ -1041,7 +1084,7 @@ def get_super_admin_stats(telegram_id: Optional[str] = None):
     }
 
 @app.post("/api/super-admin/barbers/{barber_id}/subscription")
-def manage_barber_subscription(barber_id: str, data: SubscriptionManagePayload):
+def manage_barber_subscription(barber_id: str, data: SubscriptionManagePayload, user: dict = Depends(require_super_admin)):
     """Admin usta sinov muddatini uzaytirishi yoki obunasini yoqishi/to'xtatishi"""
     barber = next((b for b in BARBERS_DB if b.id == barber_id), None)
     if not barber:
@@ -1075,7 +1118,7 @@ def manage_barber_subscription(barber_id: str, data: SubscriptionManagePayload):
     }
 
 @app.post("/api/super-admin/broadcast")
-async def send_broadcast(data: BroadcastPayload):
+async def send_broadcast(data: BroadcastPayload, user: dict = Depends(require_super_admin)):
     """
     Ommaviy xabarnoma (Broadcast):
     Barcha ustalarga, barcha mijozlarga yoki hammaga Telegram orqali xabar yuborish
@@ -1358,7 +1401,8 @@ def get_matching_barbers_for_style(service_name: str, count: int = 3):
     return candidates[:count]
 
 @app.post("/api/ai/hairstyle-advisor")
-async def ai_hairstyle_advisor(data: HairstyleAdvisorRequest):
+@limiter.limit("10/minute")
+async def ai_hairstyle_advisor(request: Request, data: HairstyleAdvisorRequest, user: dict = Depends(current_user)):
     """
     🤖 Gemini AI Sartarosh Maslahatchisi:
     Foydalanuvchi yuz rasmini tahlil qilib, yuz shaklini aniqlaydi va
@@ -1450,11 +1494,11 @@ class UserLanguageUpdate(BaseModel):
     lang: str
 
 @app.post("/api/user/language")
-async def update_user_language_api(data: UserLanguageUpdate):
+async def update_user_language_api(data: UserLanguageUpdate, user: dict = Depends(current_user)):
     """Foydalanuvchi ilovada tilni o'zgartirganda backend va bot bilan sinxronlash"""
     try:
         from bot import save_user_language, bot, WEBAPP_URL
-        user_id = int(data.telegram_id)
+        user_id = int(user["id"])
         save_user_language(user_id, data.lang)
         if bot:
             try:
@@ -1474,7 +1518,10 @@ async def update_user_language_api(data: UserLanguageUpdate):
         return {"success": False, "error": str(e)}
 
 @app.get("/api/user/language/{user_id}")
-def get_user_language_api(user_id: int):
+def get_user_language_api(user_id: int, user: dict = Depends(current_user)):
+    admins = load_super_admins_from_disk()
+    if int(user["id"]) != int(user_id) and not is_super_admin_user(user["id"], admins):
+        raise HTTPException(status_code=403, detail="Ruxsat yo'q")
     try:
         from bot import get_user_language
         return {"lang": get_user_language(user_id)}

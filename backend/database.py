@@ -1,22 +1,49 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
+from enum import Enum
+
+class AppointmentStatus(str, Enum):
+    pending = "pending"
+    accepted = "accepted"
+    completed = "completed"
+    cancelled = "cancelled"
 
 class Service(BaseModel):
-    id: str
-    name: str
-    duration: str
-    price: int
-    old_price: Optional[int] = None
+    id: str = Field(..., min_length=1, max_length=100)
+    name: str = Field(..., min_length=1, max_length=120)
+    duration: str = Field(..., min_length=1, max_length=50)
+    price: int = Field(..., ge=0)
+    old_price: Optional[int] = Field(default=None, ge=0)
     is_discount: bool = False
-    note: Optional[str] = None
+    note: Optional[str] = Field(default=None, max_length=200)
 
 class Review(BaseModel):
     id: str
-    author: str
-    rating: int
+    author: str = Field(..., min_length=1, max_length=100)
+    rating: int = Field(..., ge=1, le=5)
     date: str
-    comment: str
+    comment: str = Field(..., min_length=1, max_length=500)
+
+class ReviewCreate(BaseModel):
+    appointment_id: str = Field(..., min_length=1, max_length=100)
+    rating: int = Field(..., ge=1, le=5)
+    comment: str = Field(..., min_length=1, max_length=500)
+    author: Optional[str] = Field(default=None, max_length=100)
+
+class BarberCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    role: str = Field(default="Erkaklar sartaroshi", max_length=100)
+    address: str = Field(default="Toshkent shahri", min_length=2, max_length=250)
+    bio: str = Field(default="Tajribali erkaklar sartaroshi. Zamonaviy soch turmaklari va soqol parvarishi.", max_length=500)
+    avatar: str = Field(default="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250", max_length=500)
+    coordinates: Optional[dict] = None
+    services: List[Service] = []
+    work_hours: Optional[dict] = {"start": "09:00", "end": "22:00"}
+    break_time: Optional[dict] = {"enabled": True, "start": "13:00", "end": "14:00"}
+    starting_price: Optional[int] = Field(default=50000, ge=0)
+    distance: Optional[str] = Field(default="0.8 km", max_length=50)
+    phone: Optional[str] = Field(default=None, max_length=30)
 
 class Barber(BaseModel):
     id: str
@@ -59,16 +86,18 @@ class Barber(BaseModel):
     custom_boosted_rating: Optional[float] = None
     # Rasmiy tasdiqlangan usta nishoni (Verified badge ✅)
     is_verified: bool = False
+    coordinates: Optional[dict] = None
+    phone: Optional[str] = None
 
 class AppointmentCreate(BaseModel):
-    barber_id: str
-    service_id: str
-    client_name: str
-    client_phone: str
+    barber_id: str = Field(..., min_length=1, max_length=100)
+    service_id: str = Field(..., min_length=1, max_length=100)
+    client_name: str = Field(..., min_length=2, max_length=100)
+    client_phone: str = Field(..., pattern=r"^\+998\d{9}$")
     client_telegram_id: Optional[int] = None
-    date_str: str
-    time_slot: str
-    notes: Optional[str] = None
+    date_str: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time_slot: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    notes: Optional[str] = Field(default=None, max_length=500)
     # 👨‍👦 Multi-person booking
     is_multi_person: bool = False
     multi_person_details: Optional[dict] = None # {"companion_type": "child|friend", "companion_title": "...", "companion_service": "...", "second_slot": "15:45", "second_price": 40000}
@@ -85,7 +114,7 @@ class Appointment(BaseModel):
     client_telegram_id: Optional[int] = None
     date_str: str
     time_slot: str
-    status: str = "pending" # pending | accepted | completed | cancelled
+    status: AppointmentStatus = AppointmentStatus.pending # pending | accepted | completed | cancelled
     reviewed: bool = False
     client_rating: Optional[int] = None
     client_comment: Optional[str] = None
@@ -110,9 +139,6 @@ BARBERS_FILE = os.path.join(DATA_DIR, "barbers.json")
 APPOINTMENTS_FILE = os.path.join(DATA_DIR, "appointments.json")
 SUPER_ADMINS_FILE = os.path.join(DATA_DIR, "super_admins.json")
 PLATFORM_SETTINGS_FILE = os.path.join(DATA_DIR, "platform_settings.json")
-
-# Master Super Admin Telegram ID (Platforma egasining doimiy ID raqami)
-MASTER_SUPER_ADMIN_ID = "1973875822"
 
 DEFAULT_PLATFORM_SETTINGS = {
     "subscription_price": 50000,
@@ -161,22 +187,22 @@ def load_super_admins_from_disk() -> List[dict]:
             print(f"[DB] Super Admins load error: {e}")
             admins = []
 
-    # Master admin ro'yxatda borligini kafolatlaymiz
-    master_found = False
-    for a in admins:
-        if str(a.get("id")) == MASTER_SUPER_ADMIN_ID:
-            a["role"] = "owner"
-            master_found = True
-            break
-            
-    if not master_found:
-        admins.insert(0, {
-            "id": MASTER_SUPER_ADMIN_ID,
-            "name": "Platforma Egasi (Bosh Admin)",
-            "role": "owner",
-            "added_at": datetime.now().isoformat()
-        })
-        save_super_admins_to_disk(admins)
+    owner_id = os.getenv("OWNER_ID", "").strip()
+    if owner_id:
+        master_found = False
+        for a in admins:
+            if str(a.get("id")) == owner_id:
+                a["role"] = "owner"
+                master_found = True
+                break
+        if not master_found:
+            admins.insert(0, {
+                "id": owner_id,
+                "name": "Platforma Egasi (Bosh Admin)",
+                "role": "owner",
+                "added_at": datetime.now().isoformat()
+            })
+            save_super_admins_to_disk(admins)
     return admins
 
 def save_super_admins_to_disk(admins: List[dict]):
