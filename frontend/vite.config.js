@@ -12,6 +12,11 @@ export default defineConfig(({ mode, command }) => {
 
   return {
     plugins: [react()],
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: './src/tests/setup.js',
+    },
     server: {
       port: 5173,
       host: true,

@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import DEFAULT_PLATFORM_SETTINGS
-from db.models import AdminORM, AppointmentORM, BarberORM, BotUser, PlatformSettingORM
+from db.models import AdminORM, BarberORM, BotUser, PlatformSettingORM
 
 
 async def get_platform_settings(db: AsyncSession) -> dict[str, Any]:

@@ -1,222 +1,185 @@
-# 💈 BarberHub Live Uz — Erkaklar Sartaroshxonalari Uchun SaaS & Telegram Mini App Ekotizimi
+# BarberHub Live Uz
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/Vite-6.4-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Aiogram-3.x-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Aiogram" />
-  <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-</p>
+Telegram Mini App & SaaS platform for barbershop discovery, real-time slot booking, and barber queue management in Uzbekistan (`uz` / `ru` / `en`).
 
 ---
 
-## 📌 Loyiha haqida (Overview)
+## Implemented Features
 
-**BarberHub Live Uz** — bu O'zbekistondagi zamonaviy erkaklar sartaroshxonalari (Barbershoplar) va mijozlarni bitta platformaga birlashtiruvchi, jonli navbat kutish muammosini butunlay bartaraf etuvchi **Telegram Mini App (TMA)** va **SaaS CRM** ekotizimidir.
-
-Ilova ikki tomonlama (Dual-Mode) arxitekturaga ega:
-* **Mijozlar uchun (Marketplace & Booking)**: GPS orqali eng yaqin sartaroshlarni topish, jonli navbat radarini kuzatish, Google/Apple kalendarlariga sinxronlash, bir zumda taksi yoki marshrut ochish hamda AI yordamida soch turmagi tanlash.
-* **Ustalar va Salon egalari uchun (SaaS CRM Dashboard)**: Soatbay ish jadvali, navbatlarni qabul qilish/boshqarish, mijozni kresloga real-vaqtda chaqirish (`Call to Chair`), kunlik kassa hisoboti, xizmatlar narxi va davomiyligini erkin sozlash hamda VIP Boost monetizatsiyasi.
-
----
-
-## 🚀 Asosiy Imkoniyatlar (Core Features)
-
-### 1. ⏳ Jonli Navbat Radari (Live Queue Radar) & Kalendar Integratsiyasi
-- **Jonli Radar:** Mijoz ustaning hozirgi bandligini (masalan: *"Usta sizdan oldingi 1 ta mijozni qabul qilmoqda ~15-20 daq"*) real vaqtda ko'rib turadi.
-- **Tezkor chaqiruv:** Usta qabulga tayyor bo'lganda, ekranda yashil jonli radar signali yonadi va Telegram orqali bildirishnoma boradi.
-- **Kalendarlar sinxronizatsiyasi:** 1 bosishda navbatni **Google Calendar** yoki **Apple Calendar (.ics)** dasturiga avtomatik qo'shish.
-
-### 2. 📍 Aqlli GPS Geolokatsiya & Marshrut / Taksi (Haversine Formula)
-- Qurilma geolokatsiyasi orqali eng yaqin sartaroshlar, aniq masofa (`350 m`, `1.2 km`) va **piyoda yurish vaqti** avtomatik hisoblanadi.
-- **Xarita va Taksi Tanlash Modali (`MapNavigationModal`):**
-  - 🗺️ **Google Xaritalar** va **Yandex Xaritalar** ilovalarida to'g'ridan-to'g'ri ochish.
-  - 🚕 **Yandex Go** orqali manzil koordinatasiga 1 bosishda taksi chaqirish.
-  - Xavfsiz `openExternalUrl` moduli orqali Telegram Android/iOS WebApp ichida xatoliklarsiz ochilish.
-
-### 3. 🤖 AI Sartarosh Maslahatchi (AI Hairstyle Advisor)
-- Foydalanuvchining yuz shakli (Oval, Dumaloq, Kvadrat va h.k.) hamda soch turiga qarab sun'iy intellekt orqali eng mos tushuvchi soch va soqol turmaklarini tavsiya qilish.
-- Tavsiya etilgan turmakni bajaruvchi eng mohir ustalarga darhol yo'naltirish.
-
-### 4. 👨‍👦 Juft Navbat Tizimi (Duo Booking / Multi-Person)
-- O'zi va do'sti yoki farzandi uchun ketma-ket 2 ta bo'sh vaqt slotini bitta buyurtma orqali band qilish.
-- Bolalar sochi uchun avtomatik xizmat va narx tanlovi.
-
-### 5. 🎟️ Virtual Sadoqat Kartasi (Digital Loyalty Stamp Card)
-- Har bir mijoz uchun 5 ta raqamli tashrif shtampi.
-- Har 5-tashrifda 50% chegirma yoki bepul sovg'a vaucheri tizimi.
-
-### 6. ⚡ 1-Bosishda Qayta Yozilish (1-Click Re-book)
-- Avval tashrif buyurilgan usta va xizmatga katalogning eng yuqorisidan bitta tugma orqali qayta navbat olish.
-
-### 7. ✂️ Oldin va Keyin (Before & After) Interaktiv Slayder
-- Ustalar portfolio fotosuratlarini mijozlar chapga-o'ngga surib ko'rishi mumkin bo'lgan interaktiv taqqoslash slayderi.
-
-### 8. 💼 Usta SaaS Kabineti (Barber CRM & Kassa)
-- **Soatbay ish grafigi:** Har bir 45 daqiqalik slotlar holati (Bo'sh, Band, Tushlik/Tanaffus).
-- **Mijozni kresloga chaqirish:** Usta navbati kelgan mijozni Telegram orqali qo'ng'iroqdek darhol ogohlantirishi mumkin.
-- **Kassa & Moliya:** Kunlik tushum, xizmatlar soni va batafsil chek (kvitansiya) hisoboti.
-- **Erkin davomiylik:** Xizmatlar davomiyligini qat'iy cheklovlarsiz (daqiqalarda) qo'lda kiritish.
-- **Ish vaqti va dam olish:** Ish boshlanish/tugash vaqti, tushlik oralig'i va haftalik dam olish kunlarini mustaqil sozlash.
-- **VIP Boost & To'lovlar:** Usta profilini TOP-1 o'ringa ko'tarish uchun Click Up, Payme, Uzum Bank to'lov tizimlari orqali avtomatik to'lov integratsiyasi.
-
-### 9. 👑 Super Admin Boshqaruv Paneli
-- Platforma egasi uchun barcha ro'yxatdan o'tgan ustalar monitoringi.
-- Ustalarning obuna muddatlarini boshqarish, faollashtirish va to'xtatish.
-- Butun platforma bo'ylab mijozlar uchun **Umumiy E'lonlar/Aksiyalar bannerini** yoqish va boshqarish.
-
-### 10. 🌐 Dinamik 2 Tomonlama Til Sinxronizatsiyasi (i18n)
-- 🇺🇿 **O'zbekcha** | 🇷🇺 **Русский** | 🇬🇧 **English**
-- Telegram botda `/start` bosilganda tanlangan til WebApp ga uzatiladi.
-- Telegramning pastki doimiy Menyu tugmasi (`MenuButtonWebApp`) ham tanlangan til bo'yicha dinamik yangilanadi.
-- Ilova ichida til o'zgartirilsa, bu o'zgarish backend va botga real-vaqtda saqlanadi.
-
-### 11. 🌓 Zamonaviy Tungi va Kunduzgi Rejim (Apple & Telegram Dark Theme)
-- Chuqur sokin fon (`#0B1120` / `slate-950`), nozik chegaralar (`slate-800`), yagona oltin/amber aksentlar (`amber-400`).
-- Ko'zni toliqtirmaydigan, ortiqcha rang-baranglikdan xoli professional UI.
+- **Client Flow (Direct Catalog Entry):** Search and filter barbers by nearest GPS/district, top-rated, open today, or favorites.
+- **Real-Time Booking Engine (`Asia/Tashkent` UTC+5):** 15-minute slot grid (`GET /api/barbers/{id}/availability`) respecting service duration, lunch breaks, days off, minimum lead time (`MIN_LEAD_MIN`), and atomic double-booking protection (`409 Conflict`). Supports 2-person (`is_multi_person`) atomic bookings, rescheduling, and cancellation (`CANCEL_MIN_HOURS=2`).
+- **Barber Dashboard (`src/features/admin/`):** Live queue management (`pending -> accepted -> in_progress -> completed / no_show / cancelled`), one-tap client call, manual reminders, schedule/break configuration, services & gallery management.
+- **Super Admin Dashboard (`src/features/super-admin/`):** Platform KPIs, barber subscription & promotion management (with audited manual grants), platform settings, and rate-limited Telegram broadcasts (`bot_users` active opt-in/out via `/start` and `/stop`).
+- **Telegram Bot (`aiogram 3`):** Webhook (`POST /telegram/webhook` with `X-Telegram-Bot-Api-Secret-Token`) in production or polling (`BOT_MODE=polling`) in local dev; HTML-escaped notifications; owner-verified inline callbacks (`AptAction`); Telegram Stars (`XTR`) invoice & payment handlers.
+- **Monetization & AI Advisor:**
+  - Honest ratings computed strictly from real client reviews (`None` / `"New"` for new barbers).
+  - Promoted placement (`is_promoted`, `promoted_until`) activated only via verified payment (Telegram Stars, Click/Payme webhook skeletons, or audited Super Admin grant) with daily expiry.
+  - Optional Gemini Flash face-shape advisor (`x-goog-api-key` header, `httpx.AsyncClient`, strict JSON validation, returns `503` when unconfigured; manual face-shape picker fallback).
 
 ---
 
-## 📱 Ekranlar Ro'yxati (Application Screens)
+## Architecture
 
-| № | Ekran | Vazifasi |
+```mermaid
+flowchart LR
+    TG["Telegram WebApp (React 18 + Vite 6 + HashRouter)"] -->|"Authorization: tma <initData>"| API["FastAPI (backend/main.py)"]
+    TG_BOT["Telegram Bot API"] -->|"POST /telegram/webhook"| API
+    API -->|"SQLAlchemy 2.0 Async"| DB[("PostgreSQL / SQLite")]
+    API -->|"httpx AsyncClient"| GEMINI["Gemini Flash API (Optional)"]
+    API -->|"aiogram 3 Bot"| TG_BOT
+    API -->|"Eskiz SMS (no tg_id fallback)"| SMS["Eskiz.uz"]
+```
+
+---
+
+## Security Model
+
+1. **Telegram `initData` HMAC-SHA256 Verification (`backend/auth.py`):** Every authenticated endpoint validates `Authorization: tma <initData>` against `BOT_TOKEN` using `WebAppData` HMAC and rejects expired `auth_date` (> 1 hour) with `401`.
+2. **Role & Ownership Enforcement:** Barbers can only modify their own profile, schedule, and appointments; clients can only read, reschedule, cancel, or review their own appointments. Super Admin routes verify `OWNER_ID` env var and the `admins` DB table (`403` otherwise).
+3. **No Card Storage:** Bank card linking endpoints and client-side card inputs have been removed.
+4. **HTML Escaping:** All user-supplied strings in Telegram HTML messages are escaped via `html.escape()`.
+
+---
+
+## Environment Variables
+
+### Backend (`backend/.env`)
+
+| Variable | Description | Default / Example |
 |---|---|---|
-| 1 | **SplashScreen** | Til tanlash (UZ/RU/EN) va "Bot haqida" to'liq ma'lumot modali |
-| 2 | **RoleSelectionScreen** | Rolni tanlash (Men mijozman / Men ustaman) & Super Admin PIN kirish |
-| 3 | **CatalogScreen** | Asosiy katalog: GPS qidiruv, Filtrlar, Hudud tanlash modali, 1-bosishda yozilish |
-| 4 | **BarberProfileScreen** | Usta profili: Ish vaqti, Sadoqat kartasi, Xizmatlar, Oldin/Keyin slayder, Galereya, Sharhlar |
-| 5 | **DateTimeScreen** | 7 kunlik sana lentasi, Soatbay slotlar, Tushlik hisobi, 2-mijoz (bola) qo'shish |
-| 6 | **ConfirmScreen** | Telefon raqamni O'zbekiston formatida (+998) kiritish, buyurtma xulosasi va tasdiqlash |
-| 7 | **ClientAppointmentsScreen** | Jonli Navbat Radari, Google/Apple kalendar, Marshrut/Taksi, Ko'chirish va Bekor qilish |
-| 8 | **AdminDashboardScreen** | Usta SaaS paneli: Soatbay grafik, Jonli chaqiruv, Xizmatlar, Kassa, VIP Boost, To'lovlar |
-| 9 | **SuperAdminScreen** | Platforma egasi kabineti: Barcha ustalar monitoringi, platforma e'lonlari boshqaruvi |
-| 10 | **BarberRegisterScreen** | Yangi ustani ro'yxatdan o'tkazish, GPS koordinatani xaritadan belgilash |
-| 11 | **AiHairstyleAdvisorScreen** | Yuz shakliga mos turmaklarni AI orqali tavsiya qilish moduli |
+| `BOT_TOKEN` | Telegram bot token from `@BotFather` | Required in prod |
+| `WEBAPP_URL` | Deployed frontend URL | `https://your-mini-app-domain.com` |
+| `OWNER_ID` | Comma-separated owner Telegram IDs | `123456789` |
+| `CORS_ORIGINS` | Comma-separated allowed origins | `http://localhost:5173` |
+| `DATABASE_URL` | Async SQLAlchemy URL (`sqlite+aiosqlite` or `postgresql+asyncpg`) | `sqlite+aiosqlite:///./barberhub.db` |
+| `APP_ENV` | `production`, `development`, or `test` | `production` |
+| `DEV_USER_ID` | Local dev bypass ID (ignored in `production`) | Empty |
+| `APP_TZ` | Local business timezone | `Asia/Tashkent` |
+| `SLOT_STEP_MIN` | Availability grid step in minutes | `15` |
+| `MIN_LEAD_MIN` | Minimum booking lead time in minutes | `15` |
+| `CANCEL_MIN_HOURS` | Client cancel/reschedule cutoff (hours) | `2` |
+| `RUN_BACKGROUND_WORKERS` | Enable reminder & expiry loop (`true` on 1 worker) | `false` |
+| `BOT_MODE` | `webhook` (prod) or `polling` (local dev) | `webhook` |
+| `WEBHOOK_SECRET` | Secret token verified on `POST /telegram/webhook` | Required for webhook |
+| `GEMINI_API_KEY` | Gemini API key (returns `503` if unset) | Optional |
+| `GEMINI_MODEL` | Gemini model ID | `gemini-3.8-flash` |
+| `CLICK_MERCHANT_ID` / `CLICK_SERVICE_ID` / `CLICK_SECRET_KEY` | Click merchant credentials | Optional |
+| `PAYME_MERCHANT_ID` / `PAYME_SECRET_KEY` | Payme merchant credentials | Optional |
+| `ESKIZ_EMAIL` / `ESKIZ_PASSWORD` | Eskiz SMS gateway credentials | Optional |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Description | Default / Example |
+|---|---|---|
+| `VITE_API_URL` | Backend API base URL (required for `vite build`) | `http://localhost:8000/api` |
+| `VITE_USE_MOCKS` | Enable dev-only `src/mocks/mockBarbers.js` (`DEV` only) | `false` |
+| `VITE_BOT_USERNAME` | Telegram bot username without `@` | `BarberHubLiveUzBot` |
 
 ---
 
-## 🛠 Texnologiyalar Steki (Tech Stack)
+## Quick Start (< 10 Minutes)
 
-### Frontend:
-- **Kutubxona:** React 18.3 (Single Page Application)
-- **Yig'uvchi (Bundler):** Vite 6.4 (Tezkor HMR va optimallashtirilgan build)
-- **Styling:** Tailwind CSS 3.4 (To'liq Dark/Light mode moslashuv)
-- **Belgilar (Icons):** Lucide React
-- **Telegram SDK:** `@telegram-apps/sdk` / Telegram WebApp Native API
-- **Haptics:** Maxsus tebranish (Vibration/Haptic Feedback) mexanizmi
+### Option 1: Docker Compose (PostgreSQL + FastAPI)
 
-### Backend & Bot:
-- **API Framework:** FastAPI 0.115 (Python 3.13 asinxron REST API)
-- **Ma'lumotlar bazasi:** SQLAlchemy 2.0 (async) + Alembic migratsiyalari (PostgreSQL / SQLite)
-- **Telegram Bot Framework:** Aiogram 3.x (Asinxron xabarlar, Inline tugmalar, MenuButtonWebApp)
-- **Autentifikatsiya:** Telegram WebApp `initData` (HMAC-SHA256) va RBAC
-- **Ma'lumotlar modellari:** Pydantic v2
-- **Kors-server:** CORS Middleware (`CORS_ORIGINS` env orqali)
-
----
-
-## 📁 Loyiha Tuzilmasi (Folder Structure)
-
-```text
-barberhub/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── HeaderBar.jsx             # Yuqori panel: Rejim, Super Admin, Til almashtirgich
-│   │   │   ├── MapNavigationModal.jsx    # Google Maps, Yandex Maps, Yandex Go taksi modali
-│   │   │   └── BeforeAfterSlider.jsx     # Oldin va Keyin interaktiv surish slayderi
-│   │   ├── pages/
-│   │   │   ├── CatalogScreen.jsx         # Mijoz asosiy katalogi
-│   │   │   ├── BarberProfileScreen.jsx   # Usta batafsil sahifasi
-│   │   │   ├── DateTimeScreen.jsx        # Sana va vaqt slotlari
-│   │   │   ├── ConfirmScreen.jsx         # Tasdiqlash va mijoz ma'lumotlari
-│   │   │   ├── ClientAppointmentsScreen.jsx # Navbatlarim & Jonli Radar
-│   │   │   ├── AdminDashboardScreen.jsx  # Usta kabineti (CRM & Kassa)
-│   │   │   ├── SuperAdminScreen.jsx      # Platforma egasi boshqaruvi
-│   │   │   ├── BarberRegisterScreen.jsx  # Usta bo'lib ro'yxatdan o'tish
-│   │   │   ├── RoleSelectionScreen.jsx   # Rol tanlash sahifasi
-│   │   │   ├── SplashScreen.jsx          # Birinchi kirish sahifasi
-│   │   │   └── AiHairstyleAdvisorScreen.jsx # AI maslahatchi
-│   │   ├── services/
-│   │   │   └── api.js                    # Backend bilan aloqa (REST API)
-│   │   ├── utils/
-│   │   │   ├── openExternalUrl.js        # Telegram xavfsiz universal link ochuvchi
-│   │   │   ├── calendarHelper.js         # Apple Calendar (.ics) generatsiyasi
-│   │   │   └── haptics.js                # Telegram tebranish feedbacki
-│   │   ├── i18n/
-│   │   │   └── translations.js           # UZ / RU / EN til lug'atlari
-│   │   ├── App.jsx                       # Asosiy router va holat menejeri
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/
-│   ├── main.py                           # FastAPI REST API server
-│   ├── bot.py                            # Aiogram 3.x Telegram boti
-│   ├── database.py                       # Ma'lumotlar bazasi va Pydantic modellar
-│   ├── data/
-│   │   └── user_languages.json           # Foydalanuvchilar tanlagan tillari
-│   └── requirements.txt
-│
-├── start_all.bat                         # Bitta buyruqda Frontend + Backend + Botni ishga tushirish
-├── start_frontend.bat                    # Faqat frontendni ishga tushirish
-├── start_backend.bat                     # Faqat backendni ishga tushirish
-└── README.md
-```
-
----
-
-## ⚡ O'rnatish va Ishga Tushirish (Getting Started)
-
-### 1-usul: Bitta bosishda ishga tushirish (Windows)
-Loyiha ildizidagi **`start_all.bat`** faylini ishga tushiring. Bu skript frontend va backendni avtomatik ishga tushiradi.
-
-### 2-usul: Qo'lda ishga tushirish
-
-#### 1. Frontendni ishga tushirish:
 ```bash
-cd frontend
-npm install
-npm run dev
-```
-👉 Lokal havola: `http://localhost:5173`
-
-#### 2. Backend va Telegram Botni ishga tushirish:
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate       # Windows
-pip install -r requirements.txt
-alembic upgrade head        # Ma'lumotlar bazasi jadvallarini yaratish
-python -m scripts.seed      # (Ixtiyoriy) 3 ta demo ustani yuklash
-python -m uvicorn main:app --reload --port 8000
-```
-👉 API Swagger hujjati: `http://localhost:8000/docs`
-
-##### Telegram Bot rejimlari (Webhook vs Polling)
-- **Production (`BOT_MODE=webhook`, sukut bo'yicha):** FastAPI ichidagi `POST /telegram/webhook` endpointi `X-Telegram-Bot-Api-Secret-Token` (`WEBHOOK_SECRET`) sarlavhasi orqali yangilanishlarni qabul qiladi. Takroriy polling ishga tushmaydi.
-- **Lokal ishlab chiqish (`BOT_MODE=polling`):** `BOT_MODE=polling` o'rnatilganda FastAPI `lifespan` ichida polling ishlaydi (yoki `uvicorn` ichida o'chirib, alohida `python run_bot.py` orqali ishga tushiring — bir vaqtning o'zida ikkita poller ishlamasligi shart).
-- **Foydalanuvchi buyruqlari:** `/start` foydalanuvchini `bot_users` jadvaliga faol qilib yozadi; `/stop` ommaviy xabarnomalardan (broadcast) voz kechish imkonini beradi.
-
-### 3-usul: Docker Compose (PostgreSQL + API)
-```bash
+cp backend/.env.example backend/.env
+# Edit backend/.env with your BOT_TOKEN and OWNER_ID
 docker compose up --build -d
 docker compose exec api python -m scripts.seed
 ```
 
+Frontend:
+
+```bash
+cd frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+### Option 2: Local Python + Vite
+
+```bash
+# Backend (Python 3.13)
+cd backend
+python -m venv venv
+# Windows: venv\Scripts\activate | Linux/macOS: source venv/bin/activate
+pip install -r requirements.txt
+alembic upgrade head
+python -m scripts.seed
+uvicorn main:app --reload --port 8000
+
+# Frontend (Node 20+)
+cd frontend
+npm ci
+npm run dev
+```
+
+Windows helper `.bat` scripts are located under `scripts/`.
+
 ---
 
-## 🔐 Xavfsizlik va Maxfiylik
-- Barcha tashqi havolalar Telegram WebApp doirasida xavfsiz `openExternalUrl` moduli orqali ochiladi (`net::ERR_UNKNOWN_URL_SCHEME` xatoliklari bartaraf qilingan).
-- Master Super Admin huquqi Telegram ID asosida himoyalangan (`1973875822`).
-- Telefon raqamlar avtomatik tekshiruvdan o'tadi va milliy `+998` formatida saqlanadi.
+## Deployment Guide
+
+1. **Backend (Railway / Render + PostgreSQL):**
+   - Set `DATABASE_URL=postgresql+asyncpg://...`, `APP_ENV=production`, `BOT_TOKEN`, `OWNER_ID`, `CORS_ORIGINS`, `BOT_MODE=webhook`, `WEBHOOK_SECRET`, and `RUN_BACKGROUND_WORKERS=true` (on a single instance).
+   - Run `alembic upgrade head` on release.
+   - Register the Telegram webhook once:
+     ```bash
+     curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
+       -H "Content-Type: application/json" \
+       -d '{"url":"https://<backend-domain>/telegram/webhook","secret_token":"<WEBHOOK_SECRET>"}'
+     ```
+2. **Frontend (Vercel):**
+   - Root directory: `frontend`, build command: `npm run build`, output directory: `dist` (`frontend/vercel.json` handles SPA rewrites and immutable asset caching).
+   - Set `VITE_API_URL=https://<backend-domain>/api` in Vercel environment variables.
 
 ---
 
-## 👨‍💻 Muallif va Bog'lanish
-- **Dasturchi:** Bobur Raximov ([@Bobur2202](https://github.com/Bobur2202))
-- **Email:** raximovbobur332@gmail.com
-- **Platforma:** BarberHub Live Uz
+## API Overview
 
-*Loyiha eng zamonaviy Full-Stack arxitekturasi, Telegram WebApp imkoniyatlari va SaaS biznes modelini namoyish etuvchi to'liq amaliy portfolio loyihasidir.*
+- `GET /api/barbers` — Public barber catalog (promoted first, then real review average).
+- `GET /api/barbers/{id}/availability?date=YYYY-MM-DD&service_id=...` — Real-time slot availability.
+- `POST /api/appointments` — Atomic booking creation (`201` / `409`).
+- `PATCH /api/appointments/{id}/reschedule` & `PATCH /api/appointments/{id}/cancel` — Client/owner updates with 2-hour cutoff.
+- `GET /api/appointments/client` & `GET /api/admin/appointments` — Authenticated client & barber views.
+- `POST /api/payments` & `POST /api/payments/webhook/{click,payme}` — Payment creation & signed webhook verification.
+- `POST /api/ai/hairstyle-advisor` — Face-shape advisor (`503` if unconfigured, manual shape mode supported).
+- `POST /telegram/webhook` — Telegram Bot webhook entrypoint.
+
+---
+
+## Testing & CI
+
+```bash
+# Backend lint & tests
+cd backend
+ruff check . --config ruff.toml
+pytest tests/ -v
+
+# Frontend lint, unit tests, and production build
+cd frontend
+npm run lint
+npm test
+VITE_API_URL=http://localhost:8000/api npm run build
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs both `backend` (`ruff`, `pytest`) and `frontend` (`npm ci`, `lint`, `test`, `build`) on every push and pull request to `main`.
+
+---
+
+## Screenshots
+
+Place mobile (`390x844`) screenshots in `docs/screenshots/`:
+- `docs/screenshots/catalog.png`
+- `docs/screenshots/datetime.png`
+- `docs/screenshots/confirm.png`
+- `docs/screenshots/admin.png`
+
+---
+
+## Known Limitations & Roadmap
+
+- **Click & Payme Webhooks:** Signature verification is implemented; merchant-specific `Prepare`/`CheckPerformTransaction` error codes must be finalized with live merchant credentials before enabling in production.
+- **Large Broadcasts:** Super Admin broadcasts throttle at ~25 msg/s inline; for >1,000 active bot users, offload to a dedicated task queue (`arq`/`celery`).
+- **E2E Browser Tests:** Unit/integration tests cover backend and key React screens; Playwright E2E and Lighthouse CI can be added next.

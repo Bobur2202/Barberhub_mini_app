@@ -1,6 +1,5 @@
 import html
 import os
-import json
 import logging
 from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher, types, F

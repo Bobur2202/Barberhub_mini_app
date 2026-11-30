@@ -2,10 +2,7 @@ import os
 import html
 import hmac
 import json
-import base64
-import hashlib
 import re
-import urllib.request
 import uuid
 import asyncio
 from contextlib import asynccontextmanager

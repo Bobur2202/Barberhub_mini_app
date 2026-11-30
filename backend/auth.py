@@ -6,7 +6,7 @@ import time
 from typing import Optional
 from urllib.parse import parse_qsl
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Header, HTTPException
 
 
 def get_bot_token() -> str:
