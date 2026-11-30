@@ -61,7 +61,6 @@ import {
   getTranslatedDayName,
   getTranslatedRole 
 } from '../data/serviceTranslations';
-import { mockBarbers } from '../data/mockBarbers';
 import { hapticFeedback } from '../utils/haptics';
 import { openExternalUrl } from '../utils/openExternalUrl';
 
@@ -248,14 +247,7 @@ export default function AdminDashboardScreen({
   const updateProfileData = (newData) => {
     const updated = { ...barberProfile, ...newData };
     setBarberProfile(updated);
-    localStorage.setItem('barberhub_barber_profile', JSON.stringify(updated));
     if (onUpdateProfile) onUpdateProfile(updated);
-
-    // Sync into mockBarbers list
-    const idx = mockBarbers.findIndex(b => b.id === updated.id || b.name === updated.name);
-    if (idx !== -1) {
-      mockBarbers[idx] = { ...mockBarbers[idx], ...updated };
-    }
   };
 
   // 1. Ish vaqti va Dam olish kunlari sozlamalari
@@ -822,16 +814,6 @@ export default function AdminDashboardScreen({
         custom_boosted_rating: 5.0
       };
       updateProfileData(vipData);
-
-      // mockBarbers ro'yxatida ham 1-o'ringa ko'tarish
-      const idx = mockBarbers.findIndex(b => b.id === barberProfile.id || b.name === barberProfile.name);
-      if (idx !== -1) {
-        mockBarbers[idx].is_vip = true;
-        mockBarbers[idx].rating = 5.0;
-        mockBarbers[idx].custom_boosted_rating = 5.0;
-        const [vipB] = mockBarbers.splice(idx, 1);
-        mockBarbers.unshift(vipB);
-      }
 
       try {
         await activateVipBoost(barberProfile.id);

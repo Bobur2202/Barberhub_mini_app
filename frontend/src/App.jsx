@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Scissors, Calendar, Crown, Sparkles, ExternalLink } from 'lucide-react';
 import { translations } from './i18n/translations';
-import { mockBarbers } from './data/mockBarbers';
-import { getBarberByTelegramMe, deleteBarberAccount, checkSuperAdminAccess, getPlatformSettings, updateUserLanguageBackend, getUserLanguageBackend } from './services/api';
+import { getBarberByTelegramMe, getBarberById, deleteBarberAccount, checkSuperAdminAccess, getPlatformSettings, updateUserLanguageBackend, getUserLanguageBackend } from './services/api';
 import { openExternalUrl } from './utils/openExternalUrl';
 import HeaderBar from './components/HeaderBar';
 import SplashScreen from './pages/SplashScreen';
@@ -172,6 +171,27 @@ export default function App() {
     }
   };
 
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [appToast, setAppToast] = useState(null);
+
+  const showAppToast = (message) => {
+    setAppToast(message);
+    setTimeout(() => setAppToast(null), 4500);
+  };
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
   const handleToggleTheme = () => {
     applyThemeMode(!isDarkMode);
   };
@@ -209,16 +229,6 @@ export default function App() {
       mediaQuery.addEventListener('change', handleMediaChange);
     }
 
-    // Avval ro'yxatdan o'tgan ustalar bo'lsa, xotiradagi mockBarbers'ga qo'shib qo'yish
-    try {
-      const savedRegistered = JSON.parse(localStorage.getItem('barberhub_registered_barbers') || '[]');
-      for (const b of savedRegistered) {
-        if (!mockBarbers.some(mb => mb.id === b.id)) {
-          mockBarbers.unshift(b);
-        }
-      }
-    } catch (e) {}
-
     // Serverdan foydalanuvchi roli (usta yoki mijoz) va Super Admin huquqini token orqali tekshirish
     async function restoreAuthAndRole() {
       if (!hasTelegramAuth) return;
@@ -236,13 +246,6 @@ export default function App() {
           setUserRole('barber');
           setCurrentBarberProfile(found);
           setCurrentStep((prev) => (prev === 'role_select' ? 'admin' : prev));
-
-          const idx = mockBarbers.findIndex(b => b.id === found.id);
-          if (idx !== -1) {
-            mockBarbers[idx] = { ...mockBarbers[idx], ...found };
-          } else {
-            mockBarbers.unshift(found);
-          }
         }
       } catch (e) {
         console.warn('[Auth] Usta profilini tekshirishda ogohlantirish:', e);
@@ -324,14 +327,8 @@ export default function App() {
     }
   };
 
-  // 3. Usta muvaffaqiyatli ro'yxatdan o'tganda (Katalogga qo'shiladi!)
+  // 3. Usta muvaffaqiyatli ro'yxatdan o'tganda
   const handleBarberRegisterSuccess = (newBarber) => {
-    const idx = mockBarbers.findIndex(b => b.id === newBarber.id);
-    if (idx !== -1) {
-      mockBarbers[idx] = newBarber;
-    } else {
-      mockBarbers.unshift(newBarber);
-    }
     setUserRole('barber');
     setCurrentBarberProfile(newBarber);
     setCurrentStep('admin');
@@ -359,8 +356,6 @@ export default function App() {
   const handleDeleteAccount = async () => {
     if (currentBarberProfile?.id) {
       await deleteBarberAccount(currentBarberProfile.id);
-      const idx = mockBarbers.findIndex(b => b.id === currentBarberProfile.id);
-      if (idx !== -1) mockBarbers.splice(idx, 1);
     }
     setUserRole(null);
     setCurrentBarberProfile(null);
@@ -373,13 +368,20 @@ export default function App() {
     setCurrentStep('profile');
   };
 
-  const handleSelectBarberWithStyle = (barber, hairstyle) => {
-    const fullBarber = mockBarbers.find((b) => b.id === barber.id) || barber;
+  const handleSelectBarberWithStyle = async (barber, hairstyle) => {
+    let fullBarber = barber;
+    if (!fullBarber?.services?.length && barber?.id) {
+      try {
+        fullBarber = await getBarberById(barber.id);
+      } catch (err) {
+        fullBarber = barber;
+      }
+    }
     setSelectedBarber(fullBarber);
 
     const matchingService = fullBarber.services?.find((s) =>
       s.name.toLowerCase().includes('soch') || s.name.toLowerCase().includes('kesish')
-    ) || {
+    ) || fullBarber.services?.[0] || {
       id: `ai-svc-${hairstyle?.id || 'style'}`,
       name: hairstyle?.uz_name || hairstyle?.name || 'Soch kesish va turmaklash',
       price: barber.price || fullBarber.starting_price || 60000,
@@ -402,20 +404,32 @@ export default function App() {
   };
 
   // 1-Bosishda Qayta Yozilish (Quick Re-book)
-  const handleQuickRebook = (apt) => {
+  const handleQuickRebook = async (apt) => {
     if (!apt) return;
     const bId = apt.barber_id || apt.barberId;
-    const foundBarber = mockBarbers.find((b) => String(b.id) === String(bId)) || mockBarbers[0];
-    const sName = apt.service_name || apt.serviceName;
-    const foundService = foundBarber.services?.find((s) => s.name === sName) || foundBarber.services?.[0] || {
-      id: 's-rebook',
-      name: sName || 'Soch kesish va turmaklash',
-      price: apt.price || foundBarber.starting_price || foundBarber.startingPrice || 50000,
-      duration: '40 daq'
-    };
-    setSelectedBarber(foundBarber);
-    setSelectedService(foundService);
-    setCurrentStep('datetime');
+    if (!bId) return;
+    try {
+      const foundBarber = await getBarberById(bId);
+      const sName = apt.service_name || apt.serviceName;
+      const foundService = foundBarber.services?.find((s) => s.name === sName) || foundBarber.services?.[0] || {
+        id: 's-rebook',
+        name: sName || 'Soch kesish va turmaklash',
+        price: apt.price || foundBarber.starting_price || foundBarber.startingPrice || 50000,
+        duration: '40 daq'
+      };
+      setSelectedBarber(foundBarber);
+      setSelectedService(foundService);
+      setCurrentStep('datetime');
+    } catch (err) {
+      showAppToast(
+        err?.message ||
+          (lang === 'ru'
+            ? 'Не удалось загрузить данные мастера'
+            : lang === 'en'
+            ? 'Failed to load barber details'
+            : "Usta ma'lumotlarini yuklab bo'lmadi")
+      );
+    }
   };
 
   const handleBookingSuccess = (newAppointment, nextDestination = 'catalog') => {
@@ -519,6 +533,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans antialiased text-slate-900">
+      {!isOnline && (
+        <div className="bg-red-600 text-white text-center text-xs font-bold py-2 px-4 sticky top-0 z-50">
+          {lang === 'ru'
+            ? 'Нет подключения к интернету. Проверьте сеть.'
+            : lang === 'en'
+            ? 'You are offline. Check your internet connection.'
+            : "Internet aloqasi yo'q. Tarmoqni tekshiring."}
+        </div>
+      )}
+      {appToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] bg-red-600 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-lg text-center">
+          {appToast}
+        </div>
+      )}
       {/* Top Header Bar (Faqat splash, role_select, barber_register, super_admin va ai_advisor'dan tashqari ko'rinadi) */}
       {!['splash', 'role_select', 'barber_register', 'super_admin', 'ai_advisor'].includes(currentStep) && (
         <HeaderBar

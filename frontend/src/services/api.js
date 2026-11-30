@@ -1,4 +1,9 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
+const rawApiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000/api' : '');
+if (!rawApiUrl) {
+  throw new Error('VITE_API_URL is missing in production environment.');
+}
+const API_BASE_URL = rawApiUrl.replace(/\/+$/, '');
+const USE_DEV_MOCKS = import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS === 'true';
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -49,8 +54,19 @@ export async function apiFetch(path, options = {}) {
  * 1. Katalog uchun sartaroshlar ro'yxatini olish
  */
 export async function getBarbers(query = '') {
+  if (USE_DEV_MOCKS) {
+    const { mockBarbers } = await import('../mocks/mockBarbers.js');
+    const q = query.trim().toLowerCase();
+    return q
+      ? mockBarbers.filter((b) => (b.name || '').toLowerCase().includes(q) || (b.address || '').toLowerCase().includes(q))
+      : mockBarbers;
+  }
   const path = query ? `/barbers?query=${encodeURIComponent(query)}` : '/barbers';
   return apiFetch(path, { method: 'GET' });
+}
+
+export async function getBarberById(barberId) {
+  return apiFetch(`/barbers/${encodeURIComponent(barberId)}`, { method: 'GET' });
 }
 
 /**

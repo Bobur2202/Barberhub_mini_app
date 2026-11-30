@@ -14,10 +14,12 @@ import {
   Sparkles,
   ChevronRight as ChevronRightIcon,
   BellRing,
-  Zap
+  Zap,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 import { getBarbers, getPlatformSettings } from '../services/api';
-import { calculateDistanceKm, formatDistance } from '../data/mockBarbers';
+import { calculateDistanceKm, formatDistance } from '../utils/geo';
 import { UZBEKISTAN_REGIONS } from '../data/regionsData';
 import { hapticFeedback } from '../utils/haptics';
 import {
@@ -44,6 +46,8 @@ export default function CatalogScreen({
   const [searchQuery, setSearchQuery] = useState('');
   const [barbersList, setBarbersList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [navModal, setNavModal] = useState({ isOpen: false, barber: null, mode: 'all' });
 
   // Favorites state
@@ -82,24 +86,42 @@ export default function CatalogScreen({
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
+    setLoadError(null);
 
-    getBarbers(searchQuery).then((data) => {
-      if (isMounted) {
-        setBarbersList(data);
-        setIsLoading(false);
-      }
-    });
+    getBarbers(searchQuery)
+      .then((data) => {
+        if (isMounted) {
+          setBarbersList(Array.isArray(data) ? data : []);
+          setIsLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setBarbersList([]);
+          setLoadError(
+            err?.message ||
+              (lang === 'ru'
+                ? 'Не удалось загрузить список мастеров'
+                : lang === 'en'
+                ? 'Failed to load barbers catalog'
+                : "Ustalar katalogini yuklab bo'lmadi")
+          );
+          setIsLoading(false);
+        }
+      });
 
-    getPlatformSettings().then((settings) => {
-      if (isMounted && settings) {
-        setPlatformSettings(settings);
-      }
-    });
+    getPlatformSettings()
+      .then((settings) => {
+        if (isMounted && settings) {
+          setPlatformSettings(settings);
+        }
+      })
+      .catch(() => {});
 
     return () => {
       isMounted = false;
     };
-  }, [searchQuery]);
+  }, [searchQuery, reloadTick, lang]);
 
   // Haqiqiy GPS orqali lokatsiyani aniqlash funksiyasi
   const handleDetectGPS = () => {
@@ -444,6 +466,22 @@ export default function CatalogScreen({
           <div className="flex flex-col items-center justify-center py-12 text-brand-blue space-y-2">
             <Loader2 className="w-6 h-6 animate-spin text-brand-orange" />
             <span className="text-xs font-medium text-gray-500">{t.loading_barbers || "Ustalar yuklanmoqda..."}</span>
+          </div>
+        ) : loadError ? (
+          <div className="bg-red-50 dark:bg-red-950/40 rounded-2xl p-6 text-center border border-red-200 dark:border-red-900 my-2">
+            <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+            <p className="text-sm font-bold text-red-700 dark:text-red-300 mb-1">
+              {lang === 'ru' ? 'Ошибка загрузки' : lang === 'en' ? 'Failed to load' : 'Yuklashda xatolik'}
+            </p>
+            <p className="text-xs text-red-600/90 dark:text-red-300/80 mb-4">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{lang === 'ru' ? 'Повторить' : lang === 'en' ? 'Retry' : 'Qayta urinish'}</span>
+            </button>
           </div>
         ) : (
           displayedBarbers.map((barber) => (

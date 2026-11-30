@@ -25,7 +25,6 @@ import {
 import { getTranslatedServiceName, formatAppointmentDate } from '../data/serviceTranslations';
 import { downloadIcsFile } from '../utils/calendarHelper';
 import { submitBarberReview, cancelClientAppointment, rescheduleAppointment } from '../services/api';
-import { mockBarbers } from '../data/mockBarbers';
 import MapNavigationModal from '../components/MapNavigationModal';
 import { openExternalUrl } from '../utils/openExternalUrl';
 
@@ -131,28 +130,7 @@ export default function ClientAppointmentsScreen({
       appointmentId: appointmentId,
     });
 
-    // 2. Lokal mockBarbers ro'yxatida ustaning reytingi va izohlarini yangilash
-    const targetBarber = mockBarbers.find(b => b.id === barberId);
-    if (targetBarber) {
-      if (!targetBarber.reviews) targetBarber.reviews = [];
-      const newRev = {
-        id: `rev-${Date.now()}`,
-        author: reviewAuthor || 'Mijoz',
-        rating: reviewRating,
-        date: 'Bugun',
-        comment: reviewComment || "Xizmat a'lo darajada!"
-      };
-      targetBarber.reviews.unshift(newRev);
-
-      // Reytingni qayta hisoblash
-      const validRatings = targetBarber.reviews.map(r => r.rating).filter(r => r > 0);
-      if (validRatings.length > 0) {
-        targetBarber.rating = Number((validRatings.reduce((sum, r) => sum + r, 0) / validRatings.length).toFixed(1));
-      }
-      targetBarber.reviewsCount = targetBarber.reviews.length;
-    }
-
-    // 3. Ushbu navbatni "izoh qoldirilgan" deb belgilash
+    // 2. Ushbu navbatni "izoh qoldirilgan" deb belgilash
     const updatedAppointments = appointments.map((a) => {
       if (a.id === appointmentId) {
         return {
