@@ -38,7 +38,6 @@ import {
 export default function SuperAdminScreen({ 
   onExit, 
   t, 
-  telegramUserId = "1973875822",
   onOpenClientView,
   onOpenBarberView
 }) {
@@ -86,83 +85,20 @@ export default function SuperAdminScreen({
 
   const loadStats = async () => {
     setIsLoading(true);
-    const data = await getSuperAdminStats();
-    if (data) {
+    try {
+      const data = await getSuperAdminStats();
       setStatsData(data);
-    } else {
-      // Mock fallback for super admin display if backend is offline
-      setStatsData({
-        total_barbers: 12,
-        total_appointments: 148,
-        active_clients_count: 94,
-        total_revenue_volume: 8640000,
-        regions_breakdown: [
-          { region: "Toshkent shahri", count: 7 },
-          { region: "Samarqand", count: 2 },
-          { region: "Farg'ona", count: 1 },
-          { region: "Andijon", count: 1 },
-          { region: "Toshkent viloyati", count: 1 }
-        ],
-        billing: {
-          trial_expiring_count: 2,
-          active_paid_count: 4,
-          suspended_count: 1,
-          active_trial_count: 5,
-          all_barbers: [
-            {
-              id: "barber-2",
-              name: "Sardor Karimov",
-              phone: "+998 90 999 88 77",
-              address: "Toshkent, Yunusobod tumani",
-              trial_days_left: 2,
-              subscription_status: "trial",
-              linked_card: { type: "Uzcard", number: "8600 •••• 4589" },
-              rating: 4.8,
-              reviews_count: 218
-            },
-            {
-              id: "barber-1",
-              name: "Azizbek Rustamov",
-              phone: "+998 90 123 45 67",
-              address: "Toshkent, Yunusobod 14-mavze",
-              trial_days_left: 0,
-              subscription_status: "active",
-              linked_card: { type: "Humo", number: "9860 •••• 1122" },
-              rating: 4.9,
-              reviews_count: 142
-            },
-            {
-              id: "barber-3",
-              name: "Jasur Alimov",
-              phone: "+998 93 555 11 22",
-              address: "Toshkent, Shahriston metrosi",
-              trial_days_left: 1,
-              subscription_status: "trial",
-              linked_card: null,
-              rating: 4.9,
-              reviews_count: 89
-            },
-            {
-              id: "barber-4",
-              name: "Bobur Mirzayev",
-              phone: "+998 97 777 44 33",
-              address: "Toshkent, Chilonzor 9-mavze",
-              trial_days_left: 0,
-              subscription_status: "expired",
-              linked_card: null,
-              rating: 4.7,
-              reviews_count: 64
-            }
-          ]
-        }
-      });
+    } catch (err) {
+      showToast(err?.message || "Statistikani yuklashda xatolik yuz berdi");
+      setStatsData(null);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const loadAdmins = async () => {
     try {
-      const list = await getSuperAdminsList(telegramUserId);
+      const list = await getSuperAdminsList();
       if (list && Array.isArray(list)) {
         setSuperAdminsList(list);
       }
@@ -176,7 +112,7 @@ export default function SuperAdminScreen({
     setIsSavingSettings(true);
     setSettingsSaveMsg('');
     try {
-      const res = await updatePlatformSettings(platformSettings, telegramUserId);
+      const res = await updatePlatformSettings(platformSettings);
       if (res?.success) {
         setPlatformSettings(res.settings);
         setSettingsSaveMsg("Tariflar va to'lov sozlamalari muvaffaqiyatli saqlandi! ✓");
@@ -193,9 +129,11 @@ export default function SuperAdminScreen({
   useEffect(() => {
     loadStats();
     loadAdmins();
-    getPlatformSettings().then(res => {
-      if (res) setPlatformSettings(res);
-    });
+    getPlatformSettings()
+      .then(res => {
+        if (res) setPlatformSettings(prev => ({ ...prev, ...res }));
+      })
+      .catch(() => {});
   }, []);
 
   const handleAddAdmin = async (e) => {
@@ -205,7 +143,6 @@ export default function SuperAdminScreen({
     setAdminActionError('');
     try {
       const res = await addSuperAdminAccount({
-        telegramId: telegramUserId,
         newAdminId: newAdminTgId.trim(),
         name: newAdminName.trim() || `Admin (${newAdminTgId.trim()})`
       });
@@ -225,16 +162,14 @@ export default function SuperAdminScreen({
   };
 
   const handleDeleteAdmin = async (adminId) => {
-    if (String(adminId) === "1973875822") {
+    const targetAdmin = superAdminsList.find(a => String(a.id) === String(adminId));
+    if (targetAdmin?.role === 'owner') {
       alert("Platforma egasini (Bosh adminni) o'chirib bo'lmaydi!");
       return;
     }
     if (!window.confirm(`Haqiqatan ham bu adminni (ID: ${adminId}) ro'yxatdan o'chirmoqchimisiz?`)) return;
     try {
-      const res = await deleteSuperAdminAccount({
-        telegramId: telegramUserId,
-        adminId
-      });
+      const res = await deleteSuperAdminAccount({ adminId });
       if (res?.success) {
         setSuperAdminsList(res.admins);
         showToast("Admin muvaffaqiyatli o'chirildi! ✓");
@@ -1158,7 +1093,7 @@ export default function SuperAdminScreen({
 
               <div className="space-y-2.5">
                 {superAdminsList.map((admin) => {
-                  const isOwner = String(admin.id) === "1973875822";
+                  const isOwner = admin.role === 'owner';
                   return (
                     <div
                       key={admin.id}

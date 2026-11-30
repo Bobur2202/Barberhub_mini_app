@@ -265,6 +265,15 @@ def get_barbers(query: Optional[str] = None):
         if q in b.name.lower() or q in b.role.lower()
     ]
 
+@app.get("/api/barbers/by-telegram/me", response_model=Barber)
+def get_my_barber(user: dict = Depends(current_user)):
+    """Token orqali joriy foydalanuvchining usta profilini olish"""
+    caller_id = int(user["id"])
+    for b in BARBERS_DB:
+        if b.telegram_id is not None and int(b.telegram_id) == caller_id:
+            return b
+    raise HTTPException(status_code=404, detail="Bu Telegram ID ga tegishli usta topilmadi")
+
 @app.get("/api/barbers/by-telegram/{telegram_id}", response_model=Barber)
 def get_barber_by_telegram_id(telegram_id: int):
     """

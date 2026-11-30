@@ -8,31 +8,14 @@ export default function HeaderBar({
   t, 
   userRole, 
   onOpenSuperAdmin, 
-  onOpenSuperAdminSecret,
   isDarkMode, 
   onToggleTheme 
 }) {
-  const [logoClicks, setLogoClicks] = React.useState(0);
-
-  const handleLogoClick = () => {
-    setLogoClicks((prev) => {
-      const next = prev + 1;
-      if (next >= 5) {
-        hapticFeedback.notification('success');
-        if (onOpenSuperAdminSecret) onOpenSuperAdminSecret();
-        return 0;
-      }
-      setTimeout(() => setLogoClicks(0), 3000);
-      return next;
-    });
-  };
-
   return (
     <div className="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/70 px-4 py-2.5 flex items-center justify-between shadow-2xs">
-      {/* Brand logo / name with secret click handler for PC development */}
+      {/* Brand logo / name */}
       <div 
-        className="flex items-center space-x-2 cursor-pointer select-none"
-        onClick={handleLogoClick}
+        className="flex items-center space-x-2"
         title="BarberHub"
       >
         <div className="w-8 h-8 rounded-lg bg-brand-blue flex items-center justify-center text-white shadow">

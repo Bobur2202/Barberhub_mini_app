@@ -89,72 +89,35 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
     const finalLat = coords?.lat || selectedDistrict?.lat || currentRegion.center.lat;
     const finalLng = coords?.lng || selectedDistrict?.lng || currentRegion.center.lng;
 
-    // Yangi usta ob'ekti (soch kesish narxi maydoni olib tashlandi, standart 50000)
-    const newBarber = {
-      id: `barber-${Date.now()}`,
+    const payload = {
       name: barberName,
       role: shopName ? `${shopName} (Sartarosh)` : "Erkaklar sartaroshi",
-      rating: 5.0,
-      reviewsCount: 1,
-      reviews_count: 1,
-      startingPrice: 50000,
+      address: address
+        ? `${currentRegion.name}, ${selectedDistrict?.name || ''}, ${address}`
+        : `${currentRegion.name}, ${selectedDistrict?.name || ''}`,
+      bio: "Tajribali erkaklar sartaroshi. Zamonaviy soch turmaklari va soqol parvarishi.",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250",
+      coordinates: { lat: finalLat, lng: finalLng },
+      phone: phone,
       starting_price: 50000,
       distance: "0.5 km",
-      regionName: currentRegion.name,
-      districtName: selectedDistrict?.name || '',
-      address: address 
-        ? `${currentRegion.name}, ${selectedDistrict?.name || ''}, ${address}` 
-        : `${currentRegion.name}, ${selectedDistrict?.name || ''}`,
-      districtId: districtId,
-      lat: finalLat,
-      lng: finalLng,
-      phone: phone,
-      telegram_id: window.Telegram?.WebApp?.initDataUnsafe?.user?.id || Date.now(),
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250",
-      bio: "Tajribali erkaklar sartaroshi. Zamonaviy soch turmaklari va soqol parvarishi.",
-      workHours: { start: "09:00", end: "22:00" },
       work_hours: { start: "09:00", end: "22:00" },
-      breakTime: { enabled: true, start: "13:00", end: "14:00" },
       break_time: { enabled: true, start: "13:00", end: "14:00" },
-      isWorkingToday: true,
-      is_working_today: true,
-      daysOff: [],
-      days_off: [],
-      salonPhotos: [
-        "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=700",
-        "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=700"
-      ],
-      salon_photos: [
-        "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=700",
-        "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=700"
-      ],
       services: [
         { id: `s-${Date.now()}-1`, name: "Klassik soch kesish", duration: "35 daq", price: 50000 },
         { id: `s-${Date.now()}-2`, name: "Soch va soqol kompleks", duration: "50 daq", price: 80000 },
-        { id: `s-${Date.now()}-3`, name: "Talabalar uchun (Chegirma)", duration: "35 daq", price: 40000, oldPrice: 50000, isDiscount: true, note: "Talabalik guvohnomasi bilan" }
-      ],
-      reviews: [
-        { id: `r-${Date.now()}`, author: "Yangi mijoz", rating: 5, date: "Hozirgina", comment: "A'lo darajada xizmat ko'rsatildi!" }
+        { id: `s-${Date.now()}-3`, name: "Talabalar uchun (Chegirma)", duration: "35 daq", price: 40000, old_price: 50000, is_discount: true, note: "Talabalik guvohnomasi bilan" }
       ]
     };
 
-    // Doimiy mahalliy xotiraga ham darhol yozib qo'yamiz (Katalog darhol ko'rishi uchun)
     try {
-      const existing = JSON.parse(localStorage.getItem('barberhub_registered_barbers') || '[]');
-      const updated = [newBarber, ...existing.filter(b => b.id !== newBarber.id)];
-      localStorage.setItem('barberhub_registered_barbers', JSON.stringify(updated));
-      localStorage.setItem('barberhub_barber_profile', JSON.stringify(newBarber));
-    } catch (err) {
-      console.warn("Lokal saqlashda xato:", err);
-    }
-
-    // Backendga doimiy saqlash
-    await registerBarberBackend(newBarber);
-
-    setTimeout(() => {
+      const createdBarber = await registerBarberBackend(payload);
       setIsSubmitting(false);
-      onRegisterSuccess(newBarber);
-    }, 400);
+      onRegisterSuccess(createdBarber);
+    } catch (err) {
+      setIsSubmitting(false);
+      alert(err?.message || (lang === 'ru' ? "Ошибка при регистрации" : lang === 'en' ? "Registration failed" : "Ro'yxatdan o'tishda xatolik yuz berdi"));
+    }
   };
 
   return (

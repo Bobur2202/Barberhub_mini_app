@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Scissors, Calendar, Lock, Crown, Sparkles } from 'lucide-react';
+import { Scissors, Calendar, Crown, Sparkles, ExternalLink } from 'lucide-react';
 import { translations } from './i18n/translations';
 import { mockBarbers } from './data/mockBarbers';
-import { getBarberByTelegramId, deleteBarberAccount, checkSuperAdminAccess, getPlatformSettings, updateUserLanguageBackend, getUserLanguageBackend } from './services/api';
+import { getBarberByTelegramMe, deleteBarberAccount, checkSuperAdminAccess, getPlatformSettings, updateUserLanguageBackend, getUserLanguageBackend } from './services/api';
+import { openExternalUrl } from './utils/openExternalUrl';
 import HeaderBar from './components/HeaderBar';
 import SplashScreen from './pages/SplashScreen';
 import RoleSelectionScreen from './pages/RoleSelectionScreen';
@@ -54,10 +55,8 @@ export default function App() {
     return 'uz';
   });
   
-  // Rolni saqlash: 'client' | 'barber' | null
-  const [userRole, setUserRole] = useState(() => {
-    return localStorage.getItem('barberhub_user_role') || null;
-  });
+  // Rolni saqlash: 'client' | 'barber' | null (server tomonidan aniqlanadi)
+  const [userRole, setUserRole] = useState(null);
 
   // Ekran qadamlari: agar til avval tanlangan bo'lsa (yoki URL orqali botdan kelsa), splashni o'tkazib yuboramiz!
   const [currentStep, setCurrentStep] = useState(() => {
@@ -71,37 +70,22 @@ export default function App() {
     } catch (e) {}
 
     const savedLang = urlLang || localStorage.getItem('barberhub_lang');
-    const savedRole = localStorage.getItem('barberhub_user_role');
 
     // Agar til hali biror marta ham tanlanmagan bo'lsa (birinchi marta kirish)
     if (!savedLang) {
       return 'splash';
     }
-
-    // Agar til tanlangan bo'lsa:
-    if (savedRole === 'barber') {
-      return 'admin';
-    } else if (savedRole === 'client') {
-      return 'catalog';
-    } else {
-      return 'role_select';
-    }
+    return 'role_select';
   });
   
   const [selectedBarber, setSelectedBarber] = useState(null);
   const [selectedService, setSelectedService] = useState(null);
   const [selectedDateTime, setSelectedDateTime] = useState(null);
 
-  // Super Admin PIN modal state (Header orqali ochilganda)
-  const [showSuperAdminPinModal, setShowSuperAdminPinModal] = useState(false);
-  const [headerPinInput, setHeaderPinInput] = useState('');
-  const [headerPinError, setHeaderPinError] = useState(false);
-
-  // 👑 Master Super Admin (Platforma egasi: 1973875822)
-  const MASTER_SUPER_ADMIN_ID = "1973875822";
   const [isSuperAdminUser, setIsSuperAdminUser] = useState(false);
-  const [currentTelegramUserId, setCurrentTelegramUserId] = useState(null);
   const [platformSettings, setPlatformSettings] = useState(null);
+  const isDevMock = import.meta.env.DEV && Boolean(import.meta.env.VITE_DEV_MOCK_USER);
+  const hasTelegramAuth = (typeof window !== 'undefined' && Boolean(window.Telegram?.WebApp?.initData)) || isDevMock;
 
   // Mijozning navbatlari va tarixi
   const [clientAppointments, setClientAppointments] = useState(() => {
@@ -235,34 +219,24 @@ export default function App() {
       }
     } catch (e) {}
 
-    // Agar usta botdan chiqib ketgan yoki tarix tozalangan bo'lsa ham,
-    // uning doimiy Telegram ID si orqali profilini bazadan tiklash
-    async function restoreBarberByTelegramId() {
-      const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-      const tgId = tgUser?.id ? String(tgUser.id) : null;
-      if (tgId) {
-        setCurrentTelegramUserId(tgId);
+    // Serverdan foydalanuvchi roli (usta yoki mijoz) va Super Admin huquqini token orqali tekshirish
+    async function restoreAuthAndRole() {
+      if (!hasTelegramAuth) return;
 
-        // 👑 Super Admin huquqini tekshirish (Platforma egasi: 1973875822)
-        if (tgId === MASTER_SUPER_ADMIN_ID) {
-          setIsSuperAdminUser(true);
-        } else {
-          try {
-            const adminRes = await checkSuperAdminAccess(tgId);
-            if (adminRes?.is_super_admin) {
-              setIsSuperAdminUser(true);
-            }
-          } catch (e) {}
-        }
+      try {
+        const adminRes = await checkSuperAdminAccess();
+        setIsSuperAdminUser(Boolean(adminRes?.is_super_admin));
+      } catch (e) {
+        setIsSuperAdminUser(false);
+      }
 
-        const found = await getBarberByTelegramId(tgId);
+      try {
+        const found = await getBarberByTelegramMe();
         if (found) {
-          console.log('[Auth] Usta Telegram ID orqali tanildi va tiklandi:', found.name);
           setUserRole('barber');
           setCurrentBarberProfile(found);
-          localStorage.setItem('barberhub_user_role', 'barber');
-          localStorage.setItem('barberhub_barber_profile', JSON.stringify(found));
-          
+          setCurrentStep((prev) => (prev === 'role_select' ? 'admin' : prev));
+
           const idx = mockBarbers.findIndex(b => b.id === found.id);
           if (idx !== -1) {
             mockBarbers[idx] = { ...mockBarbers[idx], ...found };
@@ -270,19 +244,23 @@ export default function App() {
             mockBarbers.unshift(found);
           }
         }
+      } catch (e) {
+        console.warn('[Auth] Usta profilini tekshirishda ogohlantirish:', e);
       }
     }
-    restoreBarberByTelegramId();
-    getPlatformSettings().then((settings) => {
-      if (settings) setPlatformSettings(settings);
-    });
+    restoreAuthAndRole();
+    getPlatformSettings()
+      .then((settings) => {
+        if (settings) setPlatformSettings(settings);
+      })
+      .catch(() => {});
 
     // Foydalanuvchining botda tanlagan tilini backenddan olib sinxronlash
     const syncUserLanguage = async () => {
+      if (!hasTelegramAuth) return;
       try {
-        const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || MASTER_SUPER_ADMIN_ID;
+        const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
         const params = new URLSearchParams(window.location.search);
-        // Agar URL da maxsus ?lang ko'rsatilmagan bo'lsa, foydalanuvchining botda tanlagan tilini olamiz
         if (!params.get('lang') && tgId) {
           const remoteLang = await getUserLanguageBackend(tgId);
           if (remoteLang && ['uz', 'ru', 'en'].includes(remoteLang)) {
@@ -306,21 +284,18 @@ export default function App() {
     } catch (e) {}
   }, []);
 
-  // 1. Splash ekranda til tanlanganda (faqat 1-marta saqlanadi)
+  // 1. Splash ekranda til tanlanganda
   const handleSelectLanguage = (selectedLang) => {
     setLang(selectedLang);
     localStorage.setItem('barberhub_lang', selectedLang);
     localStorage.setItem('barberhub_lang_fixed_v1', 'true');
-    const tgId = currentTelegramUserId || MASTER_SUPER_ADMIN_ID;
-    updateUserLanguageBackend(tgId, selectedLang);
+    updateUserLanguageBackend(selectedLang);
 
-    // Agar foydalanuvchi roli avval tanlangan bo'lsa
     if (userRole === 'barber') {
       setCurrentStep('admin');
     } else if (userRole === 'client') {
       setCurrentStep('catalog');
     } else {
-      // Birinchi marta kirayotgan bo'lsa - rolni tanlash ekraniga o'tadi
       setCurrentStep('role_select');
     }
   };
@@ -330,52 +305,45 @@ export default function App() {
     setLang(newLang);
     localStorage.setItem('barberhub_lang', newLang);
     localStorage.setItem('barberhub_lang_fixed_v1', 'true');
-    const tgId = currentTelegramUserId || MASTER_SUPER_ADMIN_ID;
-    updateUserLanguageBackend(tgId, newLang);
+    updateUserLanguageBackend(newLang);
   };
 
   // 2. Rol tanlanganda
   const handleSelectRole = (role) => {
     if (role === 'client') {
       setUserRole('client');
-      localStorage.setItem('barberhub_user_role', 'client');
       setCurrentStep('catalog');
     } else if (role === 'barber') {
-      // Ustani ro'yxatdan o'tkazish sahifasiga o'tadi
-      setCurrentStep('barber_register');
-    } else if (role === 'super_admin') {
+      if (currentBarberProfile) {
+        setUserRole('barber');
+        setCurrentStep('admin');
+      } else {
+        setCurrentStep('barber_register');
+      }
+    } else if (role === 'super_admin' && isSuperAdminUser) {
       setCurrentStep('super_admin');
     }
   };
 
   // 3. Usta muvaffaqiyatli ro'yxatdan o'tganda (Katalogga qo'shiladi!)
   const handleBarberRegisterSuccess = (newBarber) => {
-    // Yangi ustani umumiy katalogga qo'shamiz
     const idx = mockBarbers.findIndex(b => b.id === newBarber.id);
     if (idx !== -1) {
       mockBarbers[idx] = newBarber;
     } else {
       mockBarbers.unshift(newBarber);
     }
-    try {
-      const registered = JSON.parse(localStorage.getItem('barberhub_registered_barbers') || '[]');
-      localStorage.setItem('barberhub_registered_barbers', JSON.stringify([newBarber, ...registered.filter(b => b.id !== newBarber.id)]));
-    } catch (e) {}
-
     setUserRole('barber');
     setCurrentBarberProfile(newBarber);
-    localStorage.setItem('barberhub_user_role', 'barber');
-    localStorage.setItem('barberhub_barber_profile', JSON.stringify(newBarber));
     setCurrentStep('admin');
   };
 
-  // 4. Rolni qayta o'zgartirish (Test qilish uchun)
+  // 4. Rolni qayta o'zgartirish
   const handleSwitchRole = () => {
     const nextRole = userRole === 'barber' ? 'client' : 'barber';
     setUserRole(nextRole);
-    localStorage.setItem('barberhub_user_role', nextRole);
     if (nextRole === 'barber') {
-      setCurrentStep('admin');
+      setCurrentStep(currentBarberProfile ? 'admin' : 'barber_register');
     } else {
       setCurrentStep('catalog');
     }
@@ -383,8 +351,6 @@ export default function App() {
 
   // 4. Usta hisobidan chiqish (Log Out)
   const handleLogout = () => {
-    localStorage.removeItem('barberhub_user_role');
-    localStorage.removeItem('barberhub_barber_profile');
     setUserRole(null);
     setCurrentBarberProfile(null);
     setCurrentStep('role_select');
@@ -397,8 +363,6 @@ export default function App() {
       const idx = mockBarbers.findIndex(b => b.id === currentBarberProfile.id);
       if (idx !== -1) mockBarbers.splice(idx, 1);
     }
-    localStorage.removeItem('barberhub_user_role');
-    localStorage.removeItem('barberhub_barber_profile');
     setUserRole(null);
     setCurrentBarberProfile(null);
     setCurrentStep('role_select');
@@ -475,19 +439,53 @@ export default function App() {
     localStorage.setItem('barberhub_client_appointments', JSON.stringify(updated));
   };
 
+  // 🔒 Telegram tashqarisidan ochilganda (initData yo'q bo'lsa) Telegram botga yo'naltirish ekrani
+  if (!hasTelegramAuth) {
+    const botUsername = (import.meta.env.VITE_BOT_USERNAME || 'BarberHubLiveUzBot').replace('@', '');
+    const botUrl = `https://t.me/${botUsername}`;
+    return (
+      <div className="min-h-screen bg-[#0B1120] text-white flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-amber-400/15 text-amber-400 flex items-center justify-center mb-4 border border-amber-400/30 shadow-lg">
+          <Scissors className="w-8 h-8" />
+        </div>
+        <h2 className="text-xl font-black mb-2">
+          {lang === 'ru'
+            ? 'Откройте приложение в Telegram'
+            : lang === 'en'
+            ? 'Open this app from Telegram'
+            : 'Ilovani Telegram orqali oching'}
+        </h2>
+        <p className="text-sm text-slate-300 mb-6 leading-relaxed max-w-xs">
+          {lang === 'ru'
+            ? 'Для безопасной авторизации и записи к барберу запустите Mini App через нашего Telegram-бота.'
+            : lang === 'en'
+            ? 'For secure authentication and booking, please launch this Mini App from our Telegram bot.'
+            : 'Xavfsiz avtorizatsiya va navbat olish uchun ilovani rasmiy Telegram botimiz orqali ishga tushiring.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => openExternalUrl(botUrl)}
+          className="w-full max-w-xs py-3.5 px-5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-2xl text-sm shadow-lg flex items-center justify-center space-x-2 transition-all active:scale-95 cursor-pointer"
+        >
+          <span>
+            {lang === 'ru'
+              ? 'Открыть в Telegram'
+              : lang === 'en'
+              ? 'Open in Telegram'
+              : 'Telegramda ochish'}
+          </span>
+          <ExternalLink className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
   // 🔒 Texnik profilaktika tekshiruvi (Maintenance Mode)
   if (platformSettings?.maintenance_mode && !isSuperAdminUser && currentStep !== 'super_admin') {
     return (
-      <div className="min-h-screen bg-[#002f57] text-white flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto relative select-none">
+      <div className="min-h-screen bg-[#002f57] text-white flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto relative">
         <div
-          onClick={() => {
-            const pin = window.prompt("Super Admin parolini kiriting:");
-            if (pin === "7777" || pin === "1973875822") {
-              setIsSuperAdminUser(true);
-              setCurrentStep('super_admin');
-            }
-          }}
-          className="w-16 h-16 rounded-3xl bg-amber-400/20 text-amber-400 flex items-center justify-center mb-4 text-3xl shadow-lg border border-amber-400/30 cursor-pointer active:scale-95"
+          className="w-16 h-16 rounded-3xl bg-amber-400/20 text-amber-400 flex items-center justify-center mb-4 text-3xl shadow-lg border border-amber-400/30"
           title="Tizim profilaktikada"
         >
           🛠️
@@ -532,11 +530,6 @@ export default function App() {
           isDarkMode={isDarkMode}
           onToggleTheme={handleToggleTheme}
           onOpenSuperAdmin={isSuperAdminUser ? () => setCurrentStep('super_admin') : null}
-          onOpenSuperAdminSecret={() => {
-            setHeaderPinInput('');
-            setHeaderPinError(false);
-            setShowSuperAdminPinModal(true);
-          }}
         />
       )}
 
@@ -650,18 +643,15 @@ export default function App() {
       )}
 
       {/* 7. PLATFORMA EGASI: SUPER ADMIN PANELI */}
-      {currentStep === 'super_admin' && (
+      {currentStep === 'super_admin' && isSuperAdminUser && (
         <SuperAdminScreen
           t={t}
-          telegramUserId={currentTelegramUserId || MASTER_SUPER_ADMIN_ID}
           onOpenClientView={() => {
             setUserRole('client');
-            localStorage.setItem('barberhub_user_role', 'client');
             setCurrentStep('catalog');
           }}
           onOpenBarberView={() => {
             setUserRole('barber');
-            localStorage.setItem('barberhub_user_role', 'barber');
             setCurrentStep('admin');
           }}
           onExit={() => {
@@ -674,79 +664,6 @@ export default function App() {
             }
           }}
         />
-      )}
-
-      {/* Super Admin Kirish PIN Modali (Header orqali ochilganda) */}
-      {showSuperAdminPinModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100">
-            <div className="w-12 h-12 rounded-2xl bg-brand-blue/10 flex items-center justify-center mx-auto text-brand-blue mb-3">
-              <Crown className="w-6 h-6 text-brand-orange" />
-            </div>
-            <h3 className="text-center font-black text-lg text-brand-blue">
-              Super Admin Kirish
-            </h3>
-            <p className="text-center text-xs text-gray-500 mt-1 mb-4">
-              Platforma egasi boshqaruv paneliga kirish uchun maxfiy PIN kodni kiriting:
-            </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (headerPinInput === '7777' || headerPinInput === 'admin2026') {
-                  setIsSuperAdminUser(true);
-                  setShowSuperAdminPinModal(false);
-                  setHeaderPinInput('');
-                  setCurrentStep('super_admin');
-                } else {
-                  setHeaderPinError(true);
-                  setTimeout(() => setHeaderPinError(false), 2500);
-                }
-              }}
-              className="space-y-3"
-            >
-              <div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    autoFocus
-                    value={headerPinInput}
-                    onChange={(e) => setHeaderPinInput(e.target.value)}
-                    placeholder="PIN kod (masalan: 7777)"
-                    maxLength={10}
-                    className={`w-full pl-10 pr-4 py-3 bg-gray-50 rounded-2xl border text-center font-mono tracking-widest text-lg font-black focus:outline-none focus:ring-2 ${
-                      headerPinError
-                        ? 'border-red-400 bg-red-50 text-red-600 focus:ring-red-300'
-                        : 'border-gray-200 focus:ring-brand-blue text-brand-blue'
-                    }`}
-                  />
-                </div>
-                {headerPinError && (
-                  <p className="text-[11px] text-red-500 font-bold text-center mt-1.5 animate-bounce">
-                    Noto'g'ri PIN kod! Qayta urinib ko'ring.
-                  </p>
-                )}
-              </div>
-
-              <div className="flex space-x-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSuperAdminPinModal(false)}
-                  className="flex-1 py-2.5 rounded-2xl bg-gray-100 text-gray-700 font-bold text-xs hover:bg-gray-200 transition-colors"
-                >
-                  Bekor qilish
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-2xl bg-brand-blue text-white font-bold text-xs shadow hover:bg-brand-blue/90 active:scale-95 transition-all"
-                >
-                  Tasdiqlash
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
       )}
 
       {/* Mijoz uchun Qulay Bottom Navigation Bar (Katalog, AI Maslahat va Navbatlarim) */}
