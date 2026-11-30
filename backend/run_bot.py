@@ -1,10 +1,15 @@
 import asyncio
 import logging
+import os
 from bot import bot, dp
 
 logging.basicConfig(level=logging.INFO)
 
+
 async def main():
+    if os.getenv("BOT_MODE", "polling").lower() != "polling":
+        print("BOT_MODE != polling. Production'da /telegram/webhook ishlatiladi.")
+        return
     if not bot:
         print("XATOLIK: Bot tokeni topilmadi yoki noto'g'ri!")
         return

@@ -1,4 +1,6 @@
 import os
+import html
+import hmac
 import json
 import base64
 import hashlib
@@ -8,9 +10,9 @@ import uuid
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import List, Optional, Union
+from typing import List, Literal, Optional, Union
 from pydantic import BaseModel, Field as PydanticField
-from fastapi import FastAPI, HTTPException, Query, Depends, Request
+from fastapi import FastAPI, HTTPException, Header, Query, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -50,14 +52,15 @@ async def reminder_worker():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """FastAPI bilan birgalikda Telegram bot va Eslatma (Reminder) xizmatini ishga tushirish"""
+    """FastAPI bilan birgalikda Telegram bot (faqat BOT_MODE=polling) va Eslatma xizmatini ishga tushirish"""
     bot_task = None
     reminder_task = None
     if os.getenv("RUN_BACKGROUND_WORKERS", "false").lower() == "true":
         reminder_task = asyncio.create_task(reminder_worker())
 
-    if bot:
-        print("[INFO] Telegram Bot polling ishga tushmoqda...")
+    bot_mode = os.getenv("BOT_MODE", "webhook").lower()
+    if bot and bot_mode == "polling":
+        print("[INFO] Telegram Bot polling (BOT_MODE=polling) ishga tushmoqda...")
         bot_task = asyncio.create_task(dp.start_polling(bot))
     yield
     if bot:
@@ -254,7 +257,7 @@ async def call_client_to_chair(
                 chat_id=a.client_telegram_id,
                 text=(
                     f"🎉 <b>NAVBATINGIZ TAYYOR!</b>\n\n"
-                    f"Hurmatli {a.client_name}, usta <b>{a.barber_name}</b> sizni kutmoqda ✂️\n"
+                    f"Hurmatli {html.escape(a.client_name)}, usta <b>{html.escape(a.barber_name)}</b> sizni kutmoqda ✂️\n"
                     f"Iltimos, sartaroshxonaga kiring!\n"
                 ),
                 parse_mode="HTML",
@@ -442,10 +445,10 @@ async def reschedule_appointment(
         try:
             text = (
                 f"🔄 <b>NAVBAT VAQTI KO'CHIRILDI!</b>\n\n"
-                f"👤 <b>Mijoz:</b> {a.client_name} ({a.client_phone})\n"
-                f"✂️ <b>Xizmat:</b> {a.service_name}\n"
-                f"❌ <b>Eski vaqt:</b> {old_date}, {old_time}\n"
-                f"✅ <b>Yangi vaqt:</b> {a.date_str}, {a.time_slot}\n"
+                f"👤 <b>Mijoz:</b> {html.escape(a.client_name)} ({html.escape(a.client_phone)})\n"
+                f"✂️ <b>Xizmat:</b> {html.escape(a.service_name)}\n"
+                f"❌ <b>Eski vaqt:</b> {html.escape(old_date)}, {html.escape(old_time)}\n"
+                f"✅ <b>Yangi vaqt:</b> {html.escape(a.date_str)}, {html.escape(a.time_slot)}\n"
             )
             await bot.send_message(chat_id=barber.telegram_id, text=text, parse_mode="HTML")
         except Exception as e:
@@ -1026,6 +1029,28 @@ async def manage_barber_subscription(
     }
 
 
+@app.post("/telegram/webhook")
+async def telegram_webhook(
+    request: Request,
+    x_telegram_bot_api_secret_token: Optional[str] = Header(default=None),
+):
+    expected_secret = os.getenv("WEBHOOK_SECRET", "")
+    if not expected_secret or not x_telegram_bot_api_secret_token:
+        raise HTTPException(status_code=403, detail="Invalid webhook secret")
+    if not hmac.compare_digest(x_telegram_bot_api_secret_token, expected_secret):
+        raise HTTPException(status_code=403, detail="Invalid webhook secret")
+
+    if not bot:
+        return {"ok": False, "detail": "Bot not configured"}
+
+    from aiogram.types import Update
+
+    payload = await request.json()
+    update = Update.model_validate(payload)
+    await dp.feed_update(bot, update)
+    return {"ok": True}
+
+
 @app.post("/api/super-admin/broadcast")
 async def send_broadcast(
     data: BroadcastPayload,
@@ -1035,33 +1060,40 @@ async def send_broadcast(
     recipients = await admin_service.get_broadcast_recipients(db, data.target)
 
     formatted_text = (
-        f"📢 <b>{data.title}</b>\n\n"
-        f"{data.message}\n\n"
+        f"📢 <b>{html.escape(data.title)}</b>\n\n"
+        f"{html.escape(data.message)}\n\n"
         f"💈 <i>Hurmat bilan, BarberHub platformasi ma'muriyati</i>"
     )
 
     sent_count = 0
+    failed_count = 0
     if bot:
-        for chat_id in recipients:
+        for idx, chat_id in enumerate(recipients):
             try:
                 await bot.send_message(
                     chat_id=chat_id,
                     text=formatted_text,
-                    parse_mode="HTML"
+                    parse_mode="HTML",
                 )
                 sent_count += 1
             except Exception as err:
+                failed_count += 1
+                err_msg = str(err).lower()
+                if "forbidden" in err_msg or "blocked" in err_msg or "deactivated" in err_msg:
+                    await admin_service.deactivate_bot_user(db, chat_id)
                 print(f"Broadcast xatosi ({chat_id}): {err}")
+            if idx + 1 < len(recipients):
+                await asyncio.sleep(0.04)  # ~25 msg/s Telegram rate limit
     else:
-        print(f"\n[BROADCAST SIMULATSIYA] {len(recipients)} ta foydalanuvchiga yuborildi:\n{formatted_text}")
-        sent_count = max(len(recipients), 1)
+        failed_count = len(recipients)
 
     return {
         "success": True,
         "target": data.target,
         "recipients_count": len(recipients),
         "sent_count": sent_count,
-        "message": f"{sent_count} ta foydalanuvchiga xabarnoma muvaffaqiyatli yuborildi!"
+        "failed_count": failed_count,
+        "message": f"{sent_count} ta foydalanuvchiga yuborildi, {failed_count} ta xato.",
     }
 
 # ================= 🤖 AI SARTAROSH MASLAHATCHISI (AI HAIRSTYLE ADVISOR) =================
@@ -1391,8 +1423,9 @@ async def ai_hairstyle_advisor(
 
 
 class UserLanguageUpdate(BaseModel):
-    telegram_id: Union[str, int]
-    lang: str
+    lang: Literal["uz", "ru", "en"]
+    telegram_id: Optional[Union[str, int]] = None
+
 
 @app.post("/api/user/language")
 async def update_user_language_api(
@@ -1421,6 +1454,14 @@ async def update_user_language_api(
         return {"success": True, "lang": data.lang}
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+
+@app.get("/api/user/language")
+async def get_my_language_api(
+    user: dict = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return {"lang": await user_service.get_user_language(db, int(user["id"]))}
 
 
 @app.get("/api/user/language/{user_id}")

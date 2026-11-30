@@ -194,6 +194,11 @@ python -m uvicorn main:app --reload --port 8000
 ```
 👉 API Swagger hujjati: `http://localhost:8000/docs`
 
+##### Telegram Bot rejimlari (Webhook vs Polling)
+- **Production (`BOT_MODE=webhook`, sukut bo'yicha):** FastAPI ichidagi `POST /telegram/webhook` endpointi `X-Telegram-Bot-Api-Secret-Token` (`WEBHOOK_SECRET`) sarlavhasi orqali yangilanishlarni qabul qiladi. Takroriy polling ishga tushmaydi.
+- **Lokal ishlab chiqish (`BOT_MODE=polling`):** `BOT_MODE=polling` o'rnatilganda FastAPI `lifespan` ichida polling ishlaydi (yoki `uvicorn` ichida o'chirib, alohida `python run_bot.py` orqali ishga tushiring — bir vaqtning o'zida ikkita poller ishlamasligi shart).
+- **Foydalanuvchi buyruqlari:** `/start` foydalanuvchini `bot_users` jadvaliga faol qilib yozadi; `/stop` ommaviy xabarnomalardan (broadcast) voz kechish imkonini beradi.
+
 ### 3-usul: Docker Compose (PostgreSQL + API)
 ```bash
 docker compose up --build -d

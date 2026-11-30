@@ -1,3 +1,4 @@
+import html
 import os
 import json
 import logging
@@ -6,8 +7,14 @@ from aiogram import Bot, Dispatcher, types, F
 
 load_dotenv()
 from aiogram.filters import CommandStart, Command
+from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, MenuButtonWebApp
 from aiogram.enums import ParseMode
+
+
+class AptAction(CallbackData, prefix="apt"):
+    action: str
+    apt_id: str
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -64,7 +71,7 @@ def get_language_selection_keyboard():
 
 
 def get_welcome_content(lang: str, first_name: str, user_id: int):
-    first_name = first_name or "Foydalanuvchi"
+    first_name = html.escape(first_name or "Foydalanuvchi")
     
     if lang == "ru":
         text = (
@@ -291,6 +298,32 @@ async def command_language(message: types.Message):
     await message.answer(prompt_text, reply_markup=get_language_selection_keyboard(), parse_mode=ParseMode.HTML)
 
 
+@dp.message(Command("stop"))
+async def command_stop(message: types.Message):
+    """Ommaviy xabarnomalardan (broadcast) voz kechish"""
+    user_id = message.from_user.id
+    lang = await get_user_language(user_id)
+    try:
+        async with AsyncSessionLocal() as db:
+            await user_service.upsert_bot_user(
+                db,
+                user_id=int(user_id),
+                first_name=message.from_user.first_name,
+                lang=lang,
+                is_active=False,
+            )
+    except Exception as e:
+        logger.error(f"/stop saqlashda xatolik: {e}")
+
+    if lang == "ru":
+        text = "🔕 Вы отписались от рассылок. Чтобы снова получать новости, отправьте /start."
+    elif lang == "en":
+        text = "🔕 You have unsubscribed from broadcasts. Send /start anytime to re-enable."
+    else:
+        text = "🔕 Siz ommaviy xabarnomalardan voz kechdingiz. Qayta yoqish uchun /start yuboring."
+    await message.answer(text)
+
+
 @dp.callback_query(F.data.startswith("setlang_"))
 async def callback_set_language(callback: types.CallbackQuery):
     lang = callback.data.split("_")[1]
@@ -375,20 +408,23 @@ async def send_appointment_notification_to_barber(
     """
     Mijoz Mini-App'da navbat band qilganda ustaga keladigan tezkor xabarnoma.
     """
-    apt_id = appointment_data.get("id")
-    client_name = appointment_data.get("client_name")
-    phone = appointment_data.get("client_phone")
-    service = appointment_data.get("service_name")
-    date_str = appointment_data.get("date_str")
-    time_slot = appointment_data.get("time_slot")
-    price = appointment_data.get("price")
+    apt_id = str(appointment_data.get("id") or "")
+    client_name = html.escape(str(appointment_data.get("client_name") or ""))
+    phone = html.escape(str(appointment_data.get("client_phone") or ""))
+    service = html.escape(str(appointment_data.get("service_name") or ""))
+    date_str = html.escape(str(appointment_data.get("date_str") or ""))
+    time_slot = html.escape(str(appointment_data.get("time_slot") or ""))
+    price = int(appointment_data.get("price") or 0)
 
     multi_info = ""
     if appointment_data.get("is_multi_person"):
         mp = appointment_data.get("multi_person_details") or {}
+        c_title = html.escape(str(mp.get("companion_title", "Ota-bola")))
+        c_service = html.escape(str(mp.get("companion_service", "")))
+        c_slot = html.escape(str(mp.get("second_slot", "")))
         multi_info = (
-            f"👨‍👦 <b>Buyurtma turi:</b> 2 kishi ({mp.get('companion_title', 'Ota-bola')})\n"
-            f"➕ <b>2-xizmat:</b> {mp.get('companion_service', '')} ({mp.get('second_slot', '')})\n"
+            f"👨‍👦 <b>Buyurtma turi:</b> 2 kishi ({c_title})\n"
+            f"➕ <b>2-xizmat:</b> {c_service} ({c_slot})\n"
         )
 
     text = (
@@ -406,8 +442,14 @@ async def send_appointment_notification_to_barber(
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="✅ Qabul qilish", callback_data=f"accept_{apt_id}"),
-                InlineKeyboardButton(text="❌ Bekor qilish", callback_data=f"reject_{apt_id}")
+                InlineKeyboardButton(
+                    text="✅ Qabul qilish",
+                    callback_data=AptAction(action="accept", apt_id=apt_id).pack(),
+                ),
+                InlineKeyboardButton(
+                    text="❌ Bekor qilish",
+                    callback_data=AptAction(action="reject", apt_id=apt_id).pack(),
+                ),
             ]
         ]
     )
@@ -444,11 +486,11 @@ async def send_appointment_status_to_client(
         return
 
     lang = await get_user_language(client_chat_id)
-    barber_name = appointment_data.get("barber_name", "Usta")
-    service = appointment_data.get("service_name", "Xizmat")
-    date_str = appointment_data.get("date_str", "")
-    time_slot = appointment_data.get("time_slot", "")
-    price = appointment_data.get("price", 0)
+    barber_name = html.escape(str(appointment_data.get("barber_name", "Usta")))
+    service = html.escape(str(appointment_data.get("service_name", "Xizmat")))
+    date_str = html.escape(str(appointment_data.get("date_str", "")))
+    time_slot = html.escape(str(appointment_data.get("time_slot", "")))
+    price = int(appointment_data.get("price", 0) or 0)
 
     if lang == "ru":
         if status == "accepted":
@@ -552,11 +594,11 @@ async def send_appointment_reminder_to_client(bot, client_chat_id: int, appointm
         return
 
     lang = await get_user_language(client_chat_id)
-    barber_name = appointment_data.get("barber_name", "Sartarosh")
-    service = appointment_data.get("service_name", "Soch turmaklash")
-    date_str = appointment_data.get("date_str", "Bugun")
-    time_slot = appointment_data.get("time_slot", "15:00")
-    client_name = appointment_data.get("client_name", "Mijoz")
+    barber_name = html.escape(str(appointment_data.get("barber_name", "Sartarosh")))
+    service = html.escape(str(appointment_data.get("service_name", "Soch turmaklash")))
+    date_str = html.escape(str(appointment_data.get("date_str", "Bugun")))
+    time_slot = html.escape(str(appointment_data.get("time_slot", "15:00")))
+    client_name = html.escape(str(appointment_data.get("client_name", "Mijoz")))
 
     if lang == "ru":
         text = (
@@ -604,23 +646,129 @@ async def send_appointment_reminder_to_client(bot, client_chat_id: int, appointm
         logger.error(f"Mijozga eslatma yuborishda xatolik ({client_chat_id}): {e}")
 
 
-@dp.callback_query(F.data.startswith("accept_"))
-async def callback_accept_appointment(callback: types.CallbackQuery):
-    apt_id = callback.data.split("_")[1]
-    # Update appointment in DB logic here
-    await callback.message.edit_text(
-        callback.message.text + "\n\n✅ <b>NAVABAT QABUL QILINDI!</b> Mijozga tasdiq xabarnomasi yuborildi.",
-        parse_mode=ParseMode.HTML
-    )
-    await callback.answer("Mijoz navbati tasdiqlandi!")
+async def handle_apt_action(
+    callback: types.CallbackQuery,
+    callback_data: AptAction,
+    session_factory=None,
+    bot_instance: Bot | None = None,
+):
+    from fastapi import HTTPException
+    from services import appointment_service, barber_service
+
+    factory = session_factory or AsyncSessionLocal
+    active_bot = bot_instance if bot_instance is not None else bot
+    caller_id = callback.from_user.id
+    caller_lang = await get_user_language(caller_id)
+
+    async with factory() as db:
+        apt = await appointment_service.get_appointment_by_id(db, callback_data.apt_id)
+        if not apt:
+            msg = (
+                "Запись не найдена"
+                if caller_lang == "ru"
+                else "Appointment not found"
+                if caller_lang == "en"
+                else "Navbat topilmadi"
+            )
+            await callback.answer(msg, show_alert=True)
+            return
+
+        barber = await barber_service.get_barber_orm(db, apt.barber_id)
+        if not barber or barber.telegram_id is None or int(barber.telegram_id) != int(caller_id):
+            msg = (
+                "Нет доступа: эта запись принадлежит другому мастеру"
+                if caller_lang == "ru"
+                else "Access denied: this booking belongs to another barber"
+                if caller_lang == "en"
+                else "Ruxsat yo'q: bu navbat boshqa ustaga tegishli"
+            )
+            await callback.answer(msg, show_alert=True)
+            return
+
+        target_status = "accepted" if callback_data.action == "accept" else "cancelled"
+
+        if apt.status != "pending":
+            already_msg = (
+                f"Уже обработано ({apt.status})"
+                if caller_lang == "ru"
+                else f"Already processed ({apt.status})"
+                if caller_lang == "en"
+                else f"Allaqachon ko'rib chiqilgan ({apt.status})"
+            )
+            try:
+                base_text = html.escape(callback.message.text or "")
+                await callback.message.edit_text(
+                    f"{base_text}\n\nℹ️ <b>{html.escape(already_msg)}</b>",
+                    parse_mode=ParseMode.HTML,
+                    reply_markup=None,
+                )
+            except Exception:
+                pass
+            await callback.answer(already_msg)
+            return
+
+        try:
+            appointment_service.validate_status_transition(apt.status, target_status)
+        except HTTPException as exc:
+            await callback.answer(str(exc.detail), show_alert=True)
+            return
+
+        apt.status = target_status
+        await db.commit()
+        await db.refresh(apt)
+        apt_schema = appointment_service.appointment_orm_to_schema(apt)
+
+    if apt.client_telegram_id:
+        await send_appointment_status_to_client(
+            bot=active_bot,
+            client_chat_id=apt.client_telegram_id,
+            appointment_data=apt_schema.model_dump(),
+            status=target_status,
+        )
+
+    if target_status == "accepted":
+        result_line = (
+            "✅ <b>ЗАПИСЬ ПОДТВЕРЖДЕНА!</b> Клиент уведомлён."
+            if caller_lang == "ru"
+            else "✅ <b>APPOINTMENT ACCEPTED!</b> Client notified."
+            if caller_lang == "en"
+            else "✅ <b>NAVBAT QABUL QILINDI!</b> Mijozga xabar yuborildi."
+        )
+        toast = (
+            "Запись подтверждена!"
+            if caller_lang == "ru"
+            else "Booking confirmed!"
+            if caller_lang == "en"
+            else "Navbat tasdiqlandi!"
+        )
+    else:
+        result_line = (
+            "❌ <b>ЗАПИСЬ ОТМЕНЕНА.</b> Клиент уведомлён."
+            if caller_lang == "ru"
+            else "❌ <b>APPOINTMENT CANCELLED.</b> Client notified."
+            if caller_lang == "en"
+            else "❌ <b>NAVBAT BEKOR QILINDI.</b> Mijozga xabar yuborildi."
+        )
+        toast = (
+            "Запись отменена."
+            if caller_lang == "ru"
+            else "Booking cancelled."
+            if caller_lang == "en"
+            else "Navbat bekor qilindi."
+        )
+
+    base_text = html.escape(callback.message.text or "")
+    try:
+        await callback.message.edit_text(
+            f"{base_text}\n\n{result_line}",
+            parse_mode=ParseMode.HTML,
+            reply_markup=None,
+        )
+    except Exception:
+        pass
+    await callback.answer(toast)
 
 
-@dp.callback_query(F.data.startswith("reject_"))
-async def callback_reject_appointment(callback: types.CallbackQuery):
-    apt_id = callback.data.split("_")[1]
-    # Update appointment in DB logic here
-    await callback.message.edit_text(
-        callback.message.text + "\n\n❌ <b>NAVABAT BEKOR QILINDI.</b>",
-        parse_mode=ParseMode.HTML
-    )
-    await callback.answer("Navbat bekor qilindi.")
+@dp.callback_query(AptAction.filter())
+async def callback_apt_action(callback: types.CallbackQuery, callback_data: AptAction):
+    await handle_apt_action(callback, callback_data)

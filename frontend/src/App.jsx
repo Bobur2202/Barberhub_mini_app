@@ -259,10 +259,9 @@ export default function App() {
     const syncUserLanguage = async () => {
       if (!hasTelegramAuth) return;
       try {
-        const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
         const params = new URLSearchParams(window.location.search);
-        if (!params.get('lang') && tgId) {
-          const remoteLang = await getUserLanguageBackend(tgId);
+        if (!params.get('lang')) {
+          const remoteLang = await getUserLanguageBackend();
           if (remoteLang && ['uz', 'ru', 'en'].includes(remoteLang)) {
             setLang(remoteLang);
             localStorage.setItem('barberhub_lang', remoteLang);

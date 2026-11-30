@@ -323,7 +323,7 @@ export async function updateUserLanguageBackend(lang) {
   try {
     return await apiFetch('/user/language', {
       method: 'POST',
-      body: JSON.stringify({ telegram_id: 0, lang }),
+      body: JSON.stringify({ lang }),
     });
   } catch (error) {
     console.warn('[API] Tilni backendga sinxronlashda ogohlantirish:', error.message);
@@ -334,10 +334,9 @@ export async function updateUserLanguageBackend(lang) {
 /**
  * 20. Foydalanuvchining botda tanlagan tilini backenddan olish
  */
-export async function getUserLanguageBackend(telegramId) {
-  if (!telegramId) return null;
+export async function getUserLanguageBackend() {
   try {
-    const data = await apiFetch(`/user/language/${encodeURIComponent(telegramId)}`, {
+    const data = await apiFetch('/user/language', {
       method: 'GET',
     });
     return data?.lang || null;

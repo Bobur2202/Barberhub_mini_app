@@ -108,22 +108,33 @@ async def delete_super_admin(db: AsyncSession, admin_id: str) -> list[dict[str, 
     return await list_super_admins(db)
 
 
-async def get_broadcast_recipients(db: AsyncSession, target: str) -> set[int]:
-    recipients: set[int] = set()
-    if target in ["all", "barbers"]:
-        res = await db.execute(select(BarberORM.telegram_id).where(BarberORM.telegram_id.is_not(None)))
-        for (tg_id,) in res.all():
-            if tg_id:
-                recipients.add(int(tg_id))
-    if target in ["all", "clients"]:
-        res_apts = await db.execute(
-            select(AppointmentORM.client_telegram_id).where(AppointmentORM.client_telegram_id.is_not(None))
-        )
-        for (tg_id,) in res_apts.all():
-            if tg_id:
-                recipients.add(int(tg_id))
-        res_users = await db.execute(select(BotUser.telegram_id).where(BotUser.is_active.is_(True)))
-        for (tg_id,) in res_users.all():
-            if tg_id:
-                recipients.add(int(tg_id))
-    return recipients
+async def get_broadcast_recipients(db: AsyncSession, target: str) -> list[int]:
+    """Faqat bot_users jadvalidagi is_active=True foydalanuvchilarni rol bo'yicha qaytaradi."""
+    res_users = await db.execute(
+        select(BotUser.telegram_id).where(BotUser.is_active.is_(True))
+    )
+    active_ids = {int(tg_id) for (tg_id,) in res_users.all() if tg_id}
+    if not active_ids:
+        return []
+
+    if target == "all":
+        return sorted(active_ids)
+
+    res_barbers = await db.execute(
+        select(BarberORM.telegram_id).where(BarberORM.telegram_id.is_not(None))
+    )
+    barber_ids = {int(tg_id) for (tg_id,) in res_barbers.all() if tg_id}
+
+    if target == "barbers":
+        return sorted(active_ids & barber_ids)
+    if target == "clients":
+        return sorted(active_ids - barber_ids)
+    return sorted(active_ids)
+
+
+async def deactivate_bot_user(db: AsyncSession, telegram_id: int) -> None:
+    res = await db.execute(select(BotUser).where(BotUser.telegram_id == int(telegram_id)))
+    row = res.scalar_one_or_none()
+    if row and row.is_active:
+        row.is_active = False
+        await db.commit()
