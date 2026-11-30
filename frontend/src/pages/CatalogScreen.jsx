@@ -214,11 +214,10 @@ export default function CatalogScreen({
   });
 
   const displayedBarbers = [...filteredBarbers].sort((a, b) => {
-    // 🚀 VIP Boost olgan ustalar doimo eng birinchi (TOP-1) o'rinda chiqadi
-    const aVip = a.is_vip ? 1 : 0;
-    const bVip = b.is_vip ? 1 : 0;
-    if (aVip !== bVip) {
-      return bVip - aVip;
+    const aPromoted = a.is_promoted ? 1 : 0;
+    const bPromoted = b.is_promoted ? 1 : 0;
+    if (aPromoted !== bPromoted) {
+      return bPromoted - aPromoted;
     }
     if (selectedFilter === 'nearest') {
       if (a.calculatedDistance === null) return 1;
@@ -226,7 +225,7 @@ export default function CatalogScreen({
       return a.calculatedDistance - b.calculatedDistance;
     }
     if (selectedFilter === 'top_rated') {
-      return (b.rating || 0) - (a.rating || 0);
+      return (b.rating ?? -1) - (a.rating ?? -1);
     }
     if (selectedFilter === 'budget') {
       return (a.startingPrice || 50000) - (b.startingPrice || 50000);
@@ -492,7 +491,7 @@ export default function CatalogScreen({
                 onSelectBarber(barber);
               }}
               className={`rounded-2xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-[0.99] relative ${
-                barber.is_vip
+                barber.is_promoted
                   ? 'bg-gradient-to-r from-amber-50/50 via-white to-amber-50/30 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border-2 border-amber-300 dark:border-amber-500/40 shadow-amber-100/50 dark:shadow-none'
                   : 'bg-white dark:bg-slate-900 border border-blue-50/60 dark:border-slate-800'
               }`}
@@ -504,16 +503,11 @@ export default function CatalogScreen({
                     src={barber.avatar}
                     alt={barber.name}
                     className={`w-14 h-14 rounded-full object-cover shadow-inner ${
-                      barber.is_vip
+                      barber.is_promoted
                         ? 'border-2 border-amber-400 ring-2 ring-amber-300 ring-offset-1'
                         : 'border-2 border-brand-blue/10 dark:border-slate-700'
                     }`}
                   />
-                  {barber.is_vip && (
-                    <span className="absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-[9px] font-black px-1 rounded-full shadow-xs border border-white">
-                      👑
-                    </span>
-                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
@@ -526,9 +520,9 @@ export default function CatalogScreen({
                           </span>
                         )}
                       </h3>
-                      {barber.is_vip && (
+                      {barber.is_promoted && (
                         <span className="inline-flex items-center text-[9px] font-black uppercase tracking-wider text-amber-900 bg-gradient-to-r from-amber-300 to-yellow-400 px-2 py-0.5 rounded-full shadow-2xs shrink-0">
-                          ⭐ TOP VIP
+                          {lang === 'ru' ? 'Реклама' : lang === 'en' ? 'Promoted' : 'Reklama'}
                         </span>
                       )}
                     </div>
@@ -555,7 +549,15 @@ export default function CatalogScreen({
                   <div className="flex items-center space-x-1.5 mt-1 flex-wrap gap-y-1">
                     <div className="flex items-center text-amber-500 text-xs font-bold">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 mr-0.5" />
-                      <span>{barber.rating}</span>
+                      <span>
+                        {barber.rating !== null && barber.rating !== undefined
+                          ? barber.rating
+                          : lang === 'ru'
+                          ? 'Новый'
+                          : lang === 'en'
+                          ? 'New'
+                          : 'Yangi'}
+                      </span>
                     </div>
 
                     {/* Dynamic GPS Distance & Walking Time Badge */}

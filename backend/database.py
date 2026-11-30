@@ -63,8 +63,8 @@ class Barber(BaseModel):
     id: str
     name: str
     role: str = "Erkaklar sartaroshi"
-    rating: float = 5.0
-    reviews_count: int = 1
+    rating: Optional[float] = None
+    reviews_count: int = 0
     distance: str = "0.8 km"
     starting_price: int = 50000
     address: str = "Toshkent shahri"
@@ -76,7 +76,7 @@ class Barber(BaseModel):
     trial_days_left: int = 14
     is_trial: bool = True
     subscription_status: str = "trial"
-    linked_card: Optional[dict] = None
+    subscription_ends_at: Optional[str] = None
     payment_method: Optional[str] = None
     work_hours: Optional[dict] = {"start": "09:00", "end": "22:00"}
     break_time: Optional[dict] = {"enabled": True, "start": "13:00", "end": "14:00"}
@@ -89,9 +89,8 @@ class Barber(BaseModel):
         "required_visits": 5,
         "reward": "5-tashrifda 50% chegirma yoki bepul soqol/maska",
     }
-    is_vip: bool = False
-    vip_expires_at: Optional[str] = None
-    custom_boosted_rating: Optional[float] = None
+    is_promoted: bool = False
+    promoted_until: Optional[str] = None
     is_verified: bool = False
     is_demo: bool = False
     coordinates: Optional[dict] = None

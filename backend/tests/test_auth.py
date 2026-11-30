@@ -227,8 +227,8 @@ def test_post_barbers_cannot_set_is_verified_or_rating():
     body = res.json()
     assert body["telegram_id"] == 400001
     assert body["is_verified"] is False
-    assert body["is_vip"] is False
-    assert body["rating"] == 5.0
+    assert body["is_promoted"] is False
+    assert body["rating"] is None
     assert body["subscription_status"] == "trial"
 
 

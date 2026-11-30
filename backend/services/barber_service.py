@@ -66,7 +66,7 @@ def barber_orm_to_schema(b: BarberORM) -> Barber:
         trial_days_left=b.trial_days_left,
         is_trial=b.is_trial,
         subscription_status=b.subscription_status,
-        linked_card=b.linked_card,
+        subscription_ends_at=b.subscription_ends_at,
         payment_method=b.payment_method,
         work_hours=b.work_hours,
         break_time=b.break_time,
@@ -75,12 +75,27 @@ def barber_orm_to_schema(b: BarberORM) -> Barber:
         days_off=b.days_off or [],
         before_after_gallery=b.before_after_gallery or [],
         loyalty_program=b.loyalty_program,
-        is_vip=b.is_vip,
-        vip_expires_at=b.vip_expires_at,
-        custom_boosted_rating=b.custom_boosted_rating,
+        is_promoted=b.is_promoted,
+        promoted_until=b.promoted_until,
         is_verified=b.is_verified,
         is_demo=b.is_demo,
     )
+
+
+def _is_actively_promoted(b: BarberORM) -> bool:
+    if not b.is_promoted:
+        return False
+    if not b.promoted_until:
+        return True
+    try:
+        until = datetime.fromisoformat(b.promoted_until.replace("Z", "+00:00"))
+        if until.tzinfo is None:
+            from datetime import timezone
+            until = until.replace(tzinfo=timezone.utc)
+        from datetime import timezone
+        return until >= datetime.now(timezone.utc)
+    except Exception:
+        return bool(b.is_promoted)
 
 
 async def list_barbers(db: AsyncSession, query: Optional[str] = None) -> list[Barber]:
@@ -89,7 +104,10 @@ async def list_barbers(db: AsyncSession, query: Optional[str] = None) -> list[Ba
     )
     result = await db.execute(stmt)
     rows = result.scalars().all()
-    rows_sorted = sorted(rows, key=lambda b: (not b.is_vip, -float(b.rating)))
+    rows_sorted = sorted(
+        rows,
+        key=lambda b: (not _is_actively_promoted(b), -(float(b.rating) if b.rating is not None else -1.0)),
+    )
     if query:
         q = query.lower()
         rows_sorted = [
@@ -183,9 +201,10 @@ async def upsert_barber_for_owner(
         distance=data.distance or "0.8 km",
         phone=data.phone,
         telegram_id=caller_tg_id,
-        rating=5.0,
+        rating=None,
         reviews_count=0,
-        is_vip=False,
+        is_promoted=False,
+        promoted_until=None,
         is_verified=False,
         trial_days_left=trial_days,
         is_trial=True,

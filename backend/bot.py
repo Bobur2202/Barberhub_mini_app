@@ -772,3 +772,50 @@ async def handle_apt_action(
 @dp.callback_query(AptAction.filter())
 async def callback_apt_action(callback: types.CallbackQuery, callback_data: AptAction):
     await handle_apt_action(callback, callback_data)
+
+
+@dp.pre_checkout_query()
+async def handle_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
+    from sqlalchemy import select
+    from db.models import PaymentORM
+
+    payment_id = pre_checkout_query.invoice_payload
+    try:
+        async with AsyncSessionLocal() as db:
+            res = await db.execute(select(PaymentORM).where(PaymentORM.id == payment_id))
+            payment = res.scalar_one_or_none()
+            if not payment or payment.status != "pending":
+                await pre_checkout_query.answer(ok=False, error_message="To'lov topilmadi yoki allaqachon yakunlangan.")
+                return
+            if int(payment.amount) != int(pre_checkout_query.total_amount):
+                await pre_checkout_query.answer(ok=False, error_message="To'lov summasi mos kelmadi.")
+                return
+        await pre_checkout_query.answer(ok=True)
+    except Exception as err:
+        logger.error(f"PreCheckout xatosi: {err}")
+        await pre_checkout_query.answer(ok=False, error_message="Server xatoligi.")
+
+
+@dp.message(F.successful_payment)
+async def handle_successful_payment(message: types.Message):
+    from services import payment_service
+
+    sp = message.successful_payment
+    payment_id = sp.invoice_payload
+    try:
+        async with AsyncSessionLocal() as db:
+            payment, barber = await payment_service.mark_payment_paid_and_activate(
+                db=db,
+                payment_id=payment_id,
+                external_id=sp.telegram_payment_charge_id,
+            )
+        lang = await get_user_language(message.from_user.id)
+        if lang == "ru":
+            txt = f"✅ Оплата принята! Тариф для <b>{html.escape(barber.name)}</b> активирован."
+        elif lang == "en":
+            txt = f"✅ Payment confirmed! Plan for <b>{html.escape(barber.name)}</b> is now active."
+        else:
+            txt = f"✅ To'lov qabul qilindi! <b>{html.escape(barber.name)}</b> uchun tarif faollashtirildi."
+        await message.answer(txt, parse_mode=ParseMode.HTML)
+    except Exception as err:
+        logger.error(f"Successful payment xatosi: {err}")

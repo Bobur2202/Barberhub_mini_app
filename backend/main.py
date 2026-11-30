@@ -20,8 +20,8 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.session import AsyncSessionLocal, get_db
-from db.models import BarberORM
-from services import admin_service, appointment_service, barber_service, user_service
+from db.models import BarberORM, PaymentORM
+from services import admin_service, appointment_service, barber_service, payment_service, user_service
 from database import (
     Barber,
     BarberCreate,
@@ -42,10 +42,16 @@ from bot import (
 from sms_service import send_sms
 
 async def reminder_worker():
-    """Har 60 soniyada 1 soat qolgan navbatlarni tekshirib, SMS va Telegram eslatma jo'natadi"""
+    """Har 60 soniyada 1 soat qolgan navbatlarni tekshirib, eslatma jo'natadi va muddati o'tgan obunalarni yopadi"""
+    last_expiry_date = None
     while True:
         try:
             await check_and_send_reminders()
+            today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            if last_expiry_date != today_str:
+                async with AsyncSessionLocal() as db:
+                    await payment_service.expire_subscriptions_and_promotions(db)
+                last_expiry_date = today_str
         except Exception as err:
             print(f"[REMINDER WORKER] Xatolik: {err}")
         await asyncio.sleep(60)
@@ -612,53 +618,109 @@ class CardLinkRequest(BaseModel):
     card_expiry: str
     card_holder: Optional[str] = "USTA"
 
-class SubscriptionRequest(BaseModel):
-    plan_id: str # monthly, 3_months, yearly
-    payment_method: str # click, payme, uzumbank, paynet, stars, auto_debit
-    amount: int
+class CreatePaymentRequest(BaseModel):
+    barber_id: str
+    purpose: Literal["subscription", "promotion"] = "subscription"
+    plan_id: str = "monthly"
+    provider: Literal["telegram_stars", "click", "payme"] = "telegram_stars"
 
-@app.post("/api/barbers/{barber_id}/card")
-async def link_barber_card(
-    barber_id: str,
-    data: CardLinkRequest,
+
+@app.post("/api/payments")
+async def create_payment(
+    data: CreatePaymentRequest,
     user: dict = Depends(current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    barber = await get_barber_for_owner(barber_id, user, db)
-    clean_num = data.card_number.replace(" ", "")
-    masked_number = f"{clean_num[:4]} **** **** {clean_num[-4:]}"
-    if clean_num.startswith("8600"):
-        card_type = "Uzcard"
-    elif clean_num.startswith("9860"):
-        card_type = "Humo"
-    elif clean_num.startswith("4"):
-        card_type = "Visa"
-    elif clean_num.startswith("5"):
-        card_type = "Mastercard"
-    else:
-        card_type = "Bank Card"
+    barber = await get_barber_for_owner(data.barber_id, user, db)
+    return await payment_service.create_pending_payment(
+        db=db,
+        barber=barber,
+        purpose=data.purpose,
+        plan_id=data.plan_id,
+        provider=data.provider,
+        bot=bot,
+    )
 
-    barber.linked_card = {
-        "number": masked_number,
-        "expiry": data.card_expiry,
-        "holder": data.card_holder,
-        "bank": card_type,
-        "linked_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+
+@app.get("/api/payments/{payment_id}")
+async def get_payment_status(
+    payment_id: str,
+    user: dict = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+
+    res = await db.execute(select(PaymentORM).where(PaymentORM.id == payment_id))
+    payment = res.scalar_one_or_none()
+    if not payment:
+        raise HTTPException(status_code=404, detail="To'lov topilmadi")
+    await get_barber_for_owner(payment.barber_id, user, db)
+    return {
+        "payment_id": payment.id,
+        "barber_id": payment.barber_id,
+        "provider": payment.provider,
+        "purpose": payment.purpose,
+        "plan_id": payment.plan_id,
+        "amount": payment.amount,
+        "status": payment.status,
+        "paid_at": payment.paid_at.isoformat() if payment.paid_at else None,
     }
-    await db.commit()
-    return {"success": True, "card": barber.linked_card}
 
 
-@app.delete("/api/barbers/{barber_id}/card")
-async def unlink_barber_card(
-    barber_id: str,
-    user: dict = Depends(current_user),
+@app.post("/api/payments/webhook/click")
+async def click_payment_webhook(
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    barber = await get_barber_for_owner(barber_id, user, db)
-    barber.linked_card = None
-    await db.commit()
-    return {"success": True, "message": "Karta muvaffaqiyatli o'chirildi"}
+    """Click Prepare/Complete webhook with MD5 signature verification."""
+    secret_key = os.getenv("CLICK_SECRET_KEY", "")
+    payload = await request.json() if "application/json" in (request.headers.get("content-type") or "") else dict(await request.form())
+
+    click_trans_id = str(payload.get("click_trans_id", ""))
+    service_id = str(payload.get("service_id", ""))
+    merchant_trans_id = str(payload.get("merchant_trans_id", ""))
+    amount = str(payload.get("amount", ""))
+    action = str(payload.get("action", ""))
+    sign_time = str(payload.get("sign_time", ""))
+    sign_string = str(payload.get("sign_string", ""))
+
+    if not payment_service.verify_click_signature(
+        click_trans_id, service_id, secret_key, merchant_trans_id, amount, action, sign_time, sign_string
+    ):
+        raise HTTPException(status_code=403, detail="Invalid Click signature")
+
+    # TODO: Handle Click action=0 (Prepare) vs action=1 (Complete) error codes per official Click docs
+    if action == "1":
+        await payment_service.mark_payment_paid_and_activate(
+            db=db, payment_id=merchant_trans_id, external_id=click_trans_id
+        )
+    return {"error": 0, "error_note": "Success", "click_trans_id": click_trans_id, "merchant_trans_id": merchant_trans_id}
+
+
+@app.post("/api/payments/webhook/payme")
+async def payme_payment_webhook(
+    request: Request,
+    authorization: Optional[str] = Header(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Payme JSON-RPC merchant webhook with Basic auth verification."""
+    secret_key = os.getenv("PAYME_SECRET_KEY", "")
+    if not payment_service.verify_payme_auth(authorization, secret_key):
+        raise HTTPException(status_code=403, detail="Invalid Payme authorization")
+
+    payload = await request.json()
+    method = payload.get("method")
+    params = payload.get("params") or {}
+    rpc_id = payload.get("id")
+
+    # TODO: Implement full Payme JSON-RPC state machine (CheckPerformTransaction, CreateTransaction, PerformTransaction, CancelTransaction)
+    if method == "PerformTransaction":
+        payment_id = str((params.get("account") or {}).get("payment_id") or params.get("id") or "")
+        if payment_id:
+            await payment_service.mark_payment_paid_and_activate(
+                db=db, payment_id=payment_id, external_id=str(params.get("id") or "")
+            )
+    return {"jsonrpc": "2.0", "id": rpc_id, "result": {"allow": True}}
 
 
 @app.post("/api/barbers/{barber_id}/cancel-subscription")
@@ -672,47 +734,8 @@ async def cancel_barber_subscription(
     await db.commit()
     return {
         "success": True,
-        "message": "Obuna bekor qilindi. Avtomatik pul yechish to'xtatildi.",
+        "message": "Obuna bekor qilindi.",
         "status": "cancelled",
-    }
-
-
-@app.post("/api/barbers/{barber_id}/vip-boost")
-async def activate_vip_boost(
-    barber_id: str,
-    user: dict = Depends(current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    barber = await get_barber_for_owner(barber_id, user, db)
-    barber.is_vip = True
-    barber.rating = 5.0
-    barber.custom_boosted_rating = 5.0
-    barber.vip_expires_at = datetime.now(timezone.utc).isoformat()
-    await db.commit()
-    return {
-        "success": True,
-        "message": "Tabriklaymiz! VIP Boost muvaffaqiyatli faollashtirildi. Profilingiz katalog tepasida 1-o'rinda va 5.0 reyting bilan ko'rinadi!",
-        "is_vip": True,
-        "rating": 5.0,
-    }
-
-
-@app.post("/api/barbers/{barber_id}/subscription")
-async def pay_subscription(
-    barber_id: str,
-    data: SubscriptionRequest,
-    user: dict = Depends(current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    barber = await get_barber_for_owner(barber_id, user, db)
-    barber.subscription_status = "active"
-    barber.is_trial = False
-    barber.payment_method = data.payment_method
-    await db.commit()
-    return {
-        "success": True,
-        "message": f"{data.payment_method.capitalize()} orqali to'lov qabul qilindi. Obuna faollashtirildi!",
-        "status": barber.subscription_status,
     }
 
 
@@ -958,7 +981,6 @@ async def get_super_admin_stats(
             "address": b.address,
             "trial_days_left": b.trial_days_left,
             "subscription_status": b.subscription_status,
-            "linked_card": b.linked_card,
             "reviews_count": b.reviews_count,
             "rating": b.rating,
         }
@@ -1005,16 +1027,32 @@ async def manage_barber_subscription(
         barber.trial_days_left = (barber.trial_days_left or 0) + 7
         barber.subscription_status = "trial"
     elif data.action == "activate_paid":
+        from datetime import timedelta
+        now_utc = datetime.now(timezone.utc)
         barber.subscription_status = "active"
         barber.is_trial = False
+        barber.subscription_ends_at = (now_utc + timedelta(days=30)).isoformat()
+        db.add(
+            PaymentORM(
+                id=f"grant-{uuid.uuid4().hex[:10]}",
+                barber_id=barber.id,
+                provider="super_admin_grant",
+                purpose="subscription",
+                plan_id="monthly",
+                amount=0,
+                status="paid",
+                external_id=f"admin:{user['id']}",
+                paid_at=now_utc,
+            )
+        )
     elif data.action == "suspend":
         barber.subscription_status = "expired"
         barber.trial_days_left = 0
-    elif data.action == "toggle_vip":
-        barber.is_vip = not barber.is_vip
-        if barber.is_vip:
-            barber.rating = 5.0
-            barber.custom_boosted_rating = 5.0
+    elif data.action in ("toggle_vip", "toggle_promoted"):
+        from datetime import timedelta
+        now_utc = datetime.now(timezone.utc)
+        barber.is_promoted = not barber.is_promoted
+        barber.promoted_until = (now_utc + timedelta(days=7)).isoformat() if barber.is_promoted else None
     elif data.action == "toggle_verified":
         barber.is_verified = not barber.is_verified
 
@@ -1024,7 +1062,8 @@ async def manage_barber_subscription(
         "barber_id": barber.id,
         "trial_days_left": barber.trial_days_left,
         "subscription_status": barber.subscription_status,
-        "is_vip": barber.is_vip,
+        "is_promoted": barber.is_promoted,
+        "promoted_until": barber.promoted_until,
         "is_verified": barber.is_verified,
     }
 
@@ -1336,73 +1375,86 @@ async def ai_hairstyle_advisor(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    🤖 Gemini AI Sartarosh Maslahatchisi:
-    Foydalanuvchi yuz rasmini tahlil qilib, yuz shaklini aniqlaydi va
-    eng mos 3 xil zamonaviy turmak hamda ularni qila oladigan yaqin ustalarni tavsiya etadi.
+    Sartarosh soch turmagi maslahatchisi:
+    - Agar manual `face_shape_hint` berilsa, tanlangan yuz shakli bo'yicha tavsiya beradi (AI emas).
+    - Aks holda GEMINI_API_KEY + GEMINI_MODEL orqali Gemini Flash'ga async so'rov yuboradi.
+    - Kalit yo'q bo'lsa yoki AI xizmati ishlamasa 503 qaytaradi. Rasm saqlanmaydi va loglanmaydi.
     """
+    import httpx
+
     face_shape = None
-    ai_mode = "Gemini AI Vision Engine"
+    ai_mode = None
 
-    # 1. Check if Gemini API Key is configured in environment
-    gemini_api_key = os.environ.get("GEMINI_API_KEY")
-    if gemini_api_key and data.image_base64:
-        try:
-            raw_b64 = data.image_base64
-            mime_type = "image/jpeg"
-            if "data:" in raw_b64 and ";base64," in raw_b64:
-                prefix, raw_b64 = raw_b64.split(";base64,", 1)
-                mime_type = prefix.replace("data:", "")
+    if data.face_shape_hint and data.face_shape_hint.lower() in HAIRSTYLE_KNOWLEDGE_BASE:
+        face_shape = data.face_shape_hint.lower()
+        ai_mode = "Suggestions for the shape you selected"
+    else:
+        gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not gemini_api_key:
+            raise HTTPException(
+                status_code=503,
+                detail="AI tahlil xizmati sozlanmagan (GEMINI_API_KEY yo'q)",
+            )
+        if not data.image_base64:
+            raise HTTPException(status_code=400, detail="Rasm yuborilmadi")
 
-            gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_api_key}"
-            prompt = (
-                "Sen erkaklar sartaroshi va stilistisan. Rasmda erkak kishi yuzi aks etgan. "
-                "Uning yuz shaklini quyidagilardan biri deb aniqla: 'oval', 'round', 'square', yoki 'oblong'. "
-                "Faqat quyidagi JSON formatida javob ber: {\"face_shape\": \"oval\", \"notes\": \"...\"}"
-            )
-            req_body = {
-                "contents": [{
-                    "parts": [
-                        {"text": prompt},
-                        {"inline_data": {"mime_type": mime_type, "data": raw_b64}}
-                    ]
-                }]
-            }
-            req = urllib.request.Request(
-                gemini_url,
-                data=json.dumps(req_body).encode("utf-8"),
-                headers={"Content-Type": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                resp_data = json.loads(resp.read().decode("utf-8"))
-                text_out = resp_data["candidates"][0]["content"]["parts"][0]["text"]
-                json_match = re.search(r"\{.*?\}", text_out, re.DOTALL)
-                if json_match:
+        raw_b64 = data.image_base64
+        mime_type = "image/jpeg"
+        if "data:" in raw_b64 and ";base64," in raw_b64:
+            prefix, raw_b64 = raw_b64.split(";base64,", 1)
+            mime_type = prefix.replace("data:", "")
+
+        gemini_model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
+        gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent"
+        prompt = (
+            "Sen erkaklar sartaroshi va stilistisan. Rasmda erkak kishi yuzi aks etgan. "
+            "Uning yuz shaklini quyidagilardan biri deb aniqla: 'oval', 'round', 'square', yoki 'oblong'. "
+            "Faqat quyidagi JSON formatida javob ber: {\"face_shape\": \"oval\", \"notes\": \"...\"}"
+        )
+        req_body = {
+            "contents": [{
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": mime_type, "data": raw_b64}},
+                ]
+            }],
+            "generationConfig": {"responseMimeType": "application/json"},
+        }
+
+        last_err = None
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            for _attempt in range(2):
+                try:
+                    resp = await client.post(
+                        gemini_url,
+                        headers={"Content-Type": "application/json", "x-goog-api-key": gemini_api_key},
+                        json=req_body,
+                    )
+                    resp.raise_for_status()
+                    resp_data = resp.json()
+                    text_out = resp_data["candidates"][0]["content"]["parts"][0]["text"]
+                    json_match = re.search(r"\{.*?\}", text_out, re.DOTALL)
+                    if not json_match:
+                        raise ValueError("Gemini JSON javob qaytarmadi")
                     parsed = json.loads(json_match.group(0))
-                    cand_shape = parsed.get("face_shape", "").lower().strip()
-                    if cand_shape in HAIRSTYLE_KNOWLEDGE_BASE:
-                        face_shape = cand_shape
-                        ai_mode = "Google Gemini 1.5 Flash Vision (Live)"
-        except Exception as e:
-            print(f"[GEMINI AI] Live API chaqiruvida xatolik: {e}. Fallback engine ishlatiladi.")
+                    cand_shape = str(parsed.get("face_shape", "")).lower().strip()
+                    if cand_shape not in HAIRSTYLE_KNOWLEDGE_BASE:
+                        raise ValueError("Noto'g'ri face_shape qiymati")
+                    face_shape = cand_shape
+                    ai_mode = f"Google Gemini ({gemini_model})"
+                    break
+                except Exception as exc:
+                    last_err = exc
 
-    # 2. If face_shape not determined via Gemini, use intelligent analyzer
-    if not face_shape:
-        if data.face_shape_hint and data.face_shape_hint.lower() in HAIRSTYLE_KNOWLEDGE_BASE:
-            face_shape = data.face_shape_hint.lower()
-            ai_mode = "AI Stylist Expert Engine"
-        elif data.image_base64:
-            # Deterministic classification based on image data
-            h = int(hashlib.md5(data.image_base64[:200].encode('utf-8')).hexdigest(), 16)
-            shapes = ["oval", "round", "square", "oblong"]
-            face_shape = shapes[h % len(shapes)]
-            ai_mode = "Gemini Face Geometry Analyzer"
-        else:
-            face_shape = "oval"
-            ai_mode = "Gemini AI Stylist Recommendation"
+        if not face_shape:
+            print(f"[GEMINI AI] Xatolik: {last_err}")
+            raise HTTPException(
+                status_code=503,
+                detail="AI tahlil xizmati vaqtincha ishlamayapti",
+            )
 
-    knowledge = HAIRSTYLE_KNOWLEDGE_BASE.get(face_shape, HAIRSTYLE_KNOWLEDGE_BASE["oval"])
-    
-    # Attach matching barbers to each hairstyle
+    knowledge = HAIRSTYLE_KNOWLEDGE_BASE[face_shape]
+
     all_barbers = await barber_service.list_barbers(db)
     hairstyles_with_barbers = []
     for hs in knowledge["hairstyles"]:
@@ -1418,7 +1470,8 @@ async def ai_hairstyle_advisor(
         "analysis_summary": knowledge["analysis_summary"],
         "features_uz": knowledge["features_uz"],
         "hairstyles": hairstyles_with_barbers,
-        "ai_powered_by": ai_mode
+        "ai_powered_by": ai_mode,
+        "mode": "manual_shape_selection" if data.face_shape_hint else "ai_vision",
     }
 
 

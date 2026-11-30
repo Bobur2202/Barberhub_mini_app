@@ -265,12 +265,21 @@ export async function cancelBarberSubscription(barberId) {
   });
 }
 
-/**
- * 14g. VIP Boost faollashtirish
- */
-export async function activateVipBoost(barberId) {
-  return apiFetch(`/barbers/${encodeURIComponent(barberId)}/vip-boost`, {
+export async function createPayment({ barberId, purpose = 'subscription', planId = 'monthly', provider = 'telegram_stars' }) {
+  return apiFetch('/payments', {
     method: 'POST',
+    body: JSON.stringify({
+      barber_id: barberId,
+      purpose,
+      plan_id: planId,
+      provider,
+    }),
+  });
+}
+
+export async function getPaymentStatus(paymentId) {
+  return apiFetch(`/payments/${encodeURIComponent(paymentId)}`, {
+    method: 'GET',
   });
 }
 

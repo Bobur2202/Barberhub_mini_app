@@ -38,7 +38,7 @@ class BarberORM(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     role: Mapped[str] = mapped_column(String(120), default="Erkaklar sartaroshi")
-    rating: Mapped[float] = mapped_column(Float, default=5.0)
+    rating: Mapped[Optional[float]] = mapped_column(Float, nullable=True, default=None)
     reviews_count: Mapped[int] = mapped_column(Integer, default=0)
     distance: Mapped[str] = mapped_column(String(50), default="0.8 km")
     starting_price: Mapped[int] = mapped_column(Integer, default=50000)
@@ -58,7 +58,7 @@ class BarberORM(Base):
     trial_days_left: Mapped[int] = mapped_column(Integer, default=14)
     is_trial: Mapped[bool] = mapped_column(Boolean, default=True)
     subscription_status: Mapped[str] = mapped_column(String(32), default="trial")
-    linked_card: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
+    subscription_ends_at: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     payment_method: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
 
     work_hours: Mapped[Optional[dict[str, Any]]] = mapped_column(
@@ -80,9 +80,8 @@ class BarberORM(Base):
         },
     )
 
-    is_vip: Mapped[bool] = mapped_column(Boolean, default=False)
-    vip_expires_at: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    custom_boosted_rating: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    is_promoted: Mapped[bool] = mapped_column(Boolean, default=False)
+    promoted_until: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
@@ -192,8 +191,10 @@ class PaymentORM(Base):
         ForeignKey("barbers.id", ondelete="CASCADE"), index=True
     )
     provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(32), default="subscription")
     plan_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     amount: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(24), default="pending")
     external_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    paid_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

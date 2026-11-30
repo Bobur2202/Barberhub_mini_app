@@ -787,9 +787,9 @@ export default function SuperAdminScreen({
                                 ✓
                               </span>
                             )}
-                            {b.is_vip && (
-                              <span className="text-[9px] bg-amber-400 text-amber-950 font-black px-1.5 rounded-full" title="VIP Boost">
-                                ⭐ VIP
+                            {b.is_promoted && (
+                              <span className="text-[9px] bg-amber-400 text-amber-950 font-black px-1.5 rounded-full" title="Promoted">
+                                📢 Reklama
                               </span>
                             )}
                           </h4>
@@ -819,16 +819,11 @@ export default function SuperAdminScreen({
                       </span>
                     </div>
 
-                    {/* Card & Details row */}
+                    {/* Details row */}
                     <div className="bg-gray-50 rounded-2xl p-2.5 flex items-center justify-between text-xs">
-                      <div className="flex items-center space-x-2">
-                        <CreditCard className="w-4 h-4 text-brand-blue" />
-                        <span className="text-gray-600 font-medium">
-                          {b.linked_card
-                            ? `${b.linked_card.type || 'Karta'}: ${b.linked_card.number}`
-                            : "Karta ulanmagan"}
-                        </span>
-                      </div>
+                      <span className="text-gray-500 font-medium">
+                        ⭐ {b.rating !== null && b.rating !== undefined ? `${b.rating} (${b.reviews_count || 0})` : 'Yangi'}
+                      </span>
                       <span className="text-[10px] font-bold text-gray-400">
                         {b.address || 'Toshkent'}
                       </span>
@@ -860,17 +855,17 @@ export default function SuperAdminScreen({
                         </button>
                       </div>
 
-                      {/* VIP va Verified boshqaruvi */}
+                      {/* Promoted va Verified boshqaruvi */}
                       <div className="flex items-center space-x-1.5">
                         <button
-                          onClick={() => handleSubscriptionAction(b.id, 'toggle_vip')}
+                          onClick={() => handleSubscriptionAction(b.id, 'toggle_promoted')}
                           className={`flex-1 py-1 px-2 rounded-xl text-[10px] font-bold border transition-all flex items-center justify-center space-x-1 ${
-                            b.is_vip
+                            b.is_promoted
                               ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs font-black'
                               : 'bg-amber-50/80 hover:bg-amber-100 text-amber-900 border-amber-200'
                           }`}
                         >
-                          <span>{b.is_vip ? "⭐ VIP Faol" : "⭐ VIP berish"}</span>
+                          <span>{b.is_promoted ? "📢 Reklama Faol" : "📢 Reklama berish"}</span>
                         </button>
 
                         <button

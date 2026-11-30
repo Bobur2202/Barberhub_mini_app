@@ -53,41 +53,81 @@ export default function AiHairstyleAdvisorScreen({
   const [isScanning, setIsScanning] = useState(false);
   const [scanStepIndex, setScanStepIndex] = useState(0);
   const [aiResult, setAiResult] = useState(null);
+  const [aiError, setAiError] = useState(null);
+  const [hasConsent, setHasConsent] = useState(false);
   const [activeHairstyleTab, setActiveHairstyleTab] = useState(0);
   const [shareSuccessToast, setShareSuccessToast] = useState(false);
 
   const fileInputRef = useRef(null);
 
+  // Client-side resize to max 1024px & strip EXIF by re-encoding through Canvas
+  const resizeAndStripExif = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('File read error'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Image decode error'));
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
   const scanSteps = lang === 'ru' ? [
     "Сканирование контуров и пропорций лица...",
     "Измерение формы лба, скул и линии челюсти...",
-    "Gemini AI подбирает 3 идеальные стрижки...",
+    "Подбор 3 подходящих стрижек...",
     "Поиск лучших мастеров, владеющих этой техникой..."
   ] : lang === 'en' ? [
     "Scanning facial contours and proportions...",
     "Measuring forehead, cheekbones and jawline...",
-    "Gemini AI selecting top 3 tailored modern haircuts...",
+    "Selecting 3 tailored modern haircuts...",
     "Locating expert barbers who master this haircut..."
   ] : [
-    "Yuz konturi va piksellari o'rganilmoqda...",
-    "Peshona, yonoq va jag' proporsiyalari o'lchanmoqda...",
-    "Gemini AI eng mos keladigan 3 ta zamonaviy turmakni tanlamoqda...",
-    "Shu turmakni qila oladigan eng sara ustalar tayyorlanmoqda..."
+    "Yuz konturi o'rganilmoqda...",
+    "Peshona, yonoq va jag' proporsiyalari tahlil qilinmoqda...",
+    "3 ta mos zamonaviy turmak tanlanmoqda...",
+    "Shu turmakni qila oladigan ustalar qidirilmoqda..."
   ];
 
   // Rasm tanlanganda yoki yuklanganda
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        startAiAnalysis(reader.result, null);
-      };
-      reader.readAsDataURL(file);
+    if (!file || !hasConsent) return;
+    try {
+      const cleanedDataUrl = await resizeAndStripExif(file);
+      startAiAnalysis(cleanedDataUrl, null);
+    } catch (err) {
+      setAiError(
+        lang === 'ru'
+          ? 'Не удалось обработать изображение'
+          : lang === 'en'
+          ? 'Failed to process image'
+          : "Rasmni qayta ishlab bo'lmadi"
+      );
     }
   };
 
-  // Namuna yuz tanlanganda
+  // Namuna yuz / qo'lda shakl tanlanganda
   const handleSelectSample = (sample) => {
     startAiAnalysis(sample.avatar, sample.shape);
   };
@@ -97,29 +137,34 @@ export default function AiHairstyleAdvisorScreen({
     setSelectedImage(imgData);
     setIsScanning(true);
     setAiResult(null);
+    setAiError(null);
     setScanStepIndex(0);
 
-    // Qadamlar animatsiyasi (UX uchun ajoyib effekt)
     const interval = setInterval(() => {
       setScanStepIndex((prev) => (prev < scanSteps.length - 1 ? prev + 1 : prev));
-    }, 700);
+    }, 500);
 
     try {
       const res = await getAiHairstyleAdvice({
-        image_base64: imgData,
+        image_base64: faceShapeHint ? null : imgData,
         face_shape_hint: faceShapeHint
       });
-
-      setTimeout(() => {
-        clearInterval(interval);
-        setIsScanning(false);
-        setAiResult(res);
-        setActiveHairstyleTab(0);
-      }, 2600);
+      clearInterval(interval);
+      setIsScanning(false);
+      setAiResult(res);
+      setActiveHairstyleTab(0);
     } catch (err) {
       clearInterval(interval);
       setIsScanning(false);
-      console.error('AI tahlil xatosi:', err);
+      setAiError(
+        err?.status === 503
+          ? (lang === 'ru'
+              ? 'AI-анализ временно недоступен. Выберите форму лица вручную ниже.'
+              : lang === 'en'
+              ? 'AI analysis is temporarily unavailable. Pick your face shape manually below.'
+              : "AI tahlil xizmati vaqtincha mavjud emas. Quyida yuz shaklingizni qo'lda tanlang.")
+          : (err?.message || 'AI error')
+      );
     }
   };
 
@@ -278,14 +323,41 @@ export default function AiHairstyleAdvisorScreen({
               </p>
 
               <div className="flex flex-col space-y-2.5">
+                <label className="flex items-start space-x-2 text-left text-[11px] text-gray-600 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={hasConsent}
+                    onChange={(e) => setHasConsent(e.target.checked)}
+                    className="mt-0.5 rounded border-gray-300 text-brand-blue focus:ring-brand-blue"
+                  />
+                  <span>
+                    {lang === 'ru'
+                      ? 'Я согласен(а) на отправку фото для анализа формы лица (фото не сохраняется на сервере).'
+                      : lang === 'en'
+                      ? 'I consent to sending my photo for face-shape analysis (not stored on the server).'
+                      : "Yuz shaklini aniqlash uchun rasm yuborishga roziman (rasm serverda saqlanmaydi)."}
+                  </span>
+                </label>
+
                 <button
+                  disabled={!hasConsent}
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 px-4 rounded-2xl bg-brand-blue text-white font-extrabold text-sm shadow-md hover:bg-brand-blue/90 active:scale-98 transition-all flex items-center justify-center space-x-2"
+                  className={`w-full py-3 px-4 rounded-2xl font-extrabold text-sm shadow-md transition-all flex items-center justify-center space-x-2 ${
+                    hasConsent
+                      ? 'bg-brand-blue text-white hover:bg-brand-blue/90 active:scale-98'
+                      : 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                  }`}
                 >
                   <Camera className="w-4 h-4 text-brand-orange" />
                   <span>{lang === 'ru' ? 'Камера / Загрузить фото' : lang === 'en' ? 'Camera / Upload photo' : 'Kamera / Rasm yuklash'}</span>
                 </button>
               </div>
+
+              {aiError && (
+                <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold text-left">
+                  {aiError}
+                </div>
+              )}
 
               {/* Maslahat */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center space-x-1.5 text-[11px] text-gray-400 font-medium">

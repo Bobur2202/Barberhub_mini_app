@@ -50,7 +50,7 @@ import {
   sendAppointmentReminder, 
   callClientToChair,
   cancelBarberSubscription,
-  activateVipBoost,
+  createPayment,
   getPlatformSettings
 } from '../services/api';
 import { 
@@ -752,77 +752,39 @@ export default function AdminDashboardScreen({
     setShowServiceModal(false);
   };
 
-  // 5. Kartani saqlash (Uzcard, Humo, Visa, Mastercard)
-  const handleSaveCard = (e) => {
-    e.preventDefault();
-    const cleanNum = inputCardNumber.replace(/\s+/g, '');
-    if (!cleanNum || cleanNum.length < 16) {
-      alert("Iltimos, 16 xonali karta raqamini to'liq kiriting!");
-      return;
-    }
-    const last4 = cleanNum.slice(-4);
-    let cardType = 'Bank Card';
-    if (cleanNum.startsWith('8600')) cardType = 'Uzcard';
-    else if (cleanNum.startsWith('9860')) cardType = 'Humo';
-    else if (cleanNum.startsWith('4')) cardType = 'Visa';
-    else if (cleanNum.startsWith('5')) cardType = 'Mastercard';
-
-    const newCard = {
-      number: `${cleanNum.slice(0, 4)} •••• •••• ${last4}`,
-      expiry: inputCardExpiry || '12/28',
-      type: cardType
-    };
-    setLinkedCard(newCard);
-    localStorage.setItem('barberhub_linked_card', JSON.stringify(newCard));
-    setShowCardModal(false);
-    setInputCardNumber('');
-    setInputCardExpiry('');
-    hapticFeedback.notification('success');
-    showScheduleToast("Kartangiz muvaffaqiyatli ulandi! Avto-yechish faol ✓");
-  };
-
-  // 6. Kartani o'chirish / Obunani bekor qilish
-  const handleRemoveCard = () => {
-    if (window.confirm("Rostdan ham kartani o'chirmoqchimisiz? Avtomatik to'lov to'xtatiladi.")) {
-      setLinkedCard(null);
-      localStorage.removeItem('barberhub_linked_card');
-      showScheduleToast("Karta o'chirildi.");
-    }
-  };
-
   const handleCancelSubscription = async () => {
-    if (window.confirm("Rostdan ham oylik avtomatik obunani bekor qilmoqchimisiz? Keyingi oydan pul yechilmaydi.")) {
+    if (window.confirm("Rostdan ham obunani bekor qilmoqchimisiz?")) {
       hapticFeedback.impact('medium');
       await cancelBarberSubscription(barberProfile.id);
-      setLinkedCard(null);
-      localStorage.removeItem('barberhub_linked_card');
       setBarberProfile(prev => ({ ...prev, subscription_status: 'cancelled' }));
-      showScheduleToast("Obuna bekor qilindi. Avto-yechish to'xtatildi.");
+      showScheduleToast("Obuna bekor qilindi.");
     }
   };
 
-  // 7. VIP Boost (Sun'iy reyting 5.0 va Katalog tepasiga chiqish)
-  const handleActivateVip = async () => {
+  // 7. Promoted (Reklama) — faqat tasdiqlangan to'lov (Telegram Stars) orqali
+  const handleActivatePromoted = async () => {
     const price = (platformSettings.vip_boost_price || 40000).toLocaleString();
-    if (window.confirm(`TOP-1 ga chiqish & Reyting 5.0 ⭐ (VIP Boost) xizmatini faollashtirasizmi? Narxi: ${price} UZS/oy`)) {
-      hapticFeedback.impact('heavy');
-
-      // Optimistik yangilash: usta darhol VIP holatiga o'tadi va ma'lumotlar saqlanadi
-      const vipData = {
-        is_vip: true,
-        rating: 5.0,
-        custom_boosted_rating: 5.0
-      };
-      updateProfileData(vipData);
-
-      try {
-        await activateVipBoost(barberProfile.id);
-      } catch (err) {
-        console.warn("VIP boost backend sync warning:", err);
+    if (!window.confirm(`Katalogda TOP-1 Reklama (Promoted) xizmati uchun Telegram Stars to'lov oynasini ochamizmi? (Standart narx: ${price} UZS)`)) {
+      return;
+    }
+    hapticFeedback.impact('medium');
+    try {
+      const res = await createPayment({
+        barberId: barberProfile.id,
+        purpose: 'promotion',
+        planId: 'promo_7d',
+        provider: 'telegram_stars',
+      });
+      if (res?.invoice_url) {
+        if (window.Telegram?.WebApp?.openInvoice) {
+          window.Telegram.WebApp.openInvoice(res.invoice_url);
+        } else {
+          openExternalUrl(res.invoice_url);
+        }
+        showScheduleToast("To'lov havolasi ochildi. To'lov tasdiqlangach Reklama avtomatik yoqiladi.");
       }
-
-      hapticFeedback.notification('success');
-      showScheduleToast("🚀 VIP Boost faollashtirildi! Profilingiz katalog tepasida 1-o'rinda va 5.0 reyting bilan ko'rinadi!");
+    } catch (err) {
+      showScheduleToast(err?.message || "To'lovni boshlab bo'lmadi.");
     }
   };
 
@@ -1942,129 +1904,50 @@ export default function AdminDashboardScreen({
             </div>
           </div>
 
-          {/* 6. Ulangan Bank Kartasi (Avtomatik to'lov) */}
-          <div className="bg-white rounded-3xl p-5 shadow-sm border border-blue-50">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center space-x-1.5">
-                <CreditCard className="w-4 h-4 text-brand-blue" />
-                <span>{t.linked_card_title}</span>
-              </h3>
-              {linkedCard && (
-                <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full flex items-center space-x-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>{t.auto_debit_active}</span>
-                </span>
-              )}
-            </div>
-
-            {linkedCard ? (
-              <div>
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-gray-900 to-gray-800 text-white shadow-md relative overflow-hidden">
-                  <div className="flex justify-between items-start">
-                    <div className="w-8 h-6 bg-amber-400 rounded-md opacity-80 shadow-inner"></div>
-                    <span className="font-extrabold text-xs tracking-wider text-amber-400 uppercase">
-                      {linkedCard.type}
-                    </span>
-                  </div>
-                  <p className="font-mono text-base font-bold tracking-widest mt-4">
-                    {linkedCard.number}
-                  </p>
-                  <div className="flex justify-between items-center mt-2 text-[10px] text-gray-400">
-                    <span>EXPIRES: {linkedCard.expiry}</span>
-                    <span className="text-white font-semibold">AUTO-BILLING ON</span>
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-gray-500 mt-2.5 leading-relaxed">
-                  {t.auto_debit_desc}
-                </p>
-
-                <div className="flex space-x-2 mt-3 pt-2 border-t border-gray-100 dark:border-slate-800">
-                  <button
-                    onClick={() => setShowCardModal(true)}
-                    className="flex-1 py-2 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-all"
-                  >
-                    {t.btn_change_card}
-                  </button>
-                  <button
-                    onClick={handleRemoveCard}
-                    className="px-3 py-2 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-all"
-                  >
-                    {t.btn_remove_card}
-                  </button>
-                  <button
-                    onClick={handleCancelSubscription}
-                    className="px-3 py-2 text-xs font-bold rounded-xl border border-red-200 dark:border-red-500/40 text-red-600 dark:text-red-400 bg-transparent dark:bg-red-950/30 hover:bg-red-50 dark:hover:bg-red-900/40 transition-all"
-                    title={t.btn_cancel_subscription || "Oylik obunani bekor qilish"}
-                  >
-                    {t.btn_cancel_subscription || (lang === 'ru' ? 'Отменить подписку' : lang === 'en' ? 'Cancel subscription' : 'Obunani bekor qilish')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-4 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
-                <CreditCard className="w-8 h-8 text-gray-300 mx-auto mb-1.5" />
-                <p className="text-xs text-gray-500 max-w-xs mx-auto mb-3">
-                  {t.no_card_linked}
-                </p>
-                <div className="flex justify-center space-x-2">
-                  <button
-                    onClick={() => setShowCardModal(true)}
-                    className="px-4 py-2 bg-brand-blue text-white rounded-xl text-xs font-bold hover:bg-brand-blue-dark transition-all"
-                  >
-                    {t.btn_link_card}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 7. 🚀 TOP-1 Reklama & Reyting 5.0 (VIP Boost) */}
+          {/* 7. 📢 TOP-1 Reklama (Promoted) */}
           <div className="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-yellow-500/15 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/30 rounded-3xl p-5 shadow-sm border border-amber-300 dark:border-amber-500/50 relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-2">
-                <span className="text-xl">🚀</span>
+                <span className="text-xl">📢</span>
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center space-x-1">
-                    <span>{t.vip_title || (lang === 'ru' ? 'ТОП-1 Реклама & Рейтинг 5.0' : lang === 'en' ? 'TOP-1 Promo & 5.0 Rating' : 'TOP-1 Reklama & Reyting 5.0')}</span>
-                    <span className="bg-amber-400 text-amber-950 text-[9px] px-1.5 py-0.2 rounded-full font-black">VIP</span>
+                    <span>{lang === 'ru' ? 'ТОП-1 Реклама (Promoted)' : lang === 'en' ? 'TOP-1 Promoted Placement' : 'TOP-1 Reklama (Promoted)'}</span>
                   </h3>
                   <span className="text-[10px] text-amber-800 dark:text-amber-400 font-medium">
-                    {t.vip_subtitle || (lang === 'ru' ? '1-е место в каталоге и гарантия рейтинга 5.0' : lang === 'en' ? 'Top rank in catalog & full 5.0 rating' : "Katalogda eng yuqorida turish va to'liq 5.0 reyting")}
+                    {lang === 'ru' ? 'Показ вверху каталога с пометкой Реклама' : lang === 'en' ? 'Top placement in catalog with Promoted badge' : 'Katalogda Reklama belgisi bilan eng yuqorida chiqish'}
                   </span>
                 </div>
               </div>
-              {barberProfile.is_vip ? (
+              {barberProfile.is_promoted ? (
                 <span className="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs">
-                  {t.vip_active_badge || (lang === 'ru' ? 'АКТИВЕН ⭐' : lang === 'en' ? 'ACTIVE ⭐' : 'FAOL ⭐')}
+                  {lang === 'ru' ? 'АКТИВЕН' : lang === 'en' ? 'ACTIVE' : 'FAOL'}
                 </span>
               ) : (
                 <span className="text-[10px] bg-amber-200 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-transparent dark:border-amber-500/30 font-bold px-2 py-0.5 rounded-full">
-                  {(platformSettings.vip_boost_price || 40000).toLocaleString()} {t.per_month_unit || (lang === 'ru' ? 'сум/мес' : lang === 'en' ? 'UZS/mo' : 'UZS/oy')}
+                  {(platformSettings.vip_boost_price || 40000).toLocaleString()} UZS
                 </span>
               )}
             </div>
 
             <p className="text-[11px] text-amber-950 dark:text-amber-100 font-medium leading-relaxed mb-3.5">
-              {barberProfile.is_vip
-                ? (t.vip_active_desc || (lang === 'ru' ? 'Ваш профиль сейчас отображается на 1-м месте в каталоге с золотой короной и гарантированным рейтингом 5.0.' : lang === 'en' ? 'Your profile is currently displayed at #1 in the catalog with a golden crown and guaranteed 5.0 rating.' : "Sizning profilingiz hozir barcha mijozlarga eng birinchi bo'lib TOP-1 qatorda va oltin toj/VIP belgisi bilan 5.0 reytingda ko'rinmoqda."))
-                : (t.vip_inactive_desc || (lang === 'ru' ? 'При включении VIP ваш профиль показывается выше всех мастеров в каталоге (на 1-м месте) и с гарантированным рейтингом 5.0. Это увеличивает поток клиентов в 3–5 раз!' : lang === 'en' ? 'Activating VIP puts your profile above all barbers in the catalog (1st place) with a guaranteed 5.0 rating. This increases client flow by 3–5x!' : "VIP xizmatini yoqsangiz, profilingiz katalogda boshqa barcha ustalardan yuqorida (1-o'rinda) va kafolatlangan 5.0 yulduzli reyting bilan ko'rsatiladi. Bu mijozlar oqimini 3-5 barobarga oshiradi!"))}
+              {barberProfile.is_promoted
+                ? (lang === 'ru' ? 'Ваш профиль сейчас отображается вверху каталога с пометкой «Реклама». Рейтинг всегда считается только по реальным отзывам.' : lang === 'en' ? 'Your profile is currently promoted at the top of the catalog. Ratings always reflect real client reviews.' : "Profilingiz hozir katalog tepasida «Reklama» belgisi bilan ko'rinmoqda. Reyting esa faqat haqiqiy izohlar asosida hisoblanadi.")
+                : (lang === 'ru' ? 'Поднимите профиль в верхнюю часть каталога через Telegram Stars. Рейтинг остается честным по отзывам клиентов.' : lang === 'en' ? 'Promote your profile to the top of the catalog via Telegram Stars. Ratings always stay based on real reviews.' : "Telegram Stars orqali profilingizni katalog tepasiga chiqaring. Reyting faqat haqiqiy mijozlar bahosi asosida qoladi.")}
             </p>
 
             <button
-              onClick={handleActivateVip}
-              disabled={barberProfile.is_vip}
+              onClick={handleActivatePromoted}
+              disabled={barberProfile.is_promoted}
               className={`w-full py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-2 shadow-md leading-normal ${
-                barberProfile.is_vip
+                barberProfile.is_promoted
                   ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 cursor-default'
                   : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 active:scale-98'
               }`}
             >
               <span>
-                {barberProfile.is_vip 
-                  ? (t.vip_active_btn || (lang === 'ru' ? 'VIP Boost активен (1-е место в каталоге)' : lang === 'en' ? 'VIP Boost Active (#1 in catalog)' : "VIP Boost Faol (Katalogda 1-o'rinda)")) 
-                  : `${t.vip_activate_btn || (lang === 'ru' ? 'Активировать VIP Boost' : lang === 'en' ? 'Activate VIP Boost' : 'VIP Boostni faollashtirish')} (${(platformSettings.vip_boost_price || 40000).toLocaleString()} UZS)`
-                }
+                {barberProfile.is_promoted
+                  ? (lang === 'ru' ? 'Реклама активна' : lang === 'en' ? 'Promotion Active' : 'Reklama Faol')
+                  : (lang === 'ru' ? 'Оплатить рекламу (Telegram Stars)' : lang === 'en' ? 'Promote via Telegram Stars' : 'Telegram Stars orqali Reklama yoqish')}
               </span>
             </button>
           </div>
