@@ -18,6 +18,9 @@ function detectInitialLang() {
     const saved = localStorage.getItem('barberhub_lang');
     if (saved && ['uz', 'ru', 'en'].includes(saved)) return saved;
   } catch {}
+  const tgCode = (window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code || '').toLowerCase();
+  if (tgCode.startsWith('ru')) return 'ru';
+  if (tgCode.startsWith('en')) return 'en';
   return 'uz';
 }
 

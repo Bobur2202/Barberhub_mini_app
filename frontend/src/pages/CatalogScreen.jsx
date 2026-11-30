@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { getBarbers, getPlatformSettings } from '../services/api';
 import { calculateDistanceKm, formatDistance } from '../utils/geo';
+import { tgAlert } from '../utils/tgDialogs';
+import SafeImage from '../components/SafeImage';
 import { UZBEKISTAN_REGIONS } from '../data/regionsData';
 import { hapticFeedback } from '../utils/haptics';
 import {
@@ -126,7 +128,7 @@ export default function CatalogScreen({
   // Haqiqiy GPS orqali lokatsiyani aniqlash funksiyasi
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
-      alert("Qurilmangizda geolokatsiya qo'llab-quvvatlanmaydi.");
+      tgAlert("Qurilmangizda geolokatsiya qo'llab-quvvatlanmaydi.");
       return;
     }
 
@@ -144,7 +146,7 @@ export default function CatalogScreen({
       (error) => {
         console.warn("GPS ruxsat berilmadi yoki xato:", error.message);
         setIsLocating(false);
-        alert(t.location_denied || "GPS ruxsat berilmadi, tumanni tanlang");
+        tgAlert(t.location_denied || "GPS ruxsat berilmadi, tumanni tanlang");
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -273,7 +275,7 @@ export default function CatalogScreen({
             <Calendar className="w-3.5 h-3.5" />
             <span>{t.my_appointments_tab || "Navbatlarim"}</span>
             {activeAppointmentsCount > 0 && (
-              <span className="text-[10px] bg-brand-orange text-brand-blue font-extrabold px-1.5 py-0.2 rounded-full">
+              <span className="text-xs bg-brand-orange text-brand-blue font-extrabold px-1.5 py-0.2 rounded-full">
                 {activeAppointmentsCount}
               </span>
             )}
@@ -292,10 +294,10 @@ export default function CatalogScreen({
               </div>
               <div className="text-left">
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-[10px] font-black uppercase text-amber-300">
+                  <span className="text-xs font-black uppercase text-amber-300">
                     {t.upcoming_queue_title || "Kutilayotgan navbat"} ({upcomingTodayApt.time_slot || upcomingTodayApt.time})
                   </span>
-                  <span className={`text-[9px] font-bold px-1.5 rounded-full ${
+                  <span className={`text-xs font-bold px-1.5 rounded-full ${
                     upcomingTodayApt.status === 'accepted' ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-gray-900'
                   }`}>
                     {upcomingTodayApt.status === 'accepted' ? (t.status_accepted || 'Qabul qilindi') : (t.status_pending || 'Kutilmoqda')}
@@ -306,14 +308,14 @@ export default function CatalogScreen({
                 </span>
               </div>
             </div>
-            <div className="flex items-center space-x-1 text-[11px] font-extrabold text-amber-300 shrink-0">
+            <div className="flex items-center space-x-1 text-xs font-extrabold text-amber-300 shrink-0">
               <span>{t.btn_view || "Ko'rish"}</span>
               <span>&rarr;</span>
             </div>
           </div>
         )}
 
-        <span className="text-[11px] text-gray-400 dark:text-slate-400 font-medium block">
+        <span className="text-xs text-gray-400 dark:text-slate-400 font-medium block">
           {t.location_label}
         </span>
 
@@ -334,7 +336,7 @@ export default function CatalogScreen({
           <button
             onClick={handleDetectGPS}
             disabled={isLocating}
-            className={`flex items-center space-x-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition-all border ${
+            className={`flex items-center space-x-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all border ${
               isLocating
                 ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
                 : 'bg-white dark:bg-slate-900 text-brand-blue dark:text-slate-200 border-blue-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800'
@@ -358,7 +360,7 @@ export default function CatalogScreen({
                 <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />
               </div>
               <div className="truncate">
-                <span className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-400 tracking-wider block">
+                <span className="text-xs font-black uppercase text-amber-800 dark:text-amber-400 tracking-wider block">
                   {t.quick_rebook_title || "1-Bosishda Qayta Yozilish ⚡"}
                 </span>
                 <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
@@ -395,12 +397,12 @@ export default function CatalogScreen({
                 <span className="text-xs font-black tracking-tight text-white">
                   {lang === 'ru' ? 'AI Подбор прически' : lang === 'en' ? 'AI Hairstyle Match' : 'AI Turmak Tanlash'}
                 </span>
-                <span className="text-[9px] bg-brand-orange text-brand-blue font-black px-1.5 py-0.2 rounded-full uppercase shrink-0">
+                <span className="text-xs bg-brand-orange text-brand-blue font-black px-1.5 py-0.2 rounded-full uppercase shrink-0">
                   AI
                 </span>
               </div>
             </div>
-            <div className="text-[11px] font-bold text-amber-300 flex items-center space-x-1 shrink-0 ml-2">
+            <div className="text-xs font-bold text-amber-300 flex items-center space-x-1 shrink-0 ml-2">
               <span>{lang === 'ru' ? 'Тест' : lang === 'en' ? 'Try' : 'Sinash'}</span>
               <span>&rarr;</span>
             </div>
@@ -462,9 +464,22 @@ export default function CatalogScreen({
       {/* Barbers List */}
       <div className="px-4 mt-3 space-y-3.5">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-brand-blue space-y-2">
-            <Loader2 className="w-6 h-6 animate-spin text-brand-orange" />
-            <span className="text-xs font-medium text-gray-500">{t.loading_barbers || "Ustalar yuklanmoqda..."}</span>
+          <div className="space-y-3.5" aria-label="Loading barbers">
+            {[1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-blue-50/60 dark:border-slate-800 animate-pulse"
+              >
+                <div className="flex items-start space-x-3">
+                  <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-2/3" />
+                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2" />
+                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : loadError ? (
           <div className="bg-red-50 dark:bg-red-950/40 rounded-2xl p-6 text-center border border-red-200 dark:border-red-900 my-2">
@@ -499,9 +514,11 @@ export default function CatalogScreen({
               {/* Top row: Avatar & Info */}
               <div className="flex items-start space-x-3">
                 <div className="relative flex-shrink-0">
-                  <img
+                  <SafeImage
                     src={barber.avatar}
                     alt={barber.name}
+                    width={56}
+                    height={56}
                     className={`w-14 h-14 rounded-full object-cover shadow-inner ${
                       barber.is_promoted
                         ? 'border-2 border-amber-400 ring-2 ring-amber-300 ring-offset-1'
@@ -515,13 +532,13 @@ export default function CatalogScreen({
                       <h3 className="font-bold text-brand-blue dark:text-white text-base truncate flex items-center space-x-1">
                         <span className="truncate">{barber.name}</span>
                         {barber.is_verified && (
-                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-black shrink-0" title="Rasmiy tasdiqlangan usta">
+                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-xs font-black shrink-0" title="Rasmiy tasdiqlangan usta">
                             ✓
                           </span>
                         )}
                       </h3>
                       {barber.is_promoted && (
-                        <span className="inline-flex items-center text-[9px] font-black uppercase tracking-wider text-amber-900 bg-gradient-to-r from-amber-300 to-yellow-400 px-2 py-0.5 rounded-full shadow-2xs shrink-0">
+                        <span className="inline-flex items-center text-xs font-black uppercase tracking-wider text-amber-900 bg-gradient-to-r from-amber-300 to-yellow-400 px-2 py-0.5 rounded-full shadow-2xs shrink-0">
                           {lang === 'ru' ? 'Реклама' : lang === 'en' ? 'Promoted' : 'Reklama'}
                         </span>
                       )}
@@ -533,7 +550,8 @@ export default function CatalogScreen({
                         hapticFeedback.impact('medium');
                         handleToggleFavorite(e, barber.id);
                       }}
-                      className="p-1 rounded-full hover:bg-gray-100 transition-colors"
+                      aria-label={t.tab_favorites || 'Sevimli usta'}
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
                       title={t.tab_favorites || "Sevimli usta"}
                     >
                       <Heart
@@ -561,7 +579,7 @@ export default function CatalogScreen({
                     </div>
 
                     {/* Dynamic GPS Distance & Walking Time Badge */}
-                    <div className="flex items-center text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
+                    <div className="flex items-center text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
                       <span>{barber.displayDistance}</span>
                       <span className="text-emerald-600 dark:text-emerald-400 font-medium ml-1">({barber.walkTimeText})</span>
@@ -569,16 +587,16 @@ export default function CatalogScreen({
 
                     {/* Working Status Badge */}
                     {barber.is_working_today === false || barber.isWorkingToday === false ? (
-                      <span className="text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-950/40 border border-transparent dark:border-red-900/30 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-950/40 border border-transparent dark:border-red-900/30 px-2 py-0.5 rounded-full">
                         🔴 {t.day_off_badge || "Dam olish"}
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/40 border border-transparent dark:border-emerald-900/30 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/40 border border-transparent dark:border-emerald-900/30 px-2 py-0.5 rounded-full">
                         🟢 {t.open_status || "Ochiq"}
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-gray-400 dark:text-slate-400 block mt-1 truncate">
+                  <span className="text-xs text-gray-400 dark:text-slate-400 block mt-1 truncate">
                     {getTranslatedAddress(barber.address, lang) || getTranslatedRole(barber.role, lang) || t.barber_role}
                   </span>
                 </div>
@@ -594,7 +612,7 @@ export default function CatalogScreen({
                       hapticFeedback.impact('light');
                       setNavModal({ isOpen: true, barber, mode: 'map' });
                     }}
-                    className="inline-flex items-center space-x-1 text-[10px] font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 px-2.5 py-1 rounded-xl transition-colors border border-blue-200/60 dark:border-slate-700 active:scale-95"
+                    className="inline-flex items-center space-x-1 text-xs font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 px-2.5 py-1 rounded-xl transition-colors border border-blue-200/60 dark:border-slate-700 active:scale-95"
                     title={lang === 'ru' ? 'Карта' : lang === 'en' ? 'Map' : 'Xarita'}
                   >
                     <Navigation className="w-3 h-3 text-brand-orange" />
@@ -608,7 +626,7 @@ export default function CatalogScreen({
                       hapticFeedback.impact('light');
                       setNavModal({ isOpen: true, barber, mode: 'taxi' });
                     }}
-                    className="inline-flex items-center space-x-1 text-[10px] font-extrabold text-amber-950 dark:text-amber-300 bg-amber-400/20 dark:bg-amber-500/20 hover:bg-amber-400/30 dark:hover:bg-amber-500/30 px-2.5 py-1 rounded-xl transition-colors border border-amber-300/70 dark:border-amber-500/30 active:scale-95"
+                    className="inline-flex items-center space-x-1 text-xs font-extrabold text-amber-950 dark:text-amber-300 bg-amber-400/20 dark:bg-amber-500/20 hover:bg-amber-400/30 dark:hover:bg-amber-500/30 px-2.5 py-1 rounded-xl transition-colors border border-amber-300/70 dark:border-amber-500/30 active:scale-95"
                     title={t.taxi_btn || "Taxi"}
                   >
                     <span>🚕 {t.taxi_btn || "Taxi"}</span>
@@ -616,7 +634,7 @@ export default function CatalogScreen({
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[10px] text-gray-400 dark:text-slate-400 block leading-tight">
+                  <span className="text-xs text-gray-400 dark:text-slate-400 block leading-tight">
                     {t.from_price}:
                   </span>
                   <span className="font-black text-brand-blue dark:text-amber-400 text-xs">
@@ -687,14 +705,14 @@ export default function CatalogScreen({
                 <Crosshair className="w-4 h-4 text-brand-orange animate-spin-slow" />
                 <span>{t.detect_my_location}</span>
               </div>
-              <span className="text-[10px] bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full text-brand-blue dark:text-amber-400 shadow-sm border border-transparent dark:border-slate-700">
+              <span className="text-xs bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full text-brand-blue dark:text-amber-400 shadow-sm border border-transparent dark:border-slate-700">
                 Aniq
               </span>
             </button>
 
             {/* 1. Viloyat Tanlash */}
             <div className="mt-3">
-              <label className="block text-[11px] font-bold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
                 Viloyat / Shahar:
               </label>
               <select
@@ -718,7 +736,7 @@ export default function CatalogScreen({
 
             {/* 2. Tumanlar Ro'yxati */}
             <div className="mt-3 overflow-y-auto space-y-1.5 flex-1 pr-1 max-h-56">
-              <span className="block text-[11px] font-bold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
+              <span className="block text-xs font-bold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wider">
                 {currentRegion.name} tumanlari:
               </span>
               {currentRegion.districts.map((district) => {

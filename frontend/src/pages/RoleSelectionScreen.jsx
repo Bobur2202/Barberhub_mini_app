@@ -44,7 +44,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
             </div>
           </div>
 
-          <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center space-x-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center space-x-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>{t?.role_client_badge || (lang === 'ru' ? 'Быстрая, бесплатная и удобная запись' : lang === 'en' ? 'Fast, free, and easy booking' : 'Tezkor, bepul va qulay band qilish')}</span>
           </div>
@@ -73,7 +73,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
             </div>
           </div>
 
-          <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center space-x-1.5 text-[11px] font-semibold text-brand-orange dark:text-amber-400">
+          <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center space-x-1.5 text-xs font-semibold text-brand-orange dark:text-amber-400">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t?.role_barber_badge || (lang === 'ru' ? 'Панель управления SaaS + Уведомления в Telegram' : lang === 'en' ? 'SaaS dashboard + Telegram notifications' : 'SaaS boshqaruv paneli + Telegram bildirishnomalar')}</span>
           </div>
@@ -95,13 +95,13 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
         <div>
           <button
             onClick={() => setShowInfoModal(true)}
-            className="text-[11px] font-bold text-brand-blue/80 dark:text-slate-300 hover:text-brand-blue dark:hover:text-amber-400 inline-flex items-center space-x-1 cursor-pointer"
+            className="text-xs font-bold text-brand-blue/80 dark:text-slate-300 hover:text-brand-blue dark:hover:text-amber-400 inline-flex items-center space-x-1 cursor-pointer"
           >
             <span>{lang === 'ru' ? 'ℹ️ Что такое BarberHub? (О боте)' : lang === 'en' ? 'ℹ️ What is BarberHub? (About)' : "ℹ️ BarberHub nima? (Bot haqida ma'lumot)"}</span>
           </button>
         </div>
 
-        <p className="text-[10px] text-gray-400 dark:text-slate-500">
+        <p className="text-xs text-gray-400 dark:text-slate-500">
           {lang === 'ru' ? 'Выбор можно изменить позже в настройках' : lang === 'en' ? 'You can change this anytime in settings' : "Tanlovni keyinchalik sozlamalar bo'limidan o'zgartirish mumkin"}
         </p>
       </div>
@@ -119,7 +119,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
                   <h3 className="font-extrabold text-sm text-brand-blue dark:text-white">
                     {lang === 'ru' ? 'О сервисе BarberHub' : lang === 'en' ? 'About BarberHub' : 'BarberHub haqida'}
                   </h3>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-400">
+                  <span className="text-xs text-gray-400 dark:text-slate-400">
                     {lang === 'ru' ? 'Основные возможности платформы' : lang === 'en' ? 'Key platform capabilities' : 'Platformaning asosiy imkoniyatlari'}
                   </span>
                 </div>
@@ -145,7 +145,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
 
               {/* Mijozlar uchun */}
               <div>
-                <h4 className="font-black text-brand-blue dark:text-white uppercase text-[11px] tracking-wider mb-2 flex items-center space-x-1.5">
+                <h4 className="font-black text-brand-blue dark:text-white uppercase text-xs tracking-wider mb-2 flex items-center space-x-1.5">
                   <span className="w-2 h-2 rounded-full bg-brand-orange inline-block" />
                   <span>{lang === 'ru' ? 'Для клиентов:' : lang === 'en' ? 'For clients:' : 'Mijozlar uchun:'}</span>
                 </h4>
@@ -176,7 +176,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
 
               {/* Ustalar uchun */}
               <div className="pt-2 border-t border-gray-100 dark:border-slate-800">
-                <h4 className="font-black text-brand-blue dark:text-white uppercase text-[11px] tracking-wider mb-2 flex items-center space-x-1.5">
+                <h4 className="font-black text-brand-blue dark:text-white uppercase text-xs tracking-wider mb-2 flex items-center space-x-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                   <span>{lang === 'ru' ? 'Для мастеров:' : lang === 'en' ? 'For barbers:' : 'Ustalar uchun:'}</span>
                 </h4>

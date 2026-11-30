@@ -21,7 +21,7 @@ export default function AdminsTab({
           </div>
           <div>
             <h3 className="font-extrabold text-brand-blue text-sm">Super Adminlar Nazorati</h3>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-xs text-gray-500">
               Platformani boshqarish huquqiga ega akkauntlar ro&apos;yxati
             </p>
           </div>
@@ -44,7 +44,7 @@ export default function AdminsTab({
 
         <form onSubmit={handleAddAdmin} className="space-y-3">
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-xs font-bold text-gray-700 mb-1">
               Telegram ID raqami: *
             </label>
             <input
@@ -55,13 +55,13 @@ export default function AdminsTab({
               placeholder="Masalan: 987654321"
               className="w-full bg-gray-50 rounded-xl px-3 py-2.5 text-xs text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue font-mono"
             />
-            <span className="text-[10px] text-gray-400 mt-0.5 block">
+            <span className="text-xs text-gray-400 mt-0.5 block">
               Admin o&apos;z Telegram ID sini @userinfobot orqali bilishi mumkin
             </span>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-700 mb-1">
+            <label className="block text-xs font-bold text-gray-700 mb-1">
               Admin ismi / izoh:
             </label>
             <input
@@ -119,18 +119,18 @@ export default function AdminsTab({
                         {admin.name || 'Admin'}
                       </span>
                       {isOwner && (
-                        <span className="text-[9px] bg-brand-orange text-brand-blue font-black px-1.5 py-0.2 rounded-full uppercase">
+                        <span className="text-xs bg-brand-orange text-brand-blue font-black px-1.5 py-0.2 rounded-full uppercase">
                           Bosh Admin
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono text-gray-500 block">ID: {admin.id}</span>
+                    <span className="text-xs font-mono text-gray-500 block">ID: {admin.id}</span>
                   </div>
                 </div>
 
                 <div>
                   {isOwner ? (
-                    <span className="text-[10px] text-amber-800 font-extrabold bg-amber-100/60 px-2 py-1 rounded-lg">
+                    <span className="text-xs text-amber-800 font-extrabold bg-amber-100/60 px-2 py-1 rounded-lg">
                       Ega
                     </span>
                   ) : (

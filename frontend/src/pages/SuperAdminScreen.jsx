@@ -39,11 +39,11 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
             <div>
               <h1 className="text-base font-black tracking-tight flex items-center space-x-1.5">
                 <span>Super Admin</span>
-                <span className="text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">
                   Boshqaruv
                 </span>
               </h1>
-              <span className="text-[10px] text-blue-200 block">Platforma egasi kabineti</span>
+              <span className="text-xs text-blue-200 block">Platforma egasi kabineti</span>
             </div>
           </div>
 
@@ -91,7 +91,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
         <div className="grid grid-cols-4 gap-1 bg-white/10 p-1 rounded-2xl mt-3 text-center">
           <button
             onClick={() => setActiveTab('stats')}
-            className={`py-2 px-1 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 ${
+            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
               activeTab === 'stats' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
@@ -100,7 +100,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           </button>
           <button
             onClick={() => setActiveTab('billing')}
-            className={`py-2 px-1 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 relative ${
+            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 relative ${
               activeTab === 'billing' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
@@ -112,7 +112,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           </button>
           <button
             onClick={() => setActiveTab('broadcast')}
-            className={`py-2 px-1 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 ${
+            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
               activeTab === 'broadcast' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
@@ -121,7 +121,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           </button>
           <button
             onClick={() => setActiveTab('admins')}
-            className={`py-2 px-1 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 ${
+            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
               activeTab === 'admins' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >

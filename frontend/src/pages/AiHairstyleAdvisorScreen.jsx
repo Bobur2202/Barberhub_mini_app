@@ -217,7 +217,7 @@ export default function AiHairstyleAdvisorScreen({
 
           <div className="flex items-center space-x-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
             <Sparkles className="w-3.5 h-3.5 text-brand-orange animate-pulse" />
-            <span className="text-[11px] font-black tracking-wide uppercase text-amber-300">
+            <span className="text-xs font-black tracking-wide uppercase text-amber-300">
               Gemini AI Vision
             </span>
           </div>
@@ -277,7 +277,7 @@ export default function AiHairstyleAdvisorScreen({
                     idx <= scanStepIndex ? 'text-gray-800 font-semibold' : 'text-gray-300'
                   }`}
                 >
-                  <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                  <div className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
                     idx < scanStepIndex
                       ? 'bg-emerald-500 text-white'
                       : idx === scanStepIndex
@@ -323,7 +323,7 @@ export default function AiHairstyleAdvisorScreen({
               </p>
 
               <div className="flex flex-col space-y-2.5">
-                <label className="flex items-start space-x-2 text-left text-[11px] text-gray-600 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100 cursor-pointer">
+                <label className="flex items-start space-x-2 text-left text-xs text-gray-600 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasConsent}
@@ -360,7 +360,7 @@ export default function AiHairstyleAdvisorScreen({
               )}
 
               {/* Maslahat */}
-              <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center space-x-1.5 text-[11px] text-gray-400 font-medium">
+              <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center space-x-1.5 text-xs text-gray-400 font-medium">
                 <Info className="w-3.5 h-3.5 text-blue-500" />
                 <span>{lang === 'ru' ? 'Для точности: смотрите прямо и обеспечьте хорошее освещение.' : lang === 'en' ? 'For best accuracy: look straight and ensure good lighting.' : "Aniqroq natija uchun: to'g'riga qarang va yaxshi yorug'likda tushing."}</span>
               </div>
@@ -389,10 +389,10 @@ export default function AiHairstyleAdvisorScreen({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <span className="text-[11px] font-extrabold text-brand-blue block">
+                    <span className="text-xs font-extrabold text-brand-blue block">
                       {sample.name}
                     </span>
-                    <span className="text-[9px] text-gray-400 font-medium block truncate">
+                    <span className="text-xs text-gray-400 font-medium block truncate">
                       {sample.desc}
                     </span>
                   </div>
@@ -420,14 +420,14 @@ export default function AiHairstyleAdvisorScreen({
 
                 <div className="flex-1">
                   <div className="flex items-center space-x-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-brand-blue font-black text-[10px] uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-brand-blue font-black text-xs uppercase tracking-wider">
                       Aniqlangan Yuz Shakli
                     </span>
                   </div>
                   <h2 className="text-lg font-black text-brand-blue mt-0.5">
                     {aiResult.face_shape_uz}
                   </h2>
-                  <p className="text-[11px] text-gray-500 font-medium mt-1 leading-snug">
+                  <p className="text-xs text-gray-500 font-medium mt-1 leading-snug">
                     {aiResult.analysis_summary}
                   </p>
                 </div>
@@ -437,7 +437,7 @@ export default function AiHairstyleAdvisorScreen({
               {aiResult.features_uz?.length > 0 && (
                 <div className="mt-3.5 pt-3 border-t border-gray-100 space-y-1.5">
                   {aiResult.features_uz.map((feat, idx) => (
-                    <div key={idx} className="flex items-center space-x-2 text-[11px] text-gray-700">
+                    <div key={idx} className="flex items-center space-x-2 text-xs text-gray-700">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>{feat}</span>
                     </div>
@@ -453,7 +453,7 @@ export default function AiHairstyleAdvisorScreen({
                   <Scissors className="w-3.5 h-3.5 text-brand-orange" />
                   <span>{lang === 'ru' ? '3 подходящие стрижки:' : lang === 'en' ? '3 recommended modern haircuts:' : 'Sizga mos 3 xil zamonaviy turmak:'}</span>
                 </h3>
-                <span className="text-[10px] font-bold text-brand-blue">
+                <span className="text-xs font-bold text-brand-blue">
                   {activeHairstyleTab + 1} / 3
                 </span>
               </div>
@@ -464,7 +464,7 @@ export default function AiHairstyleAdvisorScreen({
                   <button
                     key={style.id}
                     onClick={() => setActiveHairstyleTab(idx)}
-                    className={`flex-1 py-2 px-1 text-center rounded-xl text-[11px] font-black transition-all ${
+                    className={`flex-1 py-2 px-1 text-center rounded-xl text-xs font-black transition-all ${
                       activeHairstyleTab === idx
                         ? 'bg-brand-blue text-white shadow-sm'
                         : 'text-gray-500 hover:text-brand-blue hover:bg-gray-50'
@@ -489,12 +489,12 @@ export default function AiHairstyleAdvisorScreen({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-                      <div className="absolute top-3 left-3 bg-brand-orange text-brand-blue font-black text-[10px] px-2.5 py-1 rounded-full shadow-md uppercase tracking-wide">
+                      <div className="absolute top-3 left-3 bg-brand-orange text-brand-blue font-black text-xs px-2.5 py-1 rounded-full shadow-md uppercase tracking-wide">
                         {style.tag}
                       </div>
 
                       <div className="absolute bottom-3 left-3 right-3 text-white">
-                        <span className="text-[11px] font-semibold text-blue-200 block uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-blue-200 block uppercase tracking-wider">
                           {lang === 'ru' ? 'Рекомендованная стрижка' : lang === 'en' ? 'Recommended haircut' : 'Tavsiya etilgan turmak'}
                         </span>
                         <h4 className="text-lg font-black text-white leading-tight">
@@ -510,7 +510,7 @@ export default function AiHairstyleAdvisorScreen({
                     <div className="p-4 space-y-3.5">
                       {/* Nima uchun sizga mos? */}
                       <div className="bg-blue-50/70 rounded-2xl p-3 border border-blue-100/60">
-                        <span className="text-[10px] font-black text-brand-blue uppercase tracking-wide block mb-1">
+                        <span className="text-xs font-black text-brand-blue uppercase tracking-wide block mb-1">
                           {lang === 'ru' ? '💡 Почему подходит именно вам?' : lang === 'en' ? '💡 Why does this suit you?' : '💡 Nima uchun aynan sizga mos?'}
                         </span>
                         <p className="text-xs text-gray-700 leading-relaxed font-medium">
@@ -520,13 +520,13 @@ export default function AiHairstyleAdvisorScreen({
 
                       {/* Styling va parvarish */}
                       <div className="bg-amber-50/70 rounded-2xl p-3 border border-amber-100/60">
-                        <span className="text-[10px] font-black text-amber-900 uppercase tracking-wide block mb-1">
+                        <span className="text-xs font-black text-amber-900 uppercase tracking-wide block mb-1">
                           {lang === 'ru' ? '✂️ Как укладывать дома (Стайлинг)?' : lang === 'en' ? '✂️ Home Styling Tips:' : '✂️ Uyda qanday shakl berish (Styling)?'}
                         </span>
                         <p className="text-xs text-gray-700 leading-relaxed font-medium">
                           {style.styling_tip}
                         </p>
-                        <div className="mt-2 pt-2 border-t border-amber-200/50 flex items-center justify-between text-[11px]">
+                        <div className="mt-2 pt-2 border-t border-amber-200/50 flex items-center justify-between text-xs">
                           <span className="text-gray-500 font-semibold">
                             {lang === 'ru' ? 'Рекомендуемое средство:' : lang === 'en' ? 'Recommended product:' : 'Tavsiya etilgan vosita:'}
                           </span>
@@ -540,7 +540,7 @@ export default function AiHairstyleAdvisorScreen({
                           <h5 className="text-xs font-black text-gray-800 flex items-center space-x-1">
                             <span>{lang === 'ru' ? 'Ближайшие топ-мастера:' : lang === 'en' ? 'Nearby expert barbers:' : 'Yaqin atrofdagi mutaxassis ustalar:'}</span>
                           </h5>
-                          <span className="text-[10px] font-semibold text-gray-400">
+                          <span className="text-xs font-semibold text-gray-400">
                             {lang === 'ru' ? 'По рейтингу' : lang === 'en' ? 'By rating' : "Reyting bo'yicha"}
                           </span>
                         </div>
@@ -561,7 +561,7 @@ export default function AiHairstyleAdvisorScreen({
                                   <h6 className="font-extrabold text-xs text-gray-900">
                                     {barber.name}
                                   </h6>
-                                  <div className="flex items-center space-x-2 text-[10px] text-gray-500 mt-0.5">
+                                  <div className="flex items-center space-x-2 text-xs text-gray-500 mt-0.5">
                                     <span className="flex items-center text-amber-500 font-bold">
                                       <Star className="w-3 h-3 fill-amber-400 text-amber-400 mr-0.5" />
                                       {barber.rating}
@@ -581,7 +581,7 @@ export default function AiHairstyleAdvisorScreen({
 
                               <button
                                 onClick={() => onSelectBarberWithStyle(barber, style)}
-                                className="px-3 py-1.5 rounded-xl bg-brand-blue text-white font-extrabold text-[11px] shadow-xs hover:bg-brand-blue/90 active:scale-95 transition-all flex items-center space-x-1"
+                                className="px-3 py-1.5 rounded-xl bg-brand-blue text-white font-extrabold text-xs shadow-xs hover:bg-brand-blue/90 active:scale-95 transition-all flex items-center space-x-1"
                               >
                                 <span>{lang === 'ru' ? 'Запись' : lang === 'en' ? 'Book' : 'Navbat'}</span>
                                 <ChevronRight className="w-3 h-3" />

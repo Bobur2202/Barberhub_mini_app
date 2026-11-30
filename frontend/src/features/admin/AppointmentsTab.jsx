@@ -52,7 +52,7 @@ export default function AppointmentsTab(props) {
               <p className="text-xs text-gray-500 font-medium">
                 {t.today_badge} — {appointments.length} {t.queue_count_label || (lang === 'ru' ? 'записей' : lang === 'en' ? 'bookings' : 'ta navbat')}
               </p>
-              <span className="inline-flex items-center space-x-1 text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
+              <span className="inline-flex items-center space-x-1 text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>{lang === 'ru' ? 'Авто-синхронизация' : lang === 'en' ? 'Live sync' : 'Jonli efir'}</span>
               </span>
@@ -78,7 +78,7 @@ export default function AppointmentsTab(props) {
                 <BellRing className="w-4 h-4 text-brand-orange animate-bounce" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-amber-300 block">
+                <span className="text-xs font-black uppercase text-amber-300 block">
                   {lang === 'ru' ? '🔔 Новая запись от клиента!' : lang === 'en' ? '🔔 New Booking Alert!' : '🔔 Yangi mijoz navbatga yozildi!'}
                 </span>
                 <span className="text-xs font-black text-white">
@@ -107,11 +107,11 @@ export default function AppointmentsTab(props) {
                   <span className="text-xs font-black text-amber-950">
                     {lang === 'ru' ? '☕ Вы на перерыве' : lang === 'en' ? '☕ On a quick break' : '☕ Tezkor tanaffusdasiz'}
                   </span>
-                  <span className="text-[10px] font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-full">
                     {Math.max(1, Math.ceil((quickBreakUntil - Date.now()) / 60000))} {lang === 'ru' ? 'мин осталось' : lang === 'en' ? 'min left' : 'daq qoldi'}
                   </span>
                 </div>
-                <p className="text-[10px] text-amber-900/80 mt-0.5">
+                <p className="text-xs text-amber-900/80 mt-0.5">
                   {lang === 'ru' ? 'Клиенты не могут записаться на этот период' : lang === 'en' ? 'Clients cannot book during this interval' : 'Bu vaqtda mijozlar yangi navbat yozila olmaydi'}
                 </p>
               </div>
@@ -236,12 +236,12 @@ export default function AppointmentsTab(props) {
         )}
 
         {/* Auto Reminder Info Pill */}
-        <div className="mt-2.5 p-2.5 bg-blue-50/80 dark:bg-slate-900/80 rounded-2xl border border-blue-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-brand-blue dark:text-slate-200 font-semibold">
+        <div className="mt-2.5 p-2.5 bg-blue-50/80 dark:bg-slate-900/80 rounded-2xl border border-blue-100 dark:border-slate-800 flex items-center justify-between text-xs text-brand-blue dark:text-slate-200 font-semibold">
           <div className="flex items-center space-x-1.5">
             <BellRing className="w-3.5 h-3.5 text-brand-orange dark:text-amber-400 flex-shrink-0" />
             <span>{t.auto_reminder_badge || "Avto-eslatma: 1 soat oldin (SMS + Telegram)"}</span>
           </div>
-          <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
+          <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
             Avto ON
           </span>
         </div>
@@ -255,7 +255,7 @@ export default function AppointmentsTab(props) {
               <Calendar className="w-4 h-4 text-brand-orange dark:text-amber-400" />
               <span>{lang === 'ru' ? 'Ежедневный почасовой график' : lang === 'en' ? 'Daily hourly schedule' : 'Kunlik soatma-soat grafik'}</span>
             </span>
-            <span className="text-[11px] font-medium text-gray-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
               {barberProfile.workHours?.start || "09:00"} - {barberProfile.workHours?.end || "22:00"}
             </span>
           </div>
@@ -269,7 +269,7 @@ export default function AppointmentsTab(props) {
                 >
                   <div className="w-14 flex flex-col items-center justify-center border-r border-amber-200/60 dark:border-amber-500/30 pr-2">
                     <span className="text-xs font-black text-amber-900 dark:text-amber-400">{slot.time}</span>
-                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-300">{lang === 'ru' ? '45 мин' : lang === 'en' ? '45 min' : '45 daq'}</span>
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-300">{lang === 'ru' ? '45 мин' : lang === 'en' ? '45 min' : '45 daq'}</span>
                   </div>
                   <div className="flex-1 flex items-center space-x-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                     <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -292,14 +292,14 @@ export default function AppointmentsTab(props) {
                 >
                   <div className="w-14 flex flex-col items-center justify-center border-r border-gray-100 dark:border-slate-800 pr-2">
                     <span className="text-xs font-black text-brand-blue dark:text-amber-400">{slot.time}</span>
-                    <span className="text-[9px] font-bold text-gray-400 dark:text-slate-400">{lang === 'ru' ? 'Занято' : lang === 'en' ? 'Booked' : 'Band'}</span>
+                    <span className="text-xs font-bold text-gray-400 dark:text-slate-400">{lang === 'ru' ? 'Занято' : lang === 'en' ? 'Booked' : 'Band'}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-extrabold text-gray-900 dark:text-white truncate">
                         {clientName}
                       </h4>
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                      <span className={`text-xs font-black px-2 py-0.5 rounded-full ${
                         apt.status === 'completed'
                           ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20'
                           : apt.status === 'accepted'
@@ -309,7 +309,7 @@ export default function AppointmentsTab(props) {
                         {apt.status === 'completed' ? (t.status_completed || 'Tugatildi') : apt.status === 'accepted' ? (t.status_accepted || 'Qabul qilingan') : (t.status_pending || 'Kutilmoqda')}
                       </span>
                     </div>
-                    <div className="text-[11px] text-gray-600 dark:text-slate-300 truncate mt-0.5 font-medium">
+                    <div className="text-xs text-gray-600 dark:text-slate-300 truncate mt-0.5 font-medium">
                       {getTranslatedServiceName(serviceName, lang)}
                     </div>
                     <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-gray-100 dark:border-slate-800">
@@ -322,7 +322,7 @@ export default function AppointmentsTab(props) {
                             type="button"
                             disabled={callingClientId === apt.id || apt.queue_status === 'ready_call'}
                             onClick={() => handleCallClient(apt.id)}
-                            className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-600 dark:bg-blue-500 text-white flex items-center space-x-1 active:scale-95 shadow-xs"
+                            className="px-2 py-0.5 rounded-lg text-xs font-bold bg-blue-600 dark:bg-blue-500 text-white flex items-center space-x-1 active:scale-95 shadow-xs"
                           >
                             <Radio className={`w-2.5 h-2.5 ${callingClientId === apt.id ? 'animate-spin' : ''}`} />
                             <span>{apt.queue_status === 'ready_call' ? (lang === 'ru' ? "Позвали ✂️" : lang === 'en' ? "Called ✂️" : "Chaqirildi ✂️") : (lang === 'ru' ? "Позвать 📢" : lang === 'en' ? "Call 📢" : "Chaqirish 📢")}</span>
@@ -331,7 +331,7 @@ export default function AppointmentsTab(props) {
                         {apt.status !== 'completed' && (
                           <button
                             onClick={() => handleUpdateStatus(apt.id, 'completed')}
-                            className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-600 dark:bg-emerald-500 text-white active:scale-95 shadow-xs"
+                            className="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-600 dark:bg-emerald-500 text-white active:scale-95 shadow-xs"
                           >
                             {lang === 'ru' ? 'Пришёл ✓' : lang === 'en' ? 'Arrived ✓' : 'Keldi ✓'}
                           </button>
@@ -360,7 +360,7 @@ export default function AppointmentsTab(props) {
                 </div>
                 <button
                   onClick={() => handleOpenWalkInModal(slot.time)}
-                  className="px-2.5 py-1 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-brand-blue dark:text-slate-200 rounded-xl text-[11px] font-extrabold flex items-center space-x-1 transition-all active:scale-95 border border-blue-100 dark:border-slate-700 shadow-2xs"
+                  className="px-2.5 py-1 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-brand-blue dark:text-slate-200 rounded-xl text-xs font-extrabold flex items-center space-x-1 transition-all active:scale-95 border border-blue-100 dark:border-slate-700 shadow-2xs"
                 >
                   <Plus className="w-3 h-3 text-brand-orange dark:text-amber-400" />
                   <span>{lang === 'ru' ? 'Записать' : lang === 'en' ? 'Book' : "Mijoz yozish"}</span>
@@ -421,7 +421,7 @@ export default function AppointmentsTab(props) {
                       {clientName}
                     </h3>
                     {(apt.is_multi_person || apt.multi_person_details) && (
-                      <span className="text-[10px] font-black bg-blue-100 dark:bg-blue-950/60 text-brand-blue dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full flex items-center space-x-1">
+                      <span className="text-xs font-black bg-blue-100 dark:bg-blue-950/60 text-brand-blue dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full flex items-center space-x-1">
                         <Users className="w-3 h-3 text-brand-orange dark:text-amber-400" />
                         <span>2 kishi</span>
                       </span>
@@ -440,7 +440,7 @@ export default function AppointmentsTab(props) {
                     <Clock className="w-3 h-3" />
                     <span>{time}</span>
                   </div>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-400 block mt-1">
+                  <span className="text-xs text-gray-400 dark:text-slate-400 block mt-1">
                     {formatAppointmentDate(apt.date || apt.date_str, lang)}
                   </span>
                 </div>
@@ -452,7 +452,7 @@ export default function AppointmentsTab(props) {
                     {getTranslatedServiceName(serviceName, lang)}
                   </span>
                   {(apt.is_multi_person && apt.multi_person_details) && (
-                    <span className="text-[10px] text-brand-orange dark:text-amber-400 font-bold block">
+                    <span className="text-xs text-brand-orange dark:text-amber-400 font-bold block">
                       + {apt.multi_person_details.companion_title}: {apt.multi_person_details.companion_service} ({apt.multi_person_details.second_slot})
                     </span>
                   )}
@@ -465,7 +465,7 @@ export default function AppointmentsTab(props) {
               {/* Status Actions */}
               <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between pl-1">
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     apt.status === 'completed'
                       ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
                       : apt.status === 'accepted'
@@ -491,7 +491,7 @@ export default function AppointmentsTab(props) {
                       type="button"
                       disabled={reminderLoadingId === apt.id}
                       onClick={() => handleSendReminder(apt.id)}
-                      className={`px-2 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center space-x-1 ${
+                      className={`px-2 py-1 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${
                         apt.reminder_sent
                           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                           : 'bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60'
@@ -534,7 +534,7 @@ export default function AppointmentsTab(props) {
                         type="button"
                         disabled={callingClientId === apt.id || apt.queue_status === 'ready_call'}
                         onClick={() => handleCallClient(apt.id)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center space-x-1 ${
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${
                           apt.queue_status === 'ready_call'
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs hover:opacity-90 active:scale-95'

@@ -49,15 +49,15 @@ export default function SplashScreen({ onSelectLanguage }) {
 
         {/* 3 Quick highlights pill row */}
         <div className="flex items-center space-x-2 mt-4 flex-wrap justify-center gap-y-1.5">
-          <span className="text-[10px] font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <MapPin className="w-3 h-3 text-brand-orange" />
             <span>Yaqin sartaroshlar</span>
           </span>
-          <span className="text-[10px] font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <Clock className="w-3 h-3 text-emerald-600" />
             <span>Jonli navbat</span>
           </span>
-          <span className="text-[10px] font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <Sparkles className="w-3 h-3 text-amber-500" />
             <span>AI Maslahatchi</span>
           </span>
@@ -118,7 +118,7 @@ export default function SplashScreen({ onSelectLanguage }) {
                   <h3 className="font-extrabold text-sm text-brand-blue dark:text-white">
                     BarberHub haqida
                   </h3>
-                  <span className="text-[10px] text-gray-400 dark:text-slate-400">Platformaning asosiy imkoniyatlari</span>
+                  <span className="text-xs text-gray-400 dark:text-slate-400">Platformaning asosiy imkoniyatlari</span>
                 </div>
               </div>
               <button
@@ -138,7 +138,7 @@ export default function SplashScreen({ onSelectLanguage }) {
 
               {/* Mijozlar uchun */}
               <div>
-                <h4 className="font-black text-brand-blue dark:text-white uppercase text-[11px] tracking-wider mb-2 flex items-center space-x-1.5">
+                <h4 className="font-black text-brand-blue dark:text-white uppercase text-xs tracking-wider mb-2 flex items-center space-x-1.5">
                   <span className="w-2 h-2 rounded-full bg-brand-orange inline-block" />
                   <span>Mijozlar uchun qulayliklar:</span>
                 </h4>
@@ -164,7 +164,7 @@ export default function SplashScreen({ onSelectLanguage }) {
 
               {/* Ustalar uchun */}
               <div className="pt-2 border-t border-gray-100 dark:border-slate-800">
-                <h4 className="font-black text-brand-blue dark:text-white uppercase text-[11px] tracking-wider mb-2 flex items-center space-x-1.5">
+                <h4 className="font-black text-brand-blue dark:text-white uppercase text-xs tracking-wider mb-2 flex items-center space-x-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                   <span>Ustalar uchun imkoniyatlar:</span>
                 </h4>

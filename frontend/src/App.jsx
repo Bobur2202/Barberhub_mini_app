@@ -85,9 +85,15 @@ function AppShell() {
       .catch(() => {});
   }, [hasTelegramAuth]);
 
-  // Redirect barber on initial restore if still on /role
+  // Redirect barber on initial restore or ?startapp=barber deep link
   useEffect(() => {
-    if (userRole === 'barber' && currentBarberProfile && location.pathname === '/role') {
+    const params = new URLSearchParams(window.location.search);
+    const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || params.get('startapp');
+    if (startParam === 'barber' && location.pathname === '/catalog') {
+      navigate(currentBarberProfile ? '/admin' : '/register', { replace: true });
+      return;
+    }
+    if (userRole === 'barber' && currentBarberProfile && ['/role', '/catalog'].includes(location.pathname)) {
       navigate('/admin', { replace: true });
     }
   }, [userRole, currentBarberProfile, location.pathname, navigate]);
@@ -309,9 +315,10 @@ function AppShell() {
 
   const hideHeaderRoutes = ['/splash', '/role', '/register', '/super-admin', '/ai-advisor'];
   const showHeader = !hideHeaderRoutes.includes(location.pathname);
+  const effectiveRole = userRole || 'client';
   const showClientBottomNav =
-    userRole === 'client' && ['/catalog', '/ai-advisor', '/appointments'].includes(location.pathname);
-  const initialRoute = localStorage.getItem('barberhub_lang') ? '/role' : '/splash';
+    effectiveRole === 'client' && ['/catalog', '/ai-advisor', '/appointments'].includes(location.pathname);
+  const initialRoute = '/catalog';
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans antialiased text-slate-900">
@@ -517,7 +524,7 @@ function AppShell() {
             >
               <Scissors className="w-5 h-5" />
             </div>
-            <span className="text-[11px]">{t.catalog_tab || 'Ustalar'}</span>
+            <span className="text-xs">{t.catalog_tab || 'Ustalar'}</span>
           </button>
 
           <button
@@ -535,10 +542,10 @@ function AppShell() {
             >
               <Sparkles className="w-5 h-5" />
             </div>
-            <span className="text-[11px]">
+            <span className="text-xs">
               {lang === 'ru' ? 'AI Стилист' : lang === 'en' ? 'AI Advisor' : 'AI Maslahat'}
             </span>
-            <span className="absolute -top-0.5 right-0 bg-brand-orange text-brand-blue text-[8px] font-black px-1 rounded-full animate-pulse shadow-2xs">
+            <span className="absolute -top-0.5 right-0 bg-brand-orange text-brand-blue text-xs font-black px-1 rounded-full animate-pulse shadow-2xs">
               NEW
             </span>
           </button>
@@ -558,9 +565,9 @@ function AppShell() {
             >
               <Calendar className="w-5 h-5" />
             </div>
-            <span className="text-[11px]">{t.my_appointments_tab || 'Navbatlarim'}</span>
+            <span className="text-xs">{t.my_appointments_tab || 'Navbatlarim'}</span>
             {activeAppointmentsCount > 0 && (
-              <span className="absolute top-0 right-1 bg-brand-orange text-brand-blue text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+              <span className="absolute top-0 right-1 bg-brand-orange text-brand-blue text-xs font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
                 {activeAppointmentsCount}
               </span>
             )}

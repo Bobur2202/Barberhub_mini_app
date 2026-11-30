@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { UZBEKISTAN_REGIONS } from '../data/regionsData';
 import { registerBarberBackend } from '../services/api';
+import { tgAlert } from '../utils/tgDialogs';
 import { openExternalUrl } from '../utils/openExternalUrl';
 
 export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lang = 'uz' }) {
@@ -116,7 +117,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
       onRegisterSuccess(createdBarber);
     } catch (err) {
       setIsSubmitting(false);
-      alert(err?.message || (lang === 'ru' ? "Ошибка при регистрации" : lang === 'en' ? "Registration failed" : "Ro'yxatdan o'tishda xatolik yuz berdi"));
+      await tgAlert(err?.message || (lang === 'ru' ? "Ошибка при регистрации" : lang === 'en' ? "Registration failed" : "Ro'yxatdan o'tishda xatolik yuz berdi"));
     }
   };
 
@@ -126,7 +127,8 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
       <div className="sticky top-0 bg-[#F8FAFC]/95 dark:bg-slate-950/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+          aria-label="Back"
+          className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -233,7 +235,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   type="button"
                   onClick={handleOpenMap}
                   disabled={isLocating}
-                  className="text-[11px] font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 px-2 py-1 rounded-lg flex items-center space-x-1 transition-all border border-blue-200 dark:border-slate-700 cursor-pointer"
+                  className="text-xs font-bold text-brand-blue dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 px-2 py-1 rounded-lg flex items-center space-x-1 transition-all border border-blue-200 dark:border-slate-700 cursor-pointer"
                 >
                   {isLocating ? (
                     <Loader2 className="w-3 h-3 animate-spin text-brand-orange" />
@@ -258,7 +260,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
               </div>
 
               {coords && (
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-1">
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold block mt-1">
                   {lang === 'ru' ? '✓ GPS координаты определены по карте' : lang === 'en' ? '✓ GPS coordinates picked from map' : '✓ GPS koordinatalari xaritadan belgilandi'}
                 </span>
               )}

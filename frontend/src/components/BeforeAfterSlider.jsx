@@ -44,14 +44,14 @@ export default function BeforeAfterSlider({
       {/* Title & Tag */}
       <div className="p-3.5 pb-2.5 flex items-center justify-between">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-brand-orange block">
+          <span className="text-xs font-black uppercase tracking-wider text-brand-orange block">
             {displayStyle}
           </span>
           <h4 className="text-xs font-black text-brand-blue">
             {displayTitle}
           </h4>
         </div>
-        <div className="flex items-center space-x-1 text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
+        <div className="flex items-center space-x-1 text-xs font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
           <span>{t.slider_drag_hint || (lang === 'ru' ? 'Потяните' : lang === 'en' ? 'Slide' : "Surib ko'ring")}</span>
           <span>⟷</span>
         </div>
@@ -73,7 +73,7 @@ export default function BeforeAfterSlider({
           alt="After haircut"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         />
-        <div className="absolute top-3 right-3 bg-emerald-600/90 backdrop-blur-xs text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
+        <div className="absolute top-3 right-3 bg-emerald-600/90 backdrop-blur-xs text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">
           {t.slider_after || (lang === 'ru' ? 'ПОСЛЕ ✨' : lang === 'en' ? 'AFTER ✨' : 'KEYIN ✨')}
         </div>
 
@@ -91,7 +91,7 @@ export default function BeforeAfterSlider({
               height: '100%'
             }}
           />
-          <div className="absolute top-3 left-3 bg-gray-900/80 backdrop-blur-xs text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
+          <div className="absolute top-3 left-3 bg-gray-900/80 backdrop-blur-xs text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">
             {t.slider_before || (lang === 'ru' ? 'ДО ✂️' : lang === 'en' ? 'BEFORE ✂️' : 'OLDIN ✂️')}
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function BeforeAfterSlider({
 
       {/* Description */}
       {description && (
-        <div className="p-3 bg-gray-50/70 border-t border-gray-100 text-[11px] text-gray-600 leading-relaxed">
+        <div className="p-3 bg-gray-50/70 border-t border-gray-100 text-xs text-gray-600 leading-relaxed">
           {description}
         </div>
       )}

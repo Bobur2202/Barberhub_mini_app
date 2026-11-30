@@ -25,7 +25,7 @@ export default function HeaderBar({
           <span className="font-bold text-brand-blue text-base tracking-tight">
             Barber<span className="text-brand-orange">Hub</span>
           </span>
-          <span className="text-[10px] text-gray-500 block -mt-1 font-semibold">
+          <span className="text-xs text-gray-500 block -mt-1 font-semibold">
             {userRole === 'barber' ? t.header_barber_cabinet : t.header_client_salon}
           </span>
         </div>
@@ -62,7 +62,7 @@ export default function HeaderBar({
             title="👑 Super Admin Boshqaruv Markaziga qaytish"
           >
             <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-600" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Super Admin</span>
+            <span className="text-xs font-black uppercase tracking-wider">Super Admin</span>
           </button>
         )}
 
@@ -72,7 +72,7 @@ export default function HeaderBar({
               hapticFeedback.selection();
               setLang('uz');
             }}
-            className={`px-2 py-0.5 text-[11px] font-bold rounded-full transition-all ${
+            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
               lang === 'uz' ? 'bg-brand-blue text-white shadow' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -83,7 +83,7 @@ export default function HeaderBar({
               hapticFeedback.selection();
               setLang('ru');
             }}
-            className={`px-2 py-0.5 text-[11px] font-bold rounded-full transition-all ${
+            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
               lang === 'ru' ? 'bg-brand-blue text-white shadow' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -94,7 +94,7 @@ export default function HeaderBar({
               hapticFeedback.selection();
               setLang('en');
             }}
-            className={`px-2 py-0.5 text-[11px] font-bold rounded-full transition-all ${
+            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
               lang === 'en' ? 'bg-brand-blue text-white shadow' : 'text-gray-600 hover:text-gray-900'
             }`}
           >

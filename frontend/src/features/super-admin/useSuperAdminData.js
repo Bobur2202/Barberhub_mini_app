@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { tgAlert, tgConfirm } from '../../utils/tgDialogs';
 import {
   getSuperAdminStats,
   manageBarberSubscription,
@@ -102,7 +103,7 @@ export function useSuperAdminData() {
         showToast('Tariflar muvaffaqiyatli yangilandi! ✓');
       }
     } catch (err) {
-      alert('Xatolik: ' + err.message);
+      await tgAlert('Xatolik: ' + err.message);
     } finally {
       setIsSavingSettings(false);
     }
@@ -136,10 +137,10 @@ export function useSuperAdminData() {
   const handleDeleteAdmin = async (adminId) => {
     const targetAdmin = superAdminsList.find((a) => String(a.id) === String(adminId));
     if (targetAdmin?.role === 'owner') {
-      alert("Platforma egasini (Bosh adminni) o'chirib bo'lmaydi!");
+      await tgAlert("Platforma egasini (Bosh adminni) o'chirib bo'lmaydi!");
       return;
     }
-    if (!window.confirm(`Haqiqatan ham bu adminni (ID: ${adminId}) ro'yxatdan o'chirmoqchimisiz?`)) {
+    if (!(await tgConfirm(`Haqiqatan ham bu adminni (ID: ${adminId}) ro'yxatdan o'chirmoqchimisiz?`))) {
       return;
     }
     try {
@@ -149,7 +150,7 @@ export function useSuperAdminData() {
         showToast("Admin muvaffaqiyatli o'chirildi! ✓");
       }
     } catch (err) {
-      alert("O'chirishda xatolik: " + err.message);
+      await tgAlert("O'chirishda xatolik: " + err.message);
     }
   };
 

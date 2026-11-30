@@ -47,7 +47,7 @@ export default function ScheduleTab(props) {
                 <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
                   {t.today_work_status_title || "Bugungi ish holati"}
                 </h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p className="text-xs text-gray-500 mt-0.5">
                   {t.today_work_status_desc || "Agar bugun ishga chiqolmasangiz, bitta tugma bilan dam olishni yoqing"}
                 </p>
               </div>
@@ -74,7 +74,7 @@ export default function ScheduleTab(props) {
                 <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
                   {t.daily_work_hours_title || "Kunlik ish vaqti"}
                 </h3>
-                <span className="text-[10px] text-gray-400 block">
+                <span className="text-xs text-gray-400 block">
                   {t.daily_work_hours_hint || "00:00 dan 23:59 gacha istalgan soat va minutni tanlang"}
                 </span>
               </div>
@@ -100,7 +100,7 @@ export default function ScheduleTab(props) {
 
             {/* Tezkor ish vaqti shablonlari */}
             <div className="pt-1">
-              <span className="text-[10px] font-bold text-gray-400 block mb-1.5">
+              <span className="text-xs font-bold text-gray-400 block mb-1.5">
                 {t.quick_presets_label || "Tezkor shablonlar:"}
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -119,7 +119,7 @@ export default function ScheduleTab(props) {
                       setTempWorkStart(preset.s);
                       setTempWorkEnd(preset.e);
                     }}
-                    className="py-1.5 px-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700 transition-colors text-center"
+                    className="py-1.5 px-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700 transition-colors text-center"
                   >
                     {preset.label}
                   </button>
@@ -137,7 +137,7 @@ export default function ScheduleTab(props) {
                   <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
                     {t.lunch_break_title || "Tushlik / Tanaffus vaqti"}
                   </h3>
-                  <span className="text-[10px] text-gray-400 block">
+                  <span className="text-xs text-gray-400 block">
                     {t.lunch_break_hint || "Bu vaqtda mijozlar navbat ololmaydi"}
                   </span>
                 </div>
@@ -174,7 +174,7 @@ export default function ScheduleTab(props) {
                 />
 
                 <div className="pt-1">
-                  <span className="text-[10px] font-bold text-gray-400 block mb-1">
+                  <span className="text-xs font-bold text-gray-400 block mb-1">
                     {t.quick_lunch_label || "Tezkor tushlik:"}
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -190,7 +190,7 @@ export default function ScheduleTab(props) {
                           setTempBreakStart(bp.s);
                           setTempBreakEnd(bp.e);
                         }}
-                        className="py-1.5 px-1 bg-amber-500/10 hover:bg-amber-500/20 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 rounded-xl text-[10px] font-bold text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-center transition-colors"
+                        className="py-1.5 px-1 bg-amber-500/10 hover:bg-amber-500/20 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-center transition-colors"
                       >
                         {bp.label}
                       </button>
@@ -209,7 +209,7 @@ export default function ScheduleTab(props) {
                 <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
                   {t.weekly_days_off_title || "Haftalik dam olish kunlari"}
                 </h3>
-                <span className="text-[10px] text-gray-400 block">
+                <span className="text-xs text-gray-400 block">
                   {t.weekly_days_off_hint || "Qaysi kunlarda ishlamasligingizni belgilang"}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export default function ScheduleTab(props) {
                     }`}
                   >
                     <span>{getTranslatedDayName(day, lang)}</span>
-                    <span className="block text-[8px] font-bold mt-0.5">
+                    <span className="block text-xs font-bold mt-0.5">
                       {isOff ? (t.day_off_pill || "Dam olish") : (t.work_day_pill || "Ish kuni")}
                     </span>
                   </button>

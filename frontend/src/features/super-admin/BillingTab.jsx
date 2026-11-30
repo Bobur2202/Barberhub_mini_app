@@ -26,19 +26,19 @@ export default function BillingTab({
               Tariflar va To&apos;lov Sozlamalari
             </h3>
           </div>
-          <span className="text-[10px] bg-amber-100 text-amber-900 font-extrabold px-2 py-0.5 rounded-full">
+          <span className="text-xs bg-amber-100 text-amber-900 font-extrabold px-2 py-0.5 rounded-full">
             Faqat Super Admin
           </span>
         </div>
 
         <form onSubmit={handleSavePlatformSettings} className="space-y-4">
           <div>
-            <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 mb-2">
+            <h4 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-2">
               💰 Moliyaviy Tariflar va Kassa (SaaS)
             </h4>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Oylik Obuna narxi (UZS):
                 </label>
                 <input
@@ -54,7 +54,7 @@ export default function BillingTab({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Reklama (Promoted) narxi (UZS):
                 </label>
                 <input
@@ -72,7 +72,7 @@ export default function BillingTab({
 
             <div className="grid grid-cols-2 gap-2.5 mt-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Click to&apos;lov havolasi:
                 </label>
                 <input
@@ -80,12 +80,12 @@ export default function BillingTab({
                   value={platformSettings.click_url}
                   onChange={(e) => setPlatformSettings((p) => ({ ...p, click_url: e.target.value }))}
                   placeholder="https://my.click.uz/..."
-                  className="w-full bg-gray-50 rounded-xl px-3 py-2 text-[11px] text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue"
+                  className="w-full bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Payme to&apos;lov havolasi:
                 </label>
                 <input
@@ -93,19 +93,19 @@ export default function BillingTab({
                   value={platformSettings.payme_url}
                   onChange={(e) => setPlatformSettings((p) => ({ ...p, payme_url: e.target.value }))}
                   placeholder="https://payme.uz/..."
-                  className="w-full bg-gray-50 rounded-xl px-3 py-2 text-[11px] text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue"
+                  className="w-full bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue"
                 />
               </div>
             </div>
           </div>
 
           <div className="pt-2 border-t border-gray-100">
-            <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 mb-2">
+            <h4 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-2">
               ⚙️ Sinov Muddati va Aloqa
             </h4>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Bepul Sinov Muddati (kun):
                 </label>
                 <input
@@ -119,11 +119,11 @@ export default function BillingTab({
                   }
                   className="w-full bg-gray-50 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 border border-gray-200 focus:outline-none focus:border-brand-blue"
                 />
-                <span className="text-[9px] text-gray-400 mt-0.5 block">Yangi ustalarga beriladi</span>
+                <span className="text-xs text-gray-400 mt-0.5 block">Yangi ustalarga beriladi</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-gray-700 mb-1">
                   Admin Telegram username:
                 </label>
                 <input
@@ -135,14 +135,14 @@ export default function BillingTab({
                   placeholder="@username"
                   className="w-full bg-gray-50 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 border border-gray-200 focus:outline-none focus:border-brand-blue"
                 />
-                <span className="text-[9px] text-gray-400 mt-0.5 block">Aloqa va cheklar uchun</span>
+                <span className="text-xs text-gray-400 mt-0.5 block">Aloqa va cheklar uchun</span>
               </div>
             </div>
           </div>
 
           <div className="pt-2 border-t border-gray-100">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500">
+              <h4 className="text-xs font-black uppercase tracking-wider text-gray-500">
                 📢 Katalog tepasidagi E&apos;lon Banneri
               </h4>
               <label className="flex items-center space-x-1.5 cursor-pointer">
@@ -154,7 +154,7 @@ export default function BillingTab({
                   }
                   className="w-3.5 h-3.5 rounded text-brand-orange focus:ring-0"
                 />
-                <span className="text-[11px] font-bold text-brand-blue">
+                <span className="text-xs font-bold text-brand-blue">
                   {platformSettings.announcement_active ? "Ko'rsatilsin" : "O'chiq"}
                 </span>
               </label>
@@ -167,13 +167,13 @@ export default function BillingTab({
                   onChange={(e) =>
                     setPlatformSettings((p) => ({ ...p, announcement_type: e.target.value }))
                   }
-                  className="bg-gray-50 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-gray-800 border border-gray-200"
+                  className="bg-gray-50 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-800 border border-gray-200"
                 >
                   <option value="promo">🎁 Aksiya / Yangilik</option>
                   <option value="info">ℹ️ Muhim ma&apos;lumot</option>
                   <option value="warning">⚠️ Ogohlantirish</option>
                 </select>
-                <span className="text-[10px] text-gray-400">Banner uslubi</span>
+                <span className="text-xs text-gray-400">Banner uslubi</span>
               </div>
 
               <textarea
@@ -190,10 +190,10 @@ export default function BillingTab({
 
           <div className="pt-2 border-t border-gray-100">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-[11px] font-black uppercase tracking-wider text-gray-500 flex items-center space-x-1">
+              <h4 className="text-xs font-black uppercase tracking-wider text-gray-500 flex items-center space-x-1">
                 <span>🔒 Profilaktika Rejimi</span>
                 {platformSettings.maintenance_mode && (
-                  <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.2 rounded-full animate-pulse">
+                  <span className="bg-red-500 text-white text-xs px-1.5 py-0.2 rounded-full animate-pulse">
                     FAOL
                   </span>
                 )}
@@ -208,7 +208,7 @@ export default function BillingTab({
                   className="w-3.5 h-3.5 rounded text-red-600 focus:ring-0"
                 />
                 <span
-                  className={`text-[11px] font-bold ${
+                  className={`text-xs font-bold ${
                     platformSettings.maintenance_mode ? 'text-red-600' : 'text-gray-500'
                   }`}
                 >
@@ -247,7 +247,7 @@ export default function BillingTab({
         </form>
       </div>
 
-      <div className="grid grid-cols-4 gap-1.5 bg-gray-200/60 p-1 rounded-2xl text-[11px] font-bold">
+      <div className="grid grid-cols-4 gap-1.5 bg-gray-200/60 p-1 rounded-2xl text-xs font-bold">
         <button
           onClick={() => setBillingFilter('all')}
           className={`py-1.5 rounded-xl transition-all ${
@@ -312,24 +312,24 @@ export default function BillingTab({
                     <h4 className="font-extrabold text-sm text-brand-blue truncate flex items-center space-x-1.5">
                       <span>{b.name}</span>
                       {b.is_verified && (
-                        <span className="text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded-full font-black border border-blue-200">
+                        <span className="text-xs text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded-full font-black border border-blue-200">
                           ✓
                         </span>
                       )}
                       {b.is_promoted && (
-                        <span className="text-[9px] bg-amber-400 text-amber-950 font-black px-1.5 rounded-full">
+                        <span className="text-xs bg-amber-400 text-amber-950 font-black px-1.5 rounded-full">
                           📢 Reklama
                         </span>
                       )}
                     </h4>
-                    <span className="text-[11px] text-gray-500 block">
+                    <span className="text-xs text-gray-500 block">
                       {b.phone || '+998 90 123 45 67'}
                     </span>
                   </div>
                 </div>
 
                 <span
-                  className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 ${
+                  className={`text-xs font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 ${
                     isPaid
                       ? 'bg-emerald-100 text-emerald-800'
                       : isSuspended
@@ -349,26 +349,26 @@ export default function BillingTab({
                 <span className="text-gray-500 font-medium">
                   ⭐ {b.rating !== null && b.rating !== undefined ? `${b.rating} (${b.reviews_count || 0})` : 'Yangi'}
                 </span>
-                <span className="text-[10px] font-bold text-gray-400">{b.address || 'Toshkent'}</span>
+                <span className="text-xs font-bold text-gray-400">{b.address || 'Toshkent'}</span>
               </div>
 
               <div className="space-y-1.5 pt-1 border-t border-gray-100">
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'extend_trial_7')}
-                    className="flex-1 py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-[10px] font-bold transition-colors"
+                    className="flex-1 py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition-colors"
                   >
                     +7 kun
                   </button>
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'activate_paid')}
-                    className="flex-1 py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[10px] font-bold transition-colors"
+                    className="flex-1 py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-colors"
                   >
                     🟢 Obuna
                   </button>
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'suspend')}
-                    className="py-1.5 px-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-[10px] font-bold transition-colors"
+                    className="py-1.5 px-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold transition-colors"
                   >
                     🔴 To&apos;xtatish
                   </button>
@@ -377,7 +377,7 @@ export default function BillingTab({
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'toggle_promoted')}
-                    className={`flex-1 py-1 px-2 rounded-xl text-[10px] font-bold border transition-all flex items-center justify-center space-x-1 ${
+                    className={`flex-1 py-1 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center space-x-1 ${
                       b.is_promoted
                         ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs font-black'
                         : 'bg-amber-50/80 hover:bg-amber-100 text-amber-900 border-amber-200'
@@ -388,7 +388,7 @@ export default function BillingTab({
 
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'toggle_verified')}
-                    className={`flex-1 py-1 px-2 rounded-xl text-[10px] font-bold border transition-all flex items-center justify-center space-x-1 ${
+                    className={`flex-1 py-1 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center space-x-1 ${
                       b.is_verified
                         ? 'bg-blue-600 text-white border-blue-700 shadow-2xs font-black'
                         : 'bg-blue-50/80 hover:bg-blue-100 text-blue-900 border-blue-200'

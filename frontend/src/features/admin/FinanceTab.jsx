@@ -49,32 +49,32 @@ export default function FinanceTab(props) {
                   {t.daily_cash_stats || (lang === 'ru' ? 'ЕЖЕДНЕВНАЯ КАССА И СТАТИСТИКА' : lang === 'en' ? 'DAILY CASH & STATISTICS' : 'Kunlik Kassa & Statistika')}
                 </h3>
               </div>
-              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 {t.today_badge || (lang === 'ru' ? 'Сегодня' : lang === 'en' ? 'Today' : 'Bugun')}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="p-3.5 bg-emerald-50/70 border border-emerald-100 rounded-2xl">
-                <span className="text-[10px] font-bold text-gray-500 block">
+                <span className="text-xs font-bold text-gray-500 block">
                   {t.today_revenue_title || t.today_revenue || (lang === 'ru' ? 'Касса за сегодня' : lang === 'en' ? "Today's revenue" : 'Bugungi kassa')}
                 </span>
                 <span className="text-lg font-black text-emerald-700 block mt-0.5">
                   {todayRevenue.toLocaleString()} UZS
                 </span>
-                <span className="text-[9px] text-emerald-600 font-medium">
+                <span className="text-xs text-emerald-600 font-medium">
                   {t.accepted_and_completed || (lang === 'ru' ? 'Принято + Завершено' : lang === 'en' ? 'Accepted + Completed' : 'Qabul qilingan + Tugatilgan')}
                 </span>
               </div>
 
               <div className="p-3.5 bg-blue-50/70 border border-blue-100 rounded-2xl">
-                <span className="text-[10px] font-bold text-gray-500 block">
+                <span className="text-xs font-bold text-gray-500 block">
                   {t.total_clients_label || (lang === 'ru' ? 'Всего клиентов' : lang === 'en' ? 'Total clients' : 'Jami mijozlar')}
                 </span>
                 <span className="text-lg font-black text-brand-blue block mt-0.5">
                   {appointments.length} {t.clients_count_unit || (lang === 'ru' ? 'чел.' : lang === 'en' ? 'clients' : 'ta')}
                 </span>
-                <span className="text-[9px] text-gray-500 font-medium">
+                <span className="text-xs text-gray-500 font-medium">
                   {t.all_bookings_today || (lang === 'ru' ? 'Все записи на сегодня' : lang === 'en' ? 'All bookings today' : 'Bugungi barcha navbatlar')}
                 </span>
               </div>
@@ -109,7 +109,7 @@ export default function FinanceTab(props) {
           {/* 5. SaaS Obuna & 14 kunlik Sinov Davri */}
           <div className="bg-gradient-to-br from-brand-blue to-brand-blue-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-extrabold bg-brand-orange text-brand-blue px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
+              <span className="text-xs font-extrabold bg-brand-orange text-brand-blue px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
                 <Sparkles className="w-3 h-3" />
                 <span>{t.trial_badge}</span>
               </span>
@@ -131,7 +131,7 @@ export default function FinanceTab(props) {
 
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
               <div>
-                <span className="text-xs text-blue-200 block text-[10px]">
+                <span className="text-xs text-blue-200 block text-xs">
                   {lang === 'ru' ? 'Ежемесячная оплата:' : lang === 'en' ? 'Monthly fee:' : "Oylik to'lov:"}
                 </span>
                 <span className="text-sm font-black text-brand-orange">
@@ -157,23 +157,23 @@ export default function FinanceTab(props) {
                   <h3 className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center space-x-1">
                     <span>{lang === 'ru' ? 'ТОП-1 Реклама (Promoted)' : lang === 'en' ? 'TOP-1 Promoted Placement' : 'TOP-1 Reklama (Promoted)'}</span>
                   </h3>
-                  <span className="text-[10px] text-amber-800 dark:text-amber-400 font-medium">
+                  <span className="text-xs text-amber-800 dark:text-amber-400 font-medium">
                     {lang === 'ru' ? 'Показ вверху каталога с пометкой Реклама' : lang === 'en' ? 'Top placement in catalog with Promoted badge' : 'Katalogda Reklama belgisi bilan eng yuqorida chiqish'}
                   </span>
                 </div>
               </div>
               {barberProfile.is_promoted ? (
-                <span className="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs">
+                <span className="text-xs bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs">
                   {lang === 'ru' ? 'АКТИВЕН' : lang === 'en' ? 'ACTIVE' : 'FAOL'}
                 </span>
               ) : (
-                <span className="text-[10px] bg-amber-200 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-transparent dark:border-amber-500/30 font-bold px-2 py-0.5 rounded-full">
+                <span className="text-xs bg-amber-200 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-transparent dark:border-amber-500/30 font-bold px-2 py-0.5 rounded-full">
                   {(platformSettings.vip_boost_price || 40000).toLocaleString()} UZS
                 </span>
               )}
             </div>
 
-            <p className="text-[11px] text-amber-950 dark:text-amber-100 font-medium leading-relaxed mb-3.5">
+            <p className="text-xs text-amber-950 dark:text-amber-100 font-medium leading-relaxed mb-3.5">
               {barberProfile.is_promoted
                 ? (lang === 'ru' ? 'Ваш профиль сейчас отображается вверху каталога с пометкой «Реклама». Рейтинг всегда считается только по реальным отзывам.' : lang === 'en' ? 'Your profile is currently promoted at the top of the catalog. Ratings always reflect real client reviews.' : "Profilingiz hozir katalog tepasida «Reklama» belgisi bilan ko'rinmoqda. Reyting esa faqat haqiqiy izohlar asosida hisoblanadi.")
                 : (lang === 'ru' ? 'Поднимите профиль в верхнюю часть каталога через Telegram Stars. Рейтинг остается честным по отзывам клиентов.' : lang === 'en' ? 'Promote your profile to the top of the catalog via Telegram Stars. Ratings always stay based on real reviews.' : "Telegram Stars orqali profilingizni katalog tepasiga chiqaring. Reyting faqat haqiqiy mijozlar bahosi asosida qoladi.")}
@@ -203,7 +203,7 @@ export default function FinanceTab(props) {
                 <ShieldCheck className="w-4 h-4 text-brand-blue dark:text-amber-400" />
                 <span>{t.account_settings_title || "Akkaunt va Xavfsizlik"}</span>
               </h3>
-              <span className="text-[10px] text-brand-blue dark:text-blue-300 font-extrabold bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 rounded-full flex items-center space-x-1 border border-blue-100 dark:border-blue-900/40">
+              <span className="text-xs text-brand-blue dark:text-blue-300 font-extrabold bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 rounded-full flex items-center space-x-1 border border-blue-100 dark:border-blue-900/40">
                 <Cloud className="w-3 h-3 text-brand-orange dark:text-amber-400" />
                 <span>{t.cloud_saved_badge || "Bulutda saqlangan"}</span>
               </span>
@@ -219,11 +219,11 @@ export default function FinanceTab(props) {
                   <span className="text-xs font-bold text-brand-blue dark:text-white">
                     Telegram ID: <code>{barberProfile.telegram_id || "87654321"}</code>
                   </span>
-                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
                     {t.auto_restore_on || (lang === 'ru' ? 'Автовосстановление ВКЛ' : lang === 'en' ? 'Auto-restore ON' : 'Avto-tiklash ON')}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-relaxed">
                   {t.cloud_saved_desc || "Tarix tozalansa yoki botdan chiqib ketilsa ham sizning barcha ma'lumotlaringiz, izohlar va reyting saqlanib qoladi."}
                 </p>
               </div>

@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar, Clock, Check, Users, UserPlus, AlertCircle, Sparkl
 import { getTranslatedServiceName } from '../data/serviceTranslations';
 import { getBarberAvailability } from '../services/api';
 import { hapticFeedback } from '../utils/haptics';
+import { useMainButton, useClosingConfirmation } from '../hooks/useTelegramNative';
 
 function addMinutesToHHMM(hhmm, minutes) {
   if (!hhmm || !hhmm.includes(':')) return null;
@@ -156,8 +157,35 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
   const serviceDuration = Number(service?.duration_min || service?.duration || 30);
   const secondSlot = isMultiPerson && selectedTime ? addMinutesToHHMM(selectedTime, serviceDuration) : null;
   const multiPersonError = '';
+  const nearestAvailableSlot = timeSlots.find((s) => s.status === 'available') || null;
 
   const isContinueDisabled = !selectedTime || slotsLoading || !!slotsError || (isMultiPerson && !secondSlot);
+
+  const handleContinueClick = () => {
+    if (isContinueDisabled) return;
+    hapticFeedback.notification('success');
+    onContinue({
+      day: selectedDay,
+      time: selectedTime,
+      isMultiPerson,
+      companionType,
+      companionTitle,
+      companionService,
+      secondSlot,
+      secondPrice: isMultiPerson ? companionPrice : 0,
+      totalPrice: service.price + (isMultiPerson ? companionPrice : 0),
+    });
+  };
+
+  useClosingConfirmation(Boolean(selectedTime));
+  useMainButton({
+    text: isMultiPerson
+      ? `Davom etish (${(service.price + companionPrice).toLocaleString()} UZS)`
+      : t.continue_btn || 'Davom etish',
+    visible: Boolean(window.Telegram?.WebApp?.initData),
+    disabled: isContinueDisabled,
+    onClick: handleContinueClick,
+  });
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] pb-32 max-w-md mx-auto text-slate-900 dark:text-white">
@@ -165,27 +193,28 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
       <div className="sticky top-0 bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="w-9 h-9 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+          aria-label="Back"
+          className="w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-base font-bold text-brand-blue dark:text-white">
           {t.select_date_time}
         </h1>
-        <div className="w-9"></div>
+        <div className="w-11"></div>
       </div>
 
       {/* Selected Service Mini Banner */}
       <div className="px-4 mt-2">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-blue-50 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-gray-400 dark:text-slate-400 block">{t.service_label}:</span>
+            <span className="text-xs text-gray-400 dark:text-slate-400 block">{t.service_label}:</span>
             <span className="text-xs font-bold text-brand-blue dark:text-white">
               {getTranslatedServiceName(service.name, lang)}
             </span>
           </div>
           <div className="text-right">
-            <span className="text-[11px] text-gray-400 dark:text-slate-400 block">{barber.name}</span>
+            <span className="text-xs text-gray-400 dark:text-slate-400 block">{barber.name}</span>
             <span className="text-xs font-extrabold text-brand-orange dark:text-amber-400">
               {service.price.toLocaleString()} UZS
             </span>
@@ -193,7 +222,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
         </div>
 
         {/* Barber Working Hours Badge */}
-        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-600 dark:text-slate-300 bg-white/80 dark:bg-slate-900/80 rounded-xl px-3 py-2 border border-blue-100/70 dark:border-slate-800 shadow-2xs">
+        <div className="mt-2 flex items-center justify-between text-xs text-gray-600 dark:text-slate-300 bg-white/80 dark:bg-slate-900/80 rounded-xl px-3 py-2 border border-blue-100/70 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center space-x-1.5">
             <Clock className="w-3.5 h-3.5 text-brand-blue dark:text-amber-400" />
             <span>
@@ -201,12 +230,12 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
             </span>
           </div>
           {barber?.is_working_today === false || barber?.isWorkingToday === false ? (
-            <span className="text-red-700 dark:text-red-300 font-bold bg-red-100 dark:bg-red-950/40 px-2 py-0.5 rounded-full text-[10px] flex items-center space-x-1">
+            <span className="text-red-700 dark:text-red-300 font-bold bg-red-100 dark:bg-red-950/40 px-2 py-0.5 rounded-full text-xs flex items-center space-x-1">
               <span>🔴</span>
               <span>{t.day_off_badge || "Dam olish kuni"}</span>
             </span>
           ) : (
-            <span className="text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-100/80 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full text-[10px] flex items-center space-x-1">
+            <span className="text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-100/80 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full text-xs flex items-center space-x-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>{t.open_status || "Ochiq"}</span>
             </span>
@@ -224,7 +253,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                 <span className="text-xs font-black text-brand-blue dark:text-white block">
                   {t.add_companion_btn || "+ Yana bir kishini qo'shish"}
                 </span>
-                <span className="text-[10px] text-gray-500 dark:text-slate-400 font-medium block">
+                <span className="text-xs text-gray-500 dark:text-slate-400 font-medium block">
                   {t.add_companion_hint || "O'g'lingiz yoki do'stingiz bilan ketma-ket 2 ta navbat olish"}
                 </span>
               </div>
@@ -251,7 +280,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
           {/* If Multi-person is active */}
           {isMultiPerson && (
             <div className="mt-3 pt-3 border-t border-gray-100 dark:border-slate-800 space-y-2.5 animate-in fade-in">
-              <span className="text-[11px] font-bold text-gray-700 dark:text-slate-300 block">
+              <span className="text-xs font-bold text-gray-700 dark:text-slate-300 block">
                 {lang === 'ru' ? 'Для кого запись?' : lang === 'en' ? 'Who is this booking for?' : "Kim uchun navbat olinmoqda?"}
               </span>
 
@@ -266,7 +295,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   }`}
                 >
                   <span className="text-xs font-extrabold block">{t.companion_son || "👶 O'g'lim (Bola)"}</span>
-                  <span className="text-[10px] text-gray-500 dark:text-slate-400 block">{t.companion_son_service || "Bolalar sochi (40 000 UZS)"}</span>
+                  <span className="text-xs text-gray-500 dark:text-slate-400 block">{t.companion_son_service || "Bolalar sochi (40 000 UZS)"}</span>
                 </button>
 
                 <button
@@ -279,7 +308,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   }`}
                 >
                   <span className="text-xs font-extrabold block">{t.companion_friend || "🙋‍♂️ Do'stim / Akam"}</span>
-                  <span className="text-[10px] text-gray-500 dark:text-slate-400 block">{getTranslatedServiceName(service.name, lang)}</span>
+                  <span className="text-xs text-gray-500 dark:text-slate-400 block">{getTranslatedServiceName(service.name, lang)}</span>
                 </button>
               </div>
 
@@ -332,7 +361,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                     : 'bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 border border-blue-50 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-800'
                 }`}
               >
-                <span className={`text-[10px] font-medium ${
+                <span className={`text-xs font-medium ${
                   isSelected ? 'text-blue-100 dark:text-slate-950 font-semibold' : day.isDayOff ? 'text-red-500 dark:text-red-400 font-bold' : 'text-gray-400 dark:text-slate-400'
                 }`}>
                   {day.dayName}
@@ -341,7 +370,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   {day.dateNum}
                 </span>
                 {day.isDayOff && (
-                  <span className={`text-[8px] font-extrabold px-1 rounded-sm mt-0.5 ${
+                  <span className={`text-xs font-extrabold px-1 rounded-sm mt-0.5 ${
                     isSelected ? 'bg-red-400 text-white' : 'bg-red-100 dark:bg-red-900/60 text-red-700 dark:text-red-300'
                   }`}>
                     {t.day_off_badge ? "Dam" : "Off"}
@@ -360,7 +389,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
             <Clock className="w-4 h-4 text-brand-blue dark:text-amber-400" />
             <span>{t.choose_time}</span>
           </div>
-          <span className="text-[11px] text-gray-400 dark:text-slate-400 font-normal">
+          <span className="text-xs text-gray-400 dark:text-slate-400 font-normal">
             {selectedDay.full}
           </span>
         </div>
@@ -401,6 +430,26 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
           </div>
         ) : (
           <div>
+            {nearestAvailableSlot && (
+              <div className="mb-3 flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl px-3.5 py-2">
+                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                  {lang === 'ru' ? 'Ближайшее свободное:' : lang === 'en' ? 'Nearest available:' : "Eng yaqin bo'sh:"}{' '}
+                  <strong>{nearestAvailableSlot.time}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticFeedback.selection();
+                    setSelectedTime(nearestAvailableSlot.time);
+                    setTimePeriodFilter('all');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                >
+                  {lang === 'ru' ? 'Выбрать' : lang === 'en' ? 'Select' : 'Tanlash'}
+                </button>
+              </div>
+            )}
+
             {/* 🌅 Smart Time Period Filter Chips */}
             <div className="grid grid-cols-4 gap-1.5 bg-gray-200/60 dark:bg-slate-800/80 p-1 rounded-2xl mb-3 text-center">
               {[
@@ -416,14 +465,14 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                     hapticFeedback.selection();
                     setTimePeriodFilter(period.key);
                   }}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold transition-all ${
+                  className={`py-1.5 px-1 rounded-xl text-xs font-bold transition-all ${
                     timePeriodFilter === period.key
                       ? 'bg-brand-blue dark:bg-amber-500 text-white dark:text-slate-950 shadow-xs'
                       : 'text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
                   <span className="block truncate">{period.label}</span>
-                  <span className={`text-[8px] font-extrabold block ${timePeriodFilter === period.key ? 'text-amber-300 dark:text-slate-900' : 'text-gray-400 dark:text-slate-400'}`}>
+                  <span className={`text-xs font-extrabold block ${timePeriodFilter === period.key ? 'text-amber-300 dark:text-slate-900' : 'text-gray-400 dark:text-slate-400'}`}>
                     {period.count} {lang === 'ru' ? 'свободно' : lang === 'en' ? 'open' : "bo'sh"}
                   </span>
                 </button>
@@ -469,22 +518,22 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   >
                     <span>{slot.time}</span>
                     {isPrime && !isSelected && (
-                      <span className="block text-[8px] font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
+                      <span className="block text-xs font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
                         {t.prime_time_badge || "🔥 Ommabop"}
                       </span>
                     )}
                     {isBreak && (
-                      <span className="block text-[8px] font-extrabold text-amber-700 dark:text-amber-400 mt-0.5">
+                      <span className="block text-xs font-extrabold text-amber-700 dark:text-amber-400 mt-0.5">
                         ☕ Tushlik
                       </span>
                     )}
                     {isMultiPerson && isFirstSelected && (
-                      <span className="block text-[8px] font-extrabold text-amber-300 dark:text-slate-950 mt-0.5">
+                      <span className="block text-xs font-extrabold text-amber-300 dark:text-slate-950 mt-0.5">
                         1-Siz
                       </span>
                     )}
                     {isMultiPerson && isSecondSelected && (
-                      <span className="block text-[8px] font-black text-brand-blue dark:text-slate-950 mt-0.5">
+                      <span className="block text-xs font-black text-brand-blue dark:text-slate-950 mt-0.5">
                         2-{companionType === 'child' ? 'Bola' : "Do'st"}
                       </span>
                     )}
@@ -496,7 +545,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
         )}
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mt-5 text-[11px] text-gray-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-5 text-xs text-gray-500 dark:text-slate-400">
           <div className="flex items-center space-x-1">
             <div className="w-2.5 h-2.5 rounded-full bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700"></div>
             <span>{t.slot_available}</span>

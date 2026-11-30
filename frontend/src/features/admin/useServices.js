@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { tgConfirm } from '../../utils/tgDialogs';
 
 export function useServices({ barberProfile, updateProfileData, t }) {
   const [servicesList, setServicesList] = useState(
@@ -122,8 +123,8 @@ export function useServices({ barberProfile, updateProfileData, t }) {
   );
 
   const handleDeleteSalonPhoto = useCallback(
-    (photoIndex) => {
-      if (window.confirm(t.delete_photo_confirm || "Ushbu rasmni o'chirmoqchimisiz?")) {
+    async (photoIndex) => {
+      if (await tgConfirm(t.delete_photo_confirm || "Ushbu rasmni o'chirmoqchimisiz?")) {
         const currentPhotos = barberProfile.salonPhotos || [];
         updateProfileData({ salonPhotos: currentPhotos.filter((_, i) => i !== photoIndex) });
       }

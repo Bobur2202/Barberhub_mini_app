@@ -5,6 +5,7 @@ import { cancelBarberSubscription, createPayment } from '../services/api';
 import { usePlatformSettings } from '../contexts/PlatformSettingsContext';
 import { hapticFeedback } from '../utils/haptics';
 import { openExternalUrl } from '../utils/openExternalUrl';
+import { tgConfirm } from '../utils/tgDialogs';
 import { useSchedule } from '../features/admin/useSchedule';
 import { useServices } from '../features/admin/useServices';
 import { useAdminAppointments } from '../features/admin/useAdminAppointments';
@@ -123,11 +124,10 @@ export default function AdminDashboardScreen({
 
   const handleActivatePromoted = async () => {
     const price = (platformSettings.vip_boost_price || 40000).toLocaleString();
-    if (
-      !window.confirm(
-        `Katalogda TOP-1 Reklama (Promoted) xizmati uchun Telegram Stars to'lov oynasini ochamizmi? (Standart narx: ${price} UZS)`
-      )
-    ) {
+    const ok = await tgConfirm(
+      `Katalogda TOP-1 Reklama (Promoted) xizmati uchun Telegram Stars to'lov oynasini ochamizmi? (Standart narx: ${price} UZS)`
+    );
+    if (!ok) {
       return;
     }
     hapticFeedback.impact('medium');
@@ -180,7 +180,7 @@ export default function AdminDashboardScreen({
   };
 
   const handleCancelSubscription = async () => {
-    if (window.confirm('Rostdan ham obunani bekor qilmoqchimisiz?')) {
+    if (await tgConfirm('Rostdan ham obunani bekor qilmoqchimisiz?')) {
       hapticFeedback.impact('medium');
       await cancelBarberSubscription(barberProfile.id);
       setBarberProfile((prev) => ({ ...prev, subscription_status: 'cancelled' }));
@@ -287,7 +287,7 @@ export default function AdminDashboardScreen({
                 <h2 className="font-extrabold text-base text-brand-blue truncate">{barberProfile.name}</h2>
                 <button
                   onClick={schedule.handleToggleWorkingToday}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold flex items-center space-x-1 transition-all shadow-2xs ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold flex items-center space-x-1 transition-all shadow-2xs ${
                     barberProfile.isWorkingToday !== false
                       ? 'bg-green-100 text-green-800 hover:bg-green-200 border border-green-200'
                       : 'bg-red-100 text-red-800 hover:bg-red-200 border border-red-200'
@@ -314,7 +314,7 @@ export default function AdminDashboardScreen({
                 <button
                   type="button"
                   onClick={() => setMainTab('schedule')}
-                  className="inline-flex items-center space-x-1 bg-blue-50/80 hover:bg-blue-100 text-brand-blue px-2.5 py-0.5 rounded-xl text-[11px] font-bold transition-colors border border-blue-200/60"
+                  className="inline-flex items-center space-x-1 bg-blue-50/80 hover:bg-blue-100 text-brand-blue px-2.5 py-0.5 rounded-xl text-xs font-bold transition-colors border border-blue-200/60"
                 >
                   <Clock className="w-3 h-3 text-brand-orange" />
                   <span>
@@ -323,7 +323,7 @@ export default function AdminDashboardScreen({
                 </button>
 
                 {barberProfile.breakTime?.enabled !== false && (
-                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-xl border border-amber-200">
+                  <span className="inline-flex items-center space-x-1 text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-xl border border-amber-200">
                     <span>☕</span>
                     <span>
                       {barberProfile.breakTime?.start || '13:00'}-{barberProfile.breakTime?.end || '14:00'}
@@ -356,12 +356,12 @@ export default function AdminDashboardScreen({
             <div className="relative">
               <Calendar className="w-5 h-5" />
               {pendingCount > 0 && (
-                <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[8px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center animate-pulse">
+                <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs font-black w-3.5 h-3.5 rounded-full flex items-center justify-center animate-pulse">
                   {pendingCount}
                 </span>
               )}
             </div>
-            <span className="text-[10px] mt-0.5">
+            <span className="text-xs mt-0.5">
               {t.admin_nav_queue || (lang === 'ru' ? 'Записи' : lang === 'en' ? 'Queue' : 'Navbat')}
             </span>
           </button>
@@ -377,7 +377,7 @@ export default function AdminDashboardScreen({
             }`}
           >
             <Clock className="w-5 h-5" />
-            <span className="text-[10px] mt-0.5">
+            <span className="text-xs mt-0.5">
               {t.admin_nav_schedule || (lang === 'ru' ? 'График' : lang === 'en' ? 'Schedule' : 'Grafik')}
             </span>
           </button>
@@ -393,7 +393,7 @@ export default function AdminDashboardScreen({
             }`}
           >
             <Scissors className="w-5 h-5" />
-            <span className="text-[10px] mt-0.5">
+            <span className="text-xs mt-0.5">
               {t.admin_nav_services || (lang === 'ru' ? 'Услуги' : lang === 'en' ? 'Services' : 'Xizmatlar')}
             </span>
           </button>
@@ -409,7 +409,7 @@ export default function AdminDashboardScreen({
             }`}
           >
             <DollarSign className="w-5 h-5" />
-            <span className="text-[10px] mt-0.5">
+            <span className="text-xs mt-0.5">
               {t.admin_nav_finance || (lang === 'ru' ? 'Касса' : lang === 'en' ? 'Cash' : 'Kassa')}
             </span>
           </button>

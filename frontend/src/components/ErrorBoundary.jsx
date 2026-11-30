@@ -56,7 +56,7 @@ export default class ErrorBoundary extends React.Component {
           <h1 className="text-lg font-extrabold">{title}</h1>
           <p className="text-xs text-slate-300 leading-relaxed">{desc}</p>
           {this.state.errorMessage && (
-            <p className="text-[11px] text-slate-400 bg-slate-950/60 rounded-xl p-2.5 break-words">
+            <p className="text-xs text-slate-400 bg-slate-950/60 rounded-xl p-2.5 break-words">
               {this.state.errorMessage}
             </p>
           )}

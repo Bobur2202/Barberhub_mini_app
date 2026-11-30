@@ -20,7 +20,7 @@ export default function BroadcastTab({
         </div>
         <div>
           <h3 className="font-extrabold text-sm text-brand-blue">Ommaviy Telegram Xabarnoma</h3>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-xs text-gray-400">
             Barcha ustalarga yoki mijozlarga bitta tugma bilan xabar yuborish
           </p>
         </div>
@@ -77,14 +77,14 @@ export default function BroadcastTab({
           />
         </div>
 
-        <div className="p-3 bg-blue-50/70 rounded-2xl border border-blue-100 text-[11px] text-gray-600">
+        <div className="p-3 bg-blue-50/70 rounded-2xl border border-blue-100 text-xs text-gray-600">
           <span className="font-bold text-brand-blue block mb-1">Telegramda ko&apos;rinishi:</span>
           <div className="bg-white p-2.5 rounded-xl border border-blue-100 text-gray-800">
             <p className="font-extrabold text-brand-blue mb-1">📢 {broadcastTitle || 'Sarlavha'}</p>
             <p className="whitespace-pre-line text-xs">
               {broadcastMessage || "Xabar matni bu yerda ko'rinadi..."}
             </p>
-            <p className="text-[10px] text-gray-400 mt-2 italic">
+            <p className="text-xs text-gray-400 mt-2 italic">
               💈 Hurmat bilan, BarberHub platformasi ma&apos;muriyati
             </p>
           </div>

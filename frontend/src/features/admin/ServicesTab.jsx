@@ -71,13 +71,13 @@ export default function ServicesTab(props) {
                         {getTranslatedServiceName(srv.name, lang)}
                       </h4>
                       {srv.isPromo && (
-                        <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full flex items-center space-x-1">
+                        <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full flex items-center space-x-1">
                           <Tag className="w-2.5 h-2.5" />
                           <span>{getTranslatedPromoBadge(srv.promoBadge, lang) || (lang === 'ru' ? 'Акция' : lang === 'en' ? 'Offer' : 'Aksiya')}</span>
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-gray-400 block mt-0.5">
+                    <span className="text-xs text-gray-400 block mt-0.5">
                       {formatServiceDuration(srv.duration, lang)}
                     </span>
                   </div>
@@ -101,12 +101,12 @@ export default function ServicesTab(props) {
                 </div>
 
                 <div className="mt-2 pt-2 border-t border-gray-200/60 flex items-center justify-between">
-                  <span className="text-[10px] text-gray-400 font-medium">
+                  <span className="text-xs text-gray-400 font-medium">
                     {t.service_price_label || (lang === 'ru' ? 'Цена:' : lang === 'en' ? 'Price:' : 'Narxi:')}
                   </span>
                   <div className="text-right">
                     {srv.oldPrice && (
-                      <span className="text-[10px] text-gray-400 line-through mr-1.5">
+                      <span className="text-xs text-gray-400 line-through mr-1.5">
                         {srv.oldPrice.toLocaleString()} UZS
                       </span>
                     )}
@@ -147,7 +147,7 @@ export default function ServicesTab(props) {
             </button>
           </div>
 
-          <p className="text-[11px] text-gray-500 mb-3 leading-relaxed">
+          <p className="text-xs text-gray-500 mb-3 leading-relaxed">
             {t.salon_photos_desc || (lang === 'ru' ? 'Клиенты увидят эти фотографии при посещении вашего профиля:' : lang === 'en' ? 'Clients will see these photos when visiting your profile:' : "Mijozlar profilingizga kirganda sizning ishlaringiz va sartaroshxona qulayliklarini ko'rishadi:")}
           </p>
 
@@ -176,7 +176,7 @@ export default function ServicesTab(props) {
               className="border-2 border-dashed border-gray-200 hover:border-brand-blue/50 rounded-2xl aspect-square flex flex-col items-center justify-center text-gray-400 hover:text-brand-blue bg-gray-50/50 hover:bg-blue-50/30 transition-all"
             >
               <Plus className="w-5 h-5 text-brand-orange mb-1" />
-              <span className="text-[10px] font-bold">
+              <span className="text-xs font-bold">
                 {t.add_salon_photo || (lang === 'ru' ? 'Добавить фото' : lang === 'en' ? 'Add photo' : "Rasm qo'shish")}
               </span>
             </button>

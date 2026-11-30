@@ -3,6 +3,9 @@ import { ArrowLeft, User, Phone, CheckCircle, BellRing, Send, Loader2, Calendar,
 import { createAppointment } from '../services/api';
 import { getTranslatedServiceName } from '../data/serviceTranslations';
 import { hapticFeedback } from '../utils/haptics';
+import { downloadIcsFile } from '../utils/calendarHelper';
+import { useMainButton, useClosingConfirmation } from '../hooks/useTelegramNative';
+import { openExternalUrl } from '../utils/openExternalUrl';
 
 export default function ConfirmScreen({
   barber,
@@ -155,20 +158,30 @@ export default function ConfirmScreen({
     }
   };
 
+  useClosingConfirmation(!showSuccessModal);
+  useMainButton({
+    text: t.confirm_booking_btn || 'Tasdiqlash',
+    visible: Boolean(window.Telegram?.WebApp?.initData) && !showSuccessModal,
+    disabled: !canSubmit,
+    loading: isSubmitting,
+    onClick: handleBooking,
+  });
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] pb-32 max-w-md mx-auto text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] pb-44 max-w-md mx-auto text-slate-900 dark:text-white">
       {/* Top Header */}
       <div className="sticky top-0 bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="w-9 h-9 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+          aria-label="Back"
+          className="w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-base font-bold text-brand-blue dark:text-white">
           {t.confirmation_title}
         </h1>
-        <div className="w-9"></div>
+        <div className="w-11"></div>
       </div>
 
       <div className="px-4 mt-2 space-y-4">
@@ -193,7 +206,7 @@ export default function ConfirmScreen({
                   <span className="text-xs font-black text-brand-blue dark:text-amber-400 block">
                     {t.second_client_label || "👨‍👦 2-Mijoz:"} {dateTime.companionTitle}
                   </span>
-                  <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                  <span className="text-xs text-gray-500 dark:text-slate-400 block">
                     {getTranslatedServiceName(dateTime.companionService, lang)} ({dateTime.secondSlot})
                   </span>
                 </div>
@@ -232,7 +245,7 @@ export default function ConfirmScreen({
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-400">
               {t.client_details_title || "Mijoz ma'lumotlari"}
             </h3>
-            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60">
+            <span className="text-xs text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60">
               {t.required_fields_badge || "Majburiy maydonlar *"}
             </span>
           </div>
@@ -242,7 +255,7 @@ export default function ConfirmScreen({
             <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
               <span>{t.your_name} <span className="text-red-500">*</span></span>
               {nameTouched && !isNameValid && (
-                <span className="text-[10px] text-red-500 font-bold">{t.name_required_error || "Ismni kiriting"}</span>
+                <span className="text-xs text-red-500 font-bold">{t.name_required_error || "Ismni kiriting"}</span>
               )}
             </label>
             <div className="relative">
@@ -272,12 +285,12 @@ export default function ConfirmScreen({
             <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
               <span>{t.phone_label} <span className="text-red-500">*</span></span>
               {isPhoneValid ? (
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center space-x-0.5">
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center space-x-0.5">
                   <Check className="w-3 h-3 inline" />
                   <span>{lang === 'ru' ? 'Номер корректен' : lang === 'en' ? 'Valid number' : "To'g'ri raqam"}</span>
                 </span>
               ) : phoneTouched ? (
-                <span className="text-[10px] text-red-500 font-bold">
+                <span className="text-xs text-red-500 font-bold">
                   {lang === 'ru' ? 'Введите все 9 цифр' : lang === 'en' ? 'Please enter all 9 digits' : "9 ta raqam to'liq kiritilishi kerak"}
                 </span>
               ) : null}
@@ -303,7 +316,7 @@ export default function ConfirmScreen({
                 }`}
               />
             </div>
-            <p className="text-[11px] text-gray-400 dark:text-slate-400 mt-1.5 leading-tight">
+            <p className="text-xs text-gray-400 dark:text-slate-400 mt-1.5 leading-tight">
               {isPhoneValid ? (
                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                   {lang === 'ru' ? 'Мастер сможет связаться по этому номеру.' : lang === 'en' ? 'The barber can reach you on this number.' : "Usta ushbu raqamga bog'lanishi mumkin."}
@@ -328,7 +341,7 @@ export default function ConfirmScreen({
           <div className="p-2 bg-brand-blue dark:bg-slate-700 text-white dark:text-amber-400 rounded-xl">
             <BellRing className="w-4 h-4" />
           </div>
-          <div className="flex-1 text-[11px] text-gray-600 dark:text-slate-300 leading-relaxed">
+          <div className="flex-1 text-xs text-gray-600 dark:text-slate-300 leading-relaxed">
             <span className="font-bold text-brand-blue dark:text-white block text-xs">
               Telegram tezkor xabarnoma (FastAPI API)
             </span>
@@ -356,9 +369,18 @@ export default function ConfirmScreen({
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-blue-100 dark:border-slate-800 p-4 shadow-lg z-40">
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-blue-100 dark:border-slate-800 p-4 shadow-lg z-40 safe-bottom">
+        <div className="flex items-center justify-between text-xs mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="min-w-0 pr-2">
+            <p className="font-bold text-brand-blue dark:text-white truncate">{barber?.name}</p>
+            <p className="text-gray-500 dark:text-slate-400 truncate">
+              {getTranslatedServiceName(service?.name, lang)} • {dateTime?.time}
+            </p>
+          </div>
+          <span className="font-black text-brand-orange shrink-0">{totalPrice.toLocaleString()} UZS</span>
+        </div>
         {!canSubmit && (
-          <div className="mb-2 text-center text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center justify-center space-x-1">
+          <div className="mb-2 text-center text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center justify-center space-x-1">
             <AlertCircle className="w-3.5 h-3.5" />
             <span>
               {!isNameValid
@@ -410,6 +432,38 @@ export default function ConfirmScreen({
             </p>
 
             <div className="space-y-2 mt-5">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+                      `BarberHub: ${barber?.name || 'Barber'}`
+                    )}&details=${encodeURIComponent(
+                      `${service?.name || ''} — ${totalPrice.toLocaleString()} UZS`
+                    )}&location=${encodeURIComponent(barber?.address || 'Tashkent')}`;
+                    openExternalUrl(gcalUrl);
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-brand-blue dark:text-slate-100 font-bold text-xs border border-blue-200 dark:border-slate-700"
+                >
+                  📅 Google Calendar
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadIcsFile({
+                      barber_name: barber?.name,
+                      service_name: service?.name,
+                      date_str: dateTime?.day?.dateStr || '',
+                      time_slot: dateTime?.time || '10:00',
+                      barber_address: barber?.address || '',
+                    })
+                  }
+                  className="py-2.5 px-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-brand-blue dark:text-slate-100 font-bold text-xs border border-blue-200 dark:border-slate-700"
+                >
+                  🍎 Apple Calendar
+                </button>
+              </div>
+
               <button
                 onClick={() => {
                   setShowSuccessModal(false);
