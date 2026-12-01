@@ -165,7 +165,14 @@ async def get_my_barber(
 
 
 @app.get("/api/barbers/by-telegram/{telegram_id}", response_model=Barber)
-async def get_barber_by_telegram_id(telegram_id: int, db: AsyncSession = Depends(get_db)):
+async def get_barber_by_telegram_id(
+    telegram_id: int,
+    user: dict = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    admins = await admin_service.list_super_admins(db)
+    if int(user["id"]) != int(telegram_id) and not is_super_admin_user(user["id"], admins):
+        raise HTTPException(status_code=403, detail="Ruxsat yo'q")
     b = await barber_service.get_barber_by_telegram(db, int(telegram_id))
     if not b:
         raise HTTPException(status_code=404, detail="Bu Telegram ID ga tegishli usta topilmadi")
@@ -1360,7 +1367,7 @@ def get_matching_barbers_for_style(all_barbers: list, service_name: str, count: 
             "address": b.address,
             "service_name": matching_service.name if matching_service else service_name
         })
-    candidates.sort(key=lambda x: x["rating"], reverse=True)
+    candidates.sort(key=lambda x: float(x["rating"]) if x["rating"] is not None else -1.0, reverse=True)
     return candidates[:count]
 
 @app.post("/api/ai/hairstyle-advisor")

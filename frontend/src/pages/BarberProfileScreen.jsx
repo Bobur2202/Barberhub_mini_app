@@ -158,7 +158,8 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
       <div className="sticky top-0 bg-[#F8FAFC]/95 dark:bg-slate-950/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+          aria-label="Back"
+          className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -603,7 +604,8 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
             </span>
             <button
               onClick={() => setLightboxIndex(null)}
-              className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
+              aria-label="Close lightbox"
+              className="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

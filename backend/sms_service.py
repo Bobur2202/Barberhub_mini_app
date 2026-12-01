@@ -87,12 +87,5 @@ async def send_sms(phone: str, message: str) -> Dict[str, Any]:
         except Exception as e:
             logger.error(f"Eskiz SMS API ulanish xatosi: {e}")
 
-    # Simulyatsiya rejimi (Eskiz sozlanmagan bo'lsa ham tizim uzluksiz ishlaydi)
-    logger.info(
-        f"\n=======================================================\n"
-        f"📱 [SMS SHLYUZI] XABAR YUBORILDI:\n"
-        f"➡️ Qabul qiluvchi: +{clean_phone}\n"
-        f"💬 Matn:\n\"{message}\"\n"
-        f"======================================================="
-    )
-    return {"success": True, "phone": clean_phone, "mode": "simulated"}
+    logger.warning(f"Eskiz SMS sozlanmagan, xabar yuborilmadi -> +{clean_phone}")
+    return {"success": False, "phone": clean_phone, "error": "Eskiz SMS credentials not configured"}

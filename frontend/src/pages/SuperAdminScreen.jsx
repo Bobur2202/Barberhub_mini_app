@@ -50,14 +50,16 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <div className="flex items-center space-x-2">
             <button
               onClick={data.loadStats}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 transition-colors"
+              aria-label="Refresh stats"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 transition-colors"
               title="Yangilash"
             >
               <RefreshCw className={`w-4 h-4 ${data.isLoading ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={onExit}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-red-500/80 text-blue-100 hover:text-white transition-colors flex items-center space-x-1 text-xs font-bold"
+              aria-label="Exit Super Admin"
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-red-500/80 text-blue-100 hover:text-white transition-colors flex items-center justify-center space-x-1 text-xs font-bold"
               title="Chiqish"
             >
               <LogOut className="w-4 h-4" />

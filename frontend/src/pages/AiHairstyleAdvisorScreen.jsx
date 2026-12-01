@@ -210,7 +210,8 @@ export default function AiHairstyleAdvisorScreen({
         <div className="flex items-center justify-between relative z-10">
           <button
             onClick={onBack}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all text-white"
+            aria-label="Back"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all text-white"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -218,7 +219,7 @@ export default function AiHairstyleAdvisorScreen({
           <div className="flex items-center space-x-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
             <Sparkles className="w-3.5 h-3.5 text-brand-orange animate-pulse" />
             <span className="text-xs font-black tracking-wide uppercase text-amber-300">
-              Gemini AI Vision
+              {lang === 'ru' ? 'Подбор стрижки' : lang === 'en' ? 'Style Advisor' : 'Turmak Maslahatchi'}
             </span>
           </div>
 
