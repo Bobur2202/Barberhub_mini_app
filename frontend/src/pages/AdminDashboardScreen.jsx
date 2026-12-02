@@ -336,6 +336,18 @@ export default function AdminDashboardScreen({
         </div>
       </div>
 
+      {barberProfile.is_verified === false && (
+        <div className="px-4 mt-2">
+          <div className="bg-info-bg border border-info/30 text-info rounded-2xl px-4 py-3 text-xs font-semibold">
+            {lang === 'ru'
+              ? 'Ваш профиль ожидает подтверждения Супер-админа. После одобрения вы появитесь в каталоге клиентов.'
+              : lang === 'en'
+                ? 'Your profile is awaiting Super Admin approval. Once approved, you will appear in the client catalog.'
+                : "Profilingiz Super Admin tasdig'ini kutmoqda. Tasdiqlangandan so'ng mijozlar katalogida ko'rinasiz."}
+          </div>
+        </div>
+      )}
+
       {mainTab === 'appointments' && <AppointmentsTab {...sharedProps} />}
       {mainTab === 'schedule' && <ScheduleTab {...sharedProps} />}
       {mainTab === 'services' && <ServicesTab {...sharedProps} />}
