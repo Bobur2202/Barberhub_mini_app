@@ -8,11 +8,11 @@ export default {
     extend: {
       colors: {
         brand: {
-          blue: '#0F172A',
-          'blue-dark': '#020617',
-          'blue-light': '#F1F5F9',
-          orange: '#D97706',
-          'orange-hover': '#B45309',
+          blue: '#1E40AF',
+          'blue-dark': '#1E3A8A',
+          'blue-light': '#EFF6FF',
+          orange: '#34D399',
+          'orange-hover': '#10B981',
           bg: '#F8FAFC',
           card: '#FFFFFF',
           muted: '#64748B',

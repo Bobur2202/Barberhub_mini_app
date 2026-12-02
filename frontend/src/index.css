@@ -6,7 +6,7 @@
   --tg-bg-color: #F8FAFC;
   --tg-text-color: #0F172A;
   --tg-hint-color: #64748B;
-  --tg-button-color: #0F172A;
+  --tg-button-color: #1E40AF;
   --tg-button-text-color: #FFFFFF;
   --tg-secondary-bg-color: #FFFFFF;
   --safe-area-top: env(safe-area-inset-top, 0px);
@@ -32,7 +32,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #D97706;
+    outline: 2px solid #10B981;
     outline-offset: 2px;
   }
 }
