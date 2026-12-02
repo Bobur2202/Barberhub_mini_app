@@ -42,13 +42,13 @@ export default function ScheduleTab(props) {
     <>
         <div className="px-4 mt-3 space-y-4 animate-in fade-in">
           {/* Bugun ish holati switch */}
-          <div className="bg-white rounded-3xl p-4 shadow-sm border border-blue-50">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-blue-50 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-gray-700">
+                <h3 className="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-slate-200">
                   {t.today_work_status_title || "Bugungi ish holati"}
                 </h3>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   {t.today_work_status_desc || "Agar bugun ishga chiqolmasangiz, bitta tugma bilan dam olishni yoqing"}
                 </p>
               </div>
@@ -57,8 +57,8 @@ export default function ScheduleTab(props) {
                 onClick={handleToggleWorkingToday}
                 className={`px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center space-x-1.5 transition-all shadow-xs ${
                   barberProfile.isWorkingToday !== false
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                    : 'bg-rose-100 text-rose-800 border border-rose-300'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+                    : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${barberProfile.isWorkingToday !== false ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
@@ -68,14 +68,14 @@ export default function ScheduleTab(props) {
           </div>
 
           {/* Haftalik Ish Vaqti */}
-          <div className="bg-white rounded-3xl p-4 shadow-sm border border-blue-50 space-y-3">
-            <div className="flex items-center space-x-2 border-b border-gray-100 pb-2.5">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-blue-50 dark:border-slate-800 space-y-3">
+            <div className="flex items-center space-x-2 border-b border-gray-100 dark:border-slate-800 pb-2.5">
               <Clock className="w-4 h-4 text-brand-orange" />
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
+                <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-white">
                   {t.daily_work_hours_title || "Kunlik ish vaqti"}
                 </h3>
-                <span className="text-xs text-gray-400 block">
+                <span className="text-xs text-gray-400 dark:text-slate-400 block">
                   {t.daily_work_hours_hint || "00:00 dan 23:59 gacha istalgan soat va minutni tanlang"}
                 </span>
               </div>
@@ -130,15 +130,15 @@ export default function ScheduleTab(props) {
           </div>
 
           {/* Tushlik / Tanaffus vaqti */}
-          <div className="bg-white rounded-3xl p-4 shadow-sm border border-blue-50 space-y-3">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-blue-50 dark:border-slate-800 space-y-3">
+            <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-2.5">
               <div className="flex items-center space-x-2">
-                <Coffee className="w-4 h-4 text-amber-600" />
+                <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <div>
-                  <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-white">
                     {t.lunch_break_title || "Tushlik / Tanaffus vaqti"}
                   </h3>
-                  <span className="text-xs text-gray-400 block">
+                  <span className="text-xs text-gray-400 dark:text-slate-400 block">
                     {t.lunch_break_hint || "Bu vaqtda mijozlar navbat ololmaydi"}
                   </span>
                 </div>
@@ -203,14 +203,14 @@ export default function ScheduleTab(props) {
           </div>
 
           {/* Haftalik Dam Olish Kunlari */}
-          <div className="bg-white rounded-3xl p-4 shadow-sm border border-blue-50 space-y-3">
-            <div className="flex items-center space-x-2 border-b border-gray-100 pb-2.5">
-              <CalendarDays className="w-4 h-4 text-brand-blue" />
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-blue-50 dark:border-slate-800 space-y-3">
+            <div className="flex items-center space-x-2 border-b border-gray-100 dark:border-slate-800 pb-2.5">
+              <CalendarDays className="w-4 h-4 text-brand-blue dark:text-blue-400" />
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue">
+                <h3 className="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-white">
                   {t.weekly_days_off_title || "Haftalik dam olish kunlari"}
                 </h3>
-                <span className="text-xs text-gray-400 block">
+                <span className="text-xs text-gray-400 dark:text-slate-400 block">
                   {t.weekly_days_off_hint || "Qaysi kunlarda ishlamasligingizni belgilang"}
                 </span>
               </div>
@@ -227,7 +227,7 @@ export default function ScheduleTab(props) {
                     className={`py-2 px-1 rounded-xl text-xs font-extrabold transition-all border ${
                       isOff
                         ? 'bg-rose-500 text-white border-rose-600 shadow-2xs'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border-gray-200'
+                        : 'bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 border-gray-200 dark:border-slate-700'
                     }`}
                   >
                     <span>{getTranslatedDayName(day, lang)}</span>

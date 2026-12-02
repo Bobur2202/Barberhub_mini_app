@@ -321,7 +321,7 @@ function AppShell() {
   const initialRoute = '/catalog';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-sans antialiased text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 font-sans antialiased text-slate-900 dark:text-slate-100 transition-colors">
       {!isOnline && (
         <div className="bg-red-600 text-white text-center text-xs font-bold py-2 px-4 sticky top-0 z-50">
           {lang === 'ru'
@@ -510,18 +510,18 @@ function AppShell() {
       </Suspense>
 
       {showClientBottomNav && (
-        <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200/70 py-2 px-4 flex items-center justify-around shadow-lg z-40">
+        <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800 py-2 px-4 flex items-center justify-around shadow-lg z-40">
           <button
             onClick={() => navigate('/catalog')}
             className={`flex flex-col items-center space-y-1 transition-all ${
               location.pathname === '/catalog'
-                ? 'text-brand-blue font-extrabold scale-105'
-                : 'text-gray-400 font-medium hover:text-gray-600'
+                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
+                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/catalog' ? 'bg-blue-50 text-brand-blue' : ''
+                location.pathname === '/catalog' ? 'bg-blue-50 dark:bg-blue-950/60 text-brand-blue dark:text-blue-400' : ''
               }`}
             >
               <Scissors className="w-5 h-5" />
@@ -533,13 +533,13 @@ function AppShell() {
             onClick={() => navigate('/ai-advisor')}
             className={`flex flex-col items-center space-y-1 relative transition-all ${
               location.pathname === '/ai-advisor'
-                ? 'text-brand-blue font-extrabold scale-105'
-                : 'text-gray-400 font-medium hover:text-gray-600'
+                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
+                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/ai-advisor' ? 'bg-amber-50 text-brand-orange' : ''
+                location.pathname === '/ai-advisor' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-brand-orange' : ''
               }`}
             >
               <Sparkles className="w-5 h-5" />
@@ -556,13 +556,13 @@ function AppShell() {
             onClick={() => navigate('/appointments')}
             className={`flex flex-col items-center space-y-1 relative transition-all ${
               location.pathname === '/appointments'
-                ? 'text-brand-blue font-extrabold scale-105'
-                : 'text-gray-400 font-medium hover:text-gray-600'
+                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
+                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/appointments' ? 'bg-blue-50 text-brand-blue' : ''
+                location.pathname === '/appointments' ? 'bg-blue-50 dark:bg-blue-950/60 text-brand-blue dark:text-blue-400' : ''
               }`}
             >
               <Calendar className="w-5 h-5" />

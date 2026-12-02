@@ -40,18 +40,18 @@ export default function BeforeAfterSlider({
   const displayStyle = styleName || (lang === 'ru' ? 'Трансформация' : lang === 'en' ? 'Transformation' : 'Transformatsiya');
 
   return (
-    <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-blue-50">
+    <div className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-sm border border-blue-50 dark:border-slate-800">
       {/* Title & Tag */}
       <div className="p-3.5 pb-2.5 flex items-center justify-between">
         <div>
           <span className="text-xs font-black uppercase tracking-wider text-brand-orange block">
             {displayStyle}
           </span>
-          <h4 className="text-xs font-black text-brand-blue">
+          <h4 className="text-xs font-black text-brand-blue dark:text-white">
             {displayTitle}
           </h4>
         </div>
-        <div className="flex items-center space-x-1 text-xs font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
+        <div className="flex items-center space-x-1 text-xs font-bold text-gray-400 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
           <span>{t.slider_drag_hint || (lang === 'ru' ? 'Потяните' : lang === 'en' ? 'Slide' : "Surib ko'ring")}</span>
           <span>⟷</span>
         </div>

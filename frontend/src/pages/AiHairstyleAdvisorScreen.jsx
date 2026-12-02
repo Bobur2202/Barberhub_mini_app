@@ -192,7 +192,7 @@ export default function AiHairstyleAdvisorScreen({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-24 max-w-md mx-auto transition-colors">
       {/* Toast */}
       {shareSuccessToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center space-x-1.5 animate-in fade-in">

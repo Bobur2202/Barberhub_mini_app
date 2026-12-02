@@ -13,6 +13,10 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 @layer base {
   body {
     background-color: var(--tg-bg-color, #F8FAFC);
