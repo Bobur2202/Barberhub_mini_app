@@ -20,8 +20,8 @@ export default function MapNavigationModal({
 
   const actualAddress = address || barber?.address || 'Toshkent shahri';
   const actualName = barberName || barber?.name || (lang === 'ru' ? 'Барбершоп' : lang === 'en' ? 'Barbershop' : 'Sartaroshxona');
-  const pointLat = lat || barber?.lat || 41.311081;
-  const pointLng = lng || barber?.lng || 69.240562;
+  const pointLat = lat ?? barber?.coordinates?.lat ?? barber?.lat ?? 41.311081;
+  const pointLng = lng ?? barber?.coordinates?.lng ?? barber?.lng ?? 69.240562;
 
   const translatedAddr = getTranslatedAddress(actualAddress, lang) || (lang === 'ru' ? 'г. Ташкент' : lang === 'en' ? 'Tashkent city' : 'Toshkent shahri');
 

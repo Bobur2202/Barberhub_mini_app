@@ -673,8 +673,8 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         onClose={() => setShowMapModal(false)}
         address={barber.address}
         barberName={barber.name}
-        lat={barber.lat}
-        lng={barber.lng}
+        lat={barber.coordinates?.lat ?? barber.lat}
+        lng={barber.coordinates?.lng ?? barber.lng}
         lang={lang}
         mode={mapModalMode}
       />

@@ -164,13 +164,15 @@ export default function CatalogScreen({
 
   // Har bir usta uchun masofani va piyoda vaqtni hisoblash
   const processedBarbers = barbersList.map((barber) => {
+    const barberLat = barber.coordinates?.lat ?? barber.lat;
+    const barberLng = barber.coordinates?.lng ?? barber.lng;
     let distanceKm = null;
-    if (userCoords && barber.lat && barber.lng) {
+    if (userCoords && barberLat != null && barberLng != null) {
       distanceKm = calculateDistanceKm(
         userCoords.lat,
         userCoords.lng,
-        barber.lat,
-        barber.lng
+        barberLat,
+        barberLng
       );
     } else if (barber.distance) {
       const match = String(barber.distance).match(/([\d.]+)/);
@@ -183,6 +185,8 @@ export default function CatalogScreen({
 
     return {
       ...barber,
+      lat: barberLat,
+      lng: barberLng,
       calculatedDistance: distanceKm,
       displayDistance: distString,
       walkTimeText
