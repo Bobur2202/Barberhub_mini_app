@@ -6,7 +6,7 @@ export default function StatsTab({ statsData }) {
     <div className="space-y-4 animate-in fade-in">
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 text-ink flex items-center justify-center mb-2">
+          <div className="w-8 h-8 rounded-xl bg-info-bg text-ink flex items-center justify-center mb-2">
             <Scissors className="w-4 h-4 text-accent" />
           </div>
           <span className="text-xs font-semibold text-muted block">Jami ustalar</span>
@@ -32,18 +32,18 @@ export default function StatsTab({ statsData }) {
         </div>
 
         <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
-          <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2">
+          <div className="w-8 h-8 rounded-xl bg-info-bg text-info flex items-center justify-center mb-2">
             <Users className="w-4 h-4" />
           </div>
           <span className="text-xs font-semibold text-muted block">Faol mijozlar</span>
-          <span className="text-xl font-black text-purple-900 mt-0.5 block">
+          <span className="text-xl font-black text-info mt-0.5 block">
             {statsData?.active_clients_count ?? 0}
           </span>
           <span className="text-xs text-purple-600 font-bold block mt-1">Telegram orqali</span>
         </div>
 
         <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2">
+          <div className="w-8 h-8 rounded-xl bg-primary/15 text-amber-600 flex items-center justify-center mb-2">
             <DollarSign className="w-4 h-4" />
           </div>
           <span className="text-xs font-semibold text-muted block">Umumiy aylanma</span>
@@ -101,7 +101,7 @@ export default function StatsTab({ statsData }) {
           <ShieldCheck className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="text-xs font-bold text-emerald-900">
+          <h4 className="text-xs font-bold text-success">
             Tizim barqaror va onlayn ishlamoqda
           </h4>
           <p className="text-xs text-success mt-0.5 leading-relaxed">

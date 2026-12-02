@@ -628,8 +628,8 @@ export default function ClientAppointmentsScreen({
 
             <form onSubmit={handleSubmitReview} className="space-y-3.5">
               {/* Star Rating Picker (1 to 5) */}
-              <div className="text-center p-3 bg-amber-50/70 rounded-2xl border border-amber-200/60">
-                <label className="block text-xs font-bold text-amber-900 mb-1.5">
+              <div className="text-center p-3 bg-primary/15 rounded-2xl border border-primary/40">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   {t.your_rating_label || "Sizning bahoingiz"}:
                 </label>
                 <div className="flex items-center justify-center space-x-2">
@@ -796,7 +796,7 @@ export default function ClientAppointmentsScreen({
                 </div>
               </div>
 
-              <div className="p-2.5 bg-blue-50/70 rounded-xl border border-border text-xs text-ink font-semibold">
+              <div className="p-2.5 bg-info-bg rounded-xl border border-border text-xs text-ink font-semibold">
                 Tanlangan yangi vaqt: <strong className="text-ink">{rescheduleDate}, {rescheduleTime}</strong>
               </div>
 

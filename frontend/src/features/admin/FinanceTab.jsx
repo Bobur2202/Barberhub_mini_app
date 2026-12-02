@@ -68,7 +68,7 @@ export default function FinanceTab(props) {
                 </span>
               </div>
 
-              <div className="p-3.5 bg-blue-50/70 border border-border rounded-2xl">
+              <div className="p-3.5 bg-info-bg border border-border rounded-2xl">
                 <span className="text-xs font-bold text-muted block">
                   {t.total_clients_label || (lang === 'ru' ? 'Всего клиентов' : lang === 'en' ? 'Total clients' : 'Jami mijozlar')}
                 </span>
@@ -108,31 +108,31 @@ export default function FinanceTab(props) {
           </div>
 
           {/* 5. SaaS Obuna & 14 kunlik Sinov Davri */}
-          <div className="bg-gradient-to-br from-info to-info-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+          <div className="bg-surface border border-border rounded-3xl p-5 text-ink shadow-sm relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
                 <Sparkles className="w-3 h-3" />
                 <span>{t.trial_badge}</span>
               </span>
-              <span className="text-xs font-bold text-amber-300">
+              <span className="text-xs font-bold text-accent">
                 {t.trial_days_left}
               </span>
             </div>
 
-            <h3 className="text-base font-extrabold">
+            <h3 className="text-base font-extrabold text-ink">
               {t.pro_plan}
             </h3>
-            <p className="text-xs text-blue-100/80 mt-1 leading-relaxed">
+            <p className="text-xs text-ink-2 mt-1 leading-relaxed">
               {t.pro_features}
             </p>
 
-            <div className="w-full bg-white/10 rounded-full h-1.5 mt-4 overflow-hidden">
+            <div className="w-full bg-surface-2 rounded-full h-1.5 mt-4 overflow-hidden">
               <div className="bg-primary h-full rounded-full" style={{ width: '78%' }}></div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
               <div>
-                <span className="text-xs text-blue-200 block text-xs">
+                <span className="text-xs text-muted block">
                   {lang === 'ru' ? 'Ежемесячная оплата:' : lang === 'en' ? 'Monthly fee:' : "Oylik to'lov:"}
                 </span>
                 <span className="text-sm font-black text-accent">

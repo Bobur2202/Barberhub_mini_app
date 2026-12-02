@@ -489,7 +489,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         <div className="px-4 mt-4 space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between text-xs text-muted font-semibold px-1">
             <span>{lang === 'ru' ? 'Результаты клиентов мастера' : lang === 'en' ? 'Real client transformation results' : "Ustaning real mijozlari natijalari"}</span>
-            <span className="text-xs text-accent bg-amber-50 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-xs text-accent bg-primary/15 px-2 py-0.5 rounded-full font-bold">
               {lang === 'ru' ? 'Интерактивный слайдер' : lang === 'en' ? 'Interactive slider' : "Interaktiv slayd"}
             </span>
           </div>

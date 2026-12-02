@@ -105,14 +105,14 @@ export default function AppointmentsTab(props) {
               </div>
               <div>
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-xs font-black text-amber-950">
+                  <span className="text-xs font-black text-ink">
                     {lang === 'ru' ? '☕ Вы на перерыве' : lang === 'en' ? '☕ On a quick break' : '☕ Tezkor tanaffusdasiz'}
                   </span>
                   <span className="text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary px-2 py-0.5 rounded-full">
                     {Math.max(1, Math.ceil((quickBreakUntil - Date.now()) / 60000))} {lang === 'ru' ? 'мин осталось' : lang === 'en' ? 'min left' : 'daq qoldi'}
                   </span>
                 </div>
-                <p className="text-xs text-amber-900/80 mt-0.5">
+                <p className="text-xs text-ink mt-0.5">
                   {lang === 'ru' ? 'Клиенты не могут записаться на этот период' : lang === 'en' ? 'Clients cannot book during this interval' : 'Bu vaqtda mijozlar yangi navbat yozila olmaydi'}
                 </p>
               </div>
@@ -134,21 +134,21 @@ export default function AppointmentsTab(props) {
             <div className="flex items-center space-x-1.5">
               <button
                 onClick={() => handleStartQuickBreak(15)}
-                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 rounded-lg text-xs font-bold active:scale-95 transition-all"
+                className="px-2.5 py-1 bg-primary/15 hover:bg-primary/25 text-ink border border-primary/40 rounded-lg text-xs font-bold active:scale-95 transition-all"
                 title="15 daqiqa tanaffus"
               >
                 ☕ 15 {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
               </button>
               <button
                 onClick={() => handleStartQuickBreak(30)}
-                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 rounded-lg text-xs font-bold active:scale-95 transition-all"
+                className="px-2.5 py-1 bg-primary/15 hover:bg-primary/25 text-ink border border-primary/40 rounded-lg text-xs font-bold active:scale-95 transition-all"
                 title="30 daqiqa tanaffus"
               >
                 ☕ 30 {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
               </button>
               <button
                 onClick={() => handleStartQuickBreak(45)}
-                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 rounded-lg text-xs font-bold active:scale-95 transition-all"
+                className="px-2.5 py-1 bg-primary/15 hover:bg-primary/25 text-ink border border-primary/40 rounded-lg text-xs font-bold active:scale-95 transition-all"
                 title="45 daqiqa tanaffus"
               >
                 ☕ 45 {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
@@ -537,7 +537,7 @@ export default function AppointmentsTab(props) {
                         onClick={() => handleCallClient(apt.id)}
                         className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${
                           apt.queue_status === 'ready_call'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            ? 'bg-success-bg text-success border border-success/35'
                             : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs hover:opacity-90 active:scale-95'
                         }`}
                         title={lang === 'ru' ? 'Вызвать клиента к креслу' : lang === 'en' ? 'Call client to barber chair' : "Mijozga navbati yetganini xabar qilish"}

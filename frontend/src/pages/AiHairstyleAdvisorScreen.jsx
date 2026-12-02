@@ -324,7 +324,7 @@ export default function AiHairstyleAdvisorScreen({
               </p>
 
               <div className="flex flex-col space-y-2.5">
-                <label className="flex items-start space-x-2 text-left text-xs text-ink-2 bg-blue-50/70 p-2.5 rounded-xl border border-border cursor-pointer">
+                <label className="flex items-start space-x-2 text-left text-xs text-ink-2 bg-info-bg p-2.5 rounded-xl border border-border cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasConsent}
@@ -355,7 +355,7 @@ export default function AiHairstyleAdvisorScreen({
               </div>
 
               {aiError && (
-                <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold text-left">
+                <div className="mt-3 p-3 rounded-2xl bg-primary/15 border border-primary/40 text-ink text-xs font-semibold text-left">
                   {aiError}
                 </div>
               )}
@@ -381,7 +381,7 @@ export default function AiHairstyleAdvisorScreen({
                   <div
                     key={sample.id}
                     onClick={() => handleSelectSample(sample)}
-                    className="bg-blue-50/60 hover:bg-blue-100/60 rounded-2xl p-2.5 text-center cursor-pointer active:scale-95 transition-all border border-border group"
+                    className="bg-info-bg hover:bg-info-bg rounded-2xl p-2.5 text-center cursor-pointer active:scale-95 transition-all border border-border group"
                   >
                     <div className="w-14 h-14 rounded-full mx-auto overflow-hidden shadow-xs border border-white mb-1.5 group-hover:scale-105 transition-transform">
                       <img
@@ -407,7 +407,7 @@ export default function AiHairstyleAdvisorScreen({
         {!isScanning && aiResult && (
           <div className="space-y-4 animate-in fade-in">
             {/* Yuz shakli kartasi */}
-            <div className="bg-gradient-to-br from-white via-white to-blue-50/50 rounded-3xl p-5 shadow-sm border border-border">
+            <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
               <div className="flex items-start space-x-3.5">
                 {selectedImage && (
                   <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-md border-2 border-info/30 shrink-0">
@@ -421,7 +421,7 @@ export default function AiHairstyleAdvisorScreen({
 
                 <div className="flex-1">
                   <div className="flex items-center space-x-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-ink font-black text-xs uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-full bg-info-bg text-ink font-black text-xs uppercase tracking-wider">
                       Aniqlangan Yuz Shakli
                     </span>
                   </div>
@@ -510,7 +510,7 @@ export default function AiHairstyleAdvisorScreen({
                     {/* Tafsilotlar */}
                     <div className="p-4 space-y-3.5">
                       {/* Nima uchun sizga mos? */}
-                      <div className="bg-blue-50/70 rounded-2xl p-3 border border-border/60">
+                      <div className="bg-info-bg rounded-2xl p-3 border border-border/60">
                         <span className="text-xs font-black text-ink uppercase tracking-wide block mb-1">
                           {lang === 'ru' ? '💡 Почему подходит именно вам?' : lang === 'en' ? '💡 Why does this suit you?' : '💡 Nima uchun aynan sizga mos?'}
                         </span>
@@ -520,8 +520,8 @@ export default function AiHairstyleAdvisorScreen({
                       </div>
 
                       {/* Styling va parvarish */}
-                      <div className="bg-amber-50/70 rounded-2xl p-3 border border-amber-100/60">
-                        <span className="text-xs font-black text-amber-900 uppercase tracking-wide block mb-1">
+                      <div className="bg-primary/15 rounded-2xl p-3 border border-primary/40">
+                        <span className="text-xs font-black text-ink uppercase tracking-wide block mb-1">
                           {lang === 'ru' ? '✂️ Как укладывать дома (Стайлинг)?' : lang === 'en' ? '✂️ Home Styling Tips:' : '✂️ Uyda qanday shakl berish (Styling)?'}
                         </span>
                         <p className="text-xs text-ink-2 leading-relaxed font-medium">
@@ -531,7 +531,7 @@ export default function AiHairstyleAdvisorScreen({
                           <span className="text-muted font-semibold">
                             {lang === 'ru' ? 'Рекомендуемое средство:' : lang === 'en' ? 'Recommended product:' : 'Tavsiya etilgan vosita:'}
                           </span>
-                          <span className="font-extrabold text-amber-900">{style.recommended_product}</span>
+                          <span className="font-extrabold text-ink">{style.recommended_product}</span>
                         </div>
                       </div>
 
@@ -550,7 +550,7 @@ export default function AiHairstyleAdvisorScreen({
                           {style.matching_barbers?.map((barber) => (
                             <div
                               key={barber.id}
-                              className="bg-surface-2 rounded-2xl p-3 border border-border flex items-center justify-between hover:bg-blue-50/50 transition-colors"
+                              className="bg-surface-2 rounded-2xl p-3 border border-border flex items-center justify-between hover:bg-info-bg transition-colors"
                             >
                               <div className="flex items-center space-x-3">
                                 <img

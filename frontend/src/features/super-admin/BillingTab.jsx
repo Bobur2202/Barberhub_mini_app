@@ -26,7 +26,7 @@ export default function BillingTab({
               Tariflar va To&apos;lov Sozlamalari
             </h3>
           </div>
-          <span className="text-xs bg-amber-100 text-amber-900 font-extrabold px-2 py-0.5 rounded-full">
+          <span className="text-xs bg-primary/15 text-ink font-extrabold px-2 py-0.5 rounded-full">
             Faqat Super Admin
           </span>
         </div>
@@ -225,7 +225,7 @@ export default function BillingTab({
                   setPlatformSettings((p) => ({ ...p, maintenance_message: e.target.value }))
                 }
                 placeholder="Profilaktika xabari..."
-                className="w-full bg-danger-bg rounded-xl px-3 py-2 text-xs font-medium text-red-900 border border-red-200 focus:outline-none"
+                className="w-full bg-danger-bg rounded-xl px-3 py-2 text-xs font-medium text-danger border border-danger/35 focus:outline-none"
               />
             )}
           </div>
@@ -305,19 +305,19 @@ export default function BillingTab({
             <div key={b.id} className="bg-surface rounded-3xl p-4 shadow-sm border border-border space-y-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-50 text-ink flex items-center justify-center font-bold text-sm">
+                  <div className="w-11 h-11 rounded-2xl bg-info-bg text-ink flex items-center justify-center font-bold text-sm">
                     {b.name?.charAt(0) || 'U'}
                   </div>
                   <div>
                     <h4 className="font-extrabold text-sm text-ink truncate flex items-center space-x-1.5">
                       <span>{b.name}</span>
                       {b.is_verified && (
-                        <span className="text-xs text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded-full font-black border border-blue-200">
+                        <span className="text-xs text-info bg-info-bg px-1.5 py-0.2 rounded-full font-black border border-info/30">
                           ✓
                         </span>
                       )}
                       {b.is_promoted && (
-                        <span className="text-xs bg-amber-400 text-amber-950 font-black px-1.5 rounded-full">
+                        <span className="text-xs bg-primary text-on-primary font-black px-1.5 rounded-full">
                           📢 Reklama
                         </span>
                       )}
@@ -331,12 +331,12 @@ export default function BillingTab({
                 <span
                   className={`text-xs font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 ${
                     isPaid
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-success-bg text-success'
                       : isSuspended
-                        ? 'bg-red-100 text-red-800'
+                        ? 'bg-danger-bg text-danger'
                         : isExpiring
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
-                          : 'bg-blue-100 text-ink'
+                          ? 'bg-primary/15 text-ink border border-primary/40 animate-pulse'
+                          : 'bg-info-bg text-ink'
                   }`}
                 >
                   {isPaid && <span>🟢 Faol obuna</span>}
@@ -356,19 +356,19 @@ export default function BillingTab({
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'extend_trial_7')}
-                    className="flex-1 py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition-colors"
+                    className="flex-1 py-1.5 px-2 bg-primary/15 hover:bg-primary/25 text-ink border border-primary/40 rounded-xl text-xs font-bold transition-colors"
                   >
                     +7 kun
                   </button>
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'activate_paid')}
-                    className="flex-1 py-1.5 px-2 bg-success-bg hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-colors"
+                    className="flex-1 py-1.5 px-2 bg-success-bg hover:bg-success-bg text-success border border-success/35 rounded-xl text-xs font-bold transition-colors"
                   >
                     🟢 Obuna
                   </button>
                   <button
                     onClick={() => handleSubscriptionAction(b.id, 'suspend')}
-                    className="py-1.5 px-2 bg-danger-bg hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold transition-colors"
+                    className="py-1.5 px-2 bg-danger-bg hover:bg-danger-bg text-danger border border-danger/35 rounded-xl text-xs font-bold transition-colors"
                   >
                     🔴 To&apos;xtatish
                   </button>
@@ -379,8 +379,8 @@ export default function BillingTab({
                     onClick={() => handleSubscriptionAction(b.id, 'toggle_promoted')}
                     className={`flex-1 py-1 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center space-x-1 ${
                       b.is_promoted
-                        ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs font-black'
-                        : 'bg-amber-50/80 hover:bg-amber-100 text-amber-900 border-amber-200'
+                        ? 'bg-primary text-on-primary border-amber-500 shadow-2xs font-black'
+                        : 'bg-primary/15 hover:bg-primary/25 text-ink border-primary/40'
                     }`}
                   >
                     <span>{b.is_promoted ? '📢 Reklama Faol' : '📢 Reklama berish'}</span>
@@ -391,7 +391,7 @@ export default function BillingTab({
                     className={`flex-1 py-1 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center space-x-1 ${
                       b.is_verified
                         ? 'bg-blue-600 text-white border-blue-700 shadow-2xs font-black'
-                        : 'bg-blue-50/80 hover:bg-blue-100 text-blue-900 border-blue-200'
+                        : 'bg-info-bg hover:bg-info-bg text-info border-info/30'
                     }`}
                   >
                     <span>{b.is_verified ? '✓ Tasdiqlangan' : '✓ Tasdiqlash'}</span>

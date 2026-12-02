@@ -294,7 +294,7 @@ export default function AdminModals(props) {
             <button
               type="button"
               onClick={() => avatarFileInputRef.current?.click()}
-              className="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-ink rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-blue-200/70 mb-3"
+              className="w-full py-2.5 bg-info-bg hover:bg-info-bg text-ink rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-info/30 mb-3"
             >
               <Upload className="w-4 h-4" />
               <span>{t.upload_from_device || "Telefondan rasm yuklash"}</span>
@@ -394,7 +394,7 @@ export default function AdminModals(props) {
             <button
               type="button"
               onClick={() => salonFileInputRef.current?.click()}
-              className="w-full py-3 bg-amber-50 hover:bg-amber-100 text-ink rounded-2xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-amber-200/80 mb-3 shadow-2xs"
+              className="w-full py-3 bg-primary/15 hover:bg-primary/25 text-ink rounded-2xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-primary/40 mb-3 shadow-2xs"
             >
               <Upload className="w-4 h-4 text-accent" />
               <span>{t.choose_file || "Telefondan rasm tanlash (Galereya / Kamera)"}</span>

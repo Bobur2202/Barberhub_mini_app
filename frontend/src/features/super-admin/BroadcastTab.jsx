@@ -15,7 +15,7 @@ export default function BroadcastTab({
   return (
     <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border space-y-4 animate-in fade-in">
       <div className="flex items-center space-x-2 border-b border-border pb-3">
-        <div className="w-9 h-9 rounded-2xl bg-amber-50 text-accent flex items-center justify-center font-bold">
+        <div className="w-9 h-9 rounded-2xl bg-primary/15 text-accent flex items-center justify-center font-bold">
           <Send className="w-5 h-5" />
         </div>
         <div>
@@ -77,7 +77,7 @@ export default function BroadcastTab({
           />
         </div>
 
-        <div className="p-3 bg-blue-50/70 rounded-2xl border border-border text-xs text-ink-2">
+        <div className="p-3 bg-info-bg rounded-2xl border border-border text-xs text-ink-2">
           <span className="font-bold text-ink block mb-1">Telegramda ko&apos;rinishi:</span>
           <div className="bg-surface p-2.5 rounded-xl border border-border text-ink">
             <p className="font-extrabold text-ink mb-1">📢 {broadcastTitle || 'Sarlavha'}</p>
@@ -101,7 +101,7 @@ export default function BroadcastTab({
       </form>
 
       {broadcastResult && (
-        <div className="p-3 bg-success-bg border border-emerald-200 rounded-2xl text-xs text-emerald-800 font-semibold flex items-center space-x-2 animate-in fade-in">
+        <div className="p-3 bg-success-bg border border-success/35 rounded-2xl text-xs text-success font-semibold flex items-center space-x-2 animate-in fade-in">
           <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
           <span>{broadcastResult.message}</span>
         </div>

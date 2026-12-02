@@ -290,7 +290,7 @@ export default function AdminDashboardScreen({
                   className={`px-2.5 py-1 rounded-full text-xs font-extrabold flex items-center space-x-1 transition-all shadow-2xs ${
                     barberProfile.isWorkingToday !== false
                       ? 'bg-green-100 text-green-800 hover:bg-green-200 border border-green-200'
-                      : 'bg-red-100 text-red-800 hover:bg-red-200 border border-red-200'
+                      : 'bg-danger-bg text-danger hover:bg-danger-bg border border-danger/35'
                   }`}
                 >
                   <span
@@ -323,7 +323,7 @@ export default function AdminDashboardScreen({
                 </button>
 
                 {barberProfile.breakTime?.enabled !== false && (
-                  <span className="inline-flex items-center space-x-1 text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-xl border border-amber-200">
+                  <span className="inline-flex items-center space-x-1 text-xs font-bold text-ink bg-primary/15 px-2 py-0.5 rounded-xl border border-primary/40">
                     <span>☕</span>
                     <span>
                       {barberProfile.breakTime?.start || '13:00'}-{barberProfile.breakTime?.end || '14:00'}

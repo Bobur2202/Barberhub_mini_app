@@ -16,7 +16,7 @@ export default function AdminsTab({
     <div className="space-y-4 animate-in fade-in pb-12">
       <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
         <div className="flex items-center space-x-3 mb-2">
-          <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-primary/15 text-amber-600 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
@@ -27,7 +27,7 @@ export default function AdminsTab({
           </div>
         </div>
 
-        <div className="mt-3 p-3 bg-amber-50/70 rounded-2xl border border-amber-200/60 text-xs text-amber-900 leading-relaxed">
+        <div className="mt-3 p-3 bg-primary/15 rounded-2xl border border-primary/40 text-xs text-ink leading-relaxed">
           <p>
             🔒 <b>Xavfsizlik qoidasi:</b> Faqat shu ro&apos;yxatda mavjud bo&apos;lgan Telegram ID
             egalarigina ilovaning Super Admin bo&apos;limiga kira oladi. Begona mijozlar yoki ustalarga
@@ -102,13 +102,13 @@ export default function AdminsTab({
               <div
                 key={admin.id}
                 className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
-                  isOwner ? 'bg-amber-50/50 border-amber-200/80 shadow-2xs' : 'bg-surface-2/70 border-border'
+                  isOwner ? 'bg-primary/15 border-primary/40 shadow-2xs' : 'bg-surface-2/70 border-border'
                 }`}
               >
                 <div className="flex items-center space-x-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                      isOwner ? 'bg-primary hover:bg-primary-hover text-on-primary' : 'bg-blue-100 text-ink'
+                      isOwner ? 'bg-primary hover:bg-primary-hover text-on-primary' : 'bg-info-bg text-ink'
                     }`}
                   >
                     {isOwner ? '👑' : '👤'}
@@ -130,14 +130,14 @@ export default function AdminsTab({
 
                 <div>
                   {isOwner ? (
-                    <span className="text-xs text-amber-800 font-extrabold bg-amber-100/60 px-2 py-1 rounded-lg">
+                    <span className="text-xs text-ink font-extrabold bg-primary/15 px-2 py-1 rounded-lg">
                       Ega
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleDeleteAdmin(admin.id)}
-                      className="p-2 rounded-xl text-danger hover:bg-danger-bg hover:text-red-700 transition-colors"
+                      className="p-2 rounded-xl text-danger hover:bg-danger-bg hover:text-danger transition-colors"
                       title="Adminni o'chirish"
                     >
                       <Trash2 className="w-4 h-4" />

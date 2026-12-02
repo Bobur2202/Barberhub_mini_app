@@ -544,7 +544,7 @@ export default function CatalogScreen({
                         )}
                       </h3>
                       {barber.is_promoted && (
-                        <span className="inline-flex items-center text-xs font-black uppercase tracking-wider text-amber-900 bg-gradient-to-r from-amber-300 to-yellow-400 px-2 py-0.5 rounded-full shadow-2xs shrink-0">
+                        <span className="inline-flex items-center text-xs font-black uppercase tracking-wider text-ink bg-gradient-to-r from-amber-300 to-yellow-400 px-2 py-0.5 rounded-full shadow-2xs shrink-0">
                           {lang === 'ru' ? 'Реклама' : lang === 'en' ? 'Promoted' : 'Reklama'}
                         </span>
                       )}
