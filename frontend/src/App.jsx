@@ -397,6 +397,8 @@ function AppShell() {
                 onSelectBarber={handleSelectBarber}
                 onGoToAppointments={() => navigate('/appointments')}
                 onOpenAiAdvisor={() => navigate('/ai-advisor')}
+                onBecomeBarber={() => navigate(currentBarberProfile ? '/admin' : '/register')}
+                hasBarberProfile={Boolean(currentBarberProfile)}
                 activeAppointmentsCount={activeAppointmentsCount}
                 upcomingTodayApt={upcomingTodayApt}
                 lastAppointment={lastAppointment}

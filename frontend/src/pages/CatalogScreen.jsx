@@ -40,6 +40,8 @@ export default function CatalogScreen({
   onGoToAppointments,
   activeAppointmentsCount = 0,
   onOpenAiAdvisor,
+  onBecomeBarber,
+  hasBarberProfile = false,
   upcomingTodayApt = null,
   lastAppointment = null,
   onQuickRebook
@@ -669,10 +671,59 @@ export default function CatalogScreen({
                 </p>
               </>
             ) : (
-              <p className="text-gray-500 dark:text-slate-400 text-sm font-medium">
-                {t.no_barbers_found || "Hech qanday usta topilmadi."}
-              </p>
+              <div className="space-y-4">
+                <p className="text-gray-500 dark:text-slate-400 text-sm font-medium">
+                  {t.no_barbers_found || "Hech qanday usta topilmadi."}
+                </p>
+                {onBecomeBarber && (
+                  <button
+                    type="button"
+                    onClick={onBecomeBarber}
+                    className="inline-flex items-center justify-center space-x-2 px-5 py-3 min-h-[44px] bg-brand-blue hover:bg-blue-900 text-white font-bold text-sm rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer"
+                  >
+                    <Scissors className="w-4 h-4 text-brand-orange" />
+                    <span>
+                      {hasBarberProfile
+                        ? lang === 'ru'
+                          ? 'Перейти в кабинет мастера'
+                          : lang === 'en'
+                            ? 'Open barber dashboard'
+                            : "Usta kabinetiga o'tish"
+                        : lang === 'ru'
+                          ? 'Стать мастером / Зарегистрироваться'
+                          : lang === 'en'
+                            ? 'Join as a barber'
+                            : "Usta sifatida qo'shilish"}
+                    </span>
+                  </button>
+                )}
+              </div>
             )}
+          </div>
+        )}
+
+        {!isLoading && displayedBarbers.length > 0 && onBecomeBarber && (
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={onBecomeBarber}
+              className="w-full py-3 px-4 min-h-[44px] bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center space-x-2 transition-colors cursor-pointer"
+            >
+              <Scissors className="w-4 h-4 text-brand-orange" />
+              <span>
+                {hasBarberProfile
+                  ? lang === 'ru'
+                    ? 'Перейти в кабинет мастера'
+                    : lang === 'en'
+                      ? 'Open barber dashboard'
+                      : "Usta kabinetiga o'tish"
+                  : lang === 'ru'
+                    ? 'Вы барбер? Зарегистрироваться как мастер'
+                    : lang === 'en'
+                      ? 'Are you a barber? Register your profile'
+                      : "Sartaroshmisiz? Usta sifatida ro'yxatdan o'ting"}
+              </span>
+            </button>
           </div>
         )}
       </div>
