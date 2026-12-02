@@ -89,7 +89,7 @@ function AppShell() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || params.get('startapp');
-    if (startParam === 'barber' && location.pathname === '/catalog') {
+    if (startParam === 'barber' && ['/role', '/catalog'].includes(location.pathname)) {
       navigate(currentBarberProfile ? '/admin' : '/register', { replace: true });
       return;
     }
@@ -318,7 +318,12 @@ function AppShell() {
   const effectiveRole = userRole || 'client';
   const showClientBottomNav =
     effectiveRole === 'client' && ['/catalog', '/ai-advisor', '/appointments'].includes(location.pathname);
-  const initialRoute = '/catalog';
+  const initialRoute =
+    userRole === 'barber' && currentBarberProfile
+      ? '/admin'
+      : userRole === 'client'
+        ? '/catalog'
+        : '/role';
 
   return (
     <div className="min-h-screen bg-bg font-sans antialiased text-ink transition-colors">
@@ -505,7 +510,7 @@ function AppShell() {
               )
             }
           />
-          <Route path="*" element={<Navigate to="/catalog" replace />} />
+          <Route path="*" element={<Navigate to={initialRoute} replace />} />
         </Routes>
       </Suspense>
 

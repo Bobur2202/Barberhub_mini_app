@@ -8,8 +8,8 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
     <div className="min-h-screen bg-bg flex flex-col justify-between px-5 py-8 max-w-md mx-auto text-ink">
       {/* Top Header */}
       <div className="pt-4 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-primary dark:bg-slate-900 flex items-center justify-center mx-auto text-white shadow-lg shadow-blue-900/10 mb-3 border border-transparent dark:border-slate-800">
-          <Scissors className="w-8 h-8 text-accent" />
+        <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto text-on-primary shadow-lg shadow-blue-900/10 mb-3 border border-border">
+          <Scissors className="w-8 h-8 text-on-primary" />
         </div>
         <h1 className="text-2xl font-black text-ink tracking-tight">
           Barber<span className="text-accent">Hub</span>
