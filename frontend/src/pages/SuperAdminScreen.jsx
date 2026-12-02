@@ -22,19 +22,19 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
   const data = useSuperAdminData();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-32 max-w-md mx-auto text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-bg pb-32 max-w-md mx-auto text-ink">
       {data.toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-brand-blue text-white py-2.5 px-4 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold animate-in fade-in max-w-xs text-center border border-white/20">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-primary text-on-primary py-2.5 px-4 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold animate-in fade-in max-w-xs text-center border border-white/20">
           <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
           <span>{data.toastMessage}</span>
         </div>
       )}
 
-      <div className="sticky top-0 bg-[#0F172A] text-white z-40 pt-4 px-4 pb-3 shadow-md">
+      <div className="sticky top-0 bg-bg text-white z-40 pt-4 px-4 pb-3 shadow-md">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-400 text-brand-blue flex items-center justify-center font-black shadow-md">
-              <Crown className="w-5 h-5 fill-brand-blue" />
+            <div className="w-8 h-8 rounded-xl bg-amber-400 text-ink flex items-center justify-center font-black shadow-md">
+              <Crown className="w-5 h-5 text-info" />
             </div>
             <div>
               <h1 className="text-base font-black tracking-tight flex items-center space-x-1.5">
@@ -94,7 +94,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('stats')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'stats' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'stats' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -103,7 +103,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('billing')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 relative ${
-              activeTab === 'billing' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'billing' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
@@ -115,7 +115,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('broadcast')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'broadcast' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'broadcast' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
             <Send className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('admins')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'admins' ? 'bg-amber-400 text-brand-blue shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'admins' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />

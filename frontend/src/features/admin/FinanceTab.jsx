@@ -42,53 +42,53 @@ export default function FinanceTab(props) {
     <>
         <div className="px-4 mt-3 space-y-4 animate-in fade-in">
           {/* Kunlik Kassa & Statistika */}
-          <div className="bg-white rounded-3xl p-5 shadow-sm border border-blue-50">
-            <div className="flex items-center justify-between mb-3 border-b border-gray-100 pb-2.5">
+          <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+            <div className="flex items-center justify-between mb-3 border-b border-border pb-2.5">
               <div className="flex items-center space-x-1.5">
-                <DollarSign className="w-4 h-4 text-emerald-600" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <DollarSign className="w-4 h-4 text-success" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-2">
                   {t.daily_cash_stats || (lang === 'ru' ? 'ЕЖЕДНЕВНАЯ КАССА И СТАТИСТИКА' : lang === 'en' ? 'DAILY CASH & STATISTICS' : 'Kunlik Kassa & Statistika')}
                 </h3>
               </div>
-              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-xs font-extrabold text-success bg-success-bg px-2 py-0.5 rounded-full border border-emerald-200">
                 {t.today_badge || (lang === 'ru' ? 'Сегодня' : lang === 'en' ? 'Today' : 'Bugun')}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-100 rounded-2xl">
-                <span className="text-xs font-bold text-gray-500 block">
+              <div className="p-3.5 bg-success-bg/70 border border-emerald-100 rounded-2xl">
+                <span className="text-xs font-bold text-muted block">
                   {t.today_revenue_title || t.today_revenue || (lang === 'ru' ? 'Касса за сегодня' : lang === 'en' ? "Today's revenue" : 'Bugungi kassa')}
                 </span>
-                <span className="text-lg font-black text-emerald-700 block mt-0.5">
+                <span className="text-lg font-black text-success block mt-0.5">
                   {todayRevenue.toLocaleString()} UZS
                 </span>
-                <span className="text-xs text-emerald-600 font-medium">
+                <span className="text-xs text-success font-medium">
                   {t.accepted_and_completed || (lang === 'ru' ? 'Принято + Завершено' : lang === 'en' ? 'Accepted + Completed' : 'Qabul qilingan + Tugatilgan')}
                 </span>
               </div>
 
-              <div className="p-3.5 bg-blue-50/70 border border-blue-100 rounded-2xl">
-                <span className="text-xs font-bold text-gray-500 block">
+              <div className="p-3.5 bg-blue-50/70 border border-border rounded-2xl">
+                <span className="text-xs font-bold text-muted block">
                   {t.total_clients_label || (lang === 'ru' ? 'Всего клиентов' : lang === 'en' ? 'Total clients' : 'Jami mijozlar')}
                 </span>
-                <span className="text-lg font-black text-brand-blue block mt-0.5">
+                <span className="text-lg font-black text-ink block mt-0.5">
                   {appointments.length} {t.clients_count_unit || (lang === 'ru' ? 'чел.' : lang === 'en' ? 'clients' : 'ta')}
                 </span>
-                <span className="text-xs text-gray-500 font-medium">
+                <span className="text-xs text-muted font-medium">
                   {t.all_bookings_today || (lang === 'ru' ? 'Все записи на сегодня' : lang === 'en' ? 'All bookings today' : 'Bugungi barcha navbatlar')}
                 </span>
               </div>
             </div>
 
-            <div className="mt-3 p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between text-xs">
+            <div className="mt-3 p-3 bg-surface-2 rounded-2xl border border-border flex items-center justify-between text-xs">
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span className="text-gray-600 font-medium">
+                <span className="text-ink-2 font-medium">
                   {t.completed_services_count || (lang === 'ru' ? 'Завершенные услуги:' : lang === 'en' ? 'Completed services:' : 'Tugatilgan xizmatlar:')}
                 </span>
               </div>
-              <span className="font-extrabold text-gray-900">
+              <span className="font-extrabold text-ink">
                 {appointments.filter(a => a.status === 'completed').length} {t.services_count_unit || (lang === 'ru' ? 'услуг' : lang === 'en' ? 'services' : 'ta')}
               </span>
             </div>
@@ -108,9 +108,9 @@ export default function FinanceTab(props) {
           </div>
 
           {/* 5. SaaS Obuna & 14 kunlik Sinov Davri */}
-          <div className="bg-gradient-to-br from-brand-blue to-brand-blue-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+          <div className="bg-gradient-to-br from-info to-info-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold bg-brand-orange text-brand-blue px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
+              <span className="text-xs font-extrabold bg-primary text-ink px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
                 <Sparkles className="w-3 h-3" />
                 <span>{t.trial_badge}</span>
               </span>
@@ -127,7 +127,7 @@ export default function FinanceTab(props) {
             </p>
 
             <div className="w-full bg-white/10 rounded-full h-1.5 mt-4 overflow-hidden">
-              <div className="bg-brand-orange h-full rounded-full" style={{ width: '78%' }}></div>
+              <div className="bg-primary h-full rounded-full" style={{ width: '78%' }}></div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
@@ -135,14 +135,14 @@ export default function FinanceTab(props) {
                 <span className="text-xs text-blue-200 block text-xs">
                   {lang === 'ru' ? 'Ежемесячная оплата:' : lang === 'en' ? 'Monthly fee:' : "Oylik to'lov:"}
                 </span>
-                <span className="text-sm font-black text-brand-orange">
+                <span className="text-sm font-black text-accent">
                   {(platformSettings.subscription_price || 50000).toLocaleString()} UZS / {t.per_month}
                 </span>
               </div>
 
               <button
                 onClick={() => setShowPaymentModal(true)}
-                className="px-4 py-2 bg-brand-orange hover:bg-brand-orange-hover text-brand-blue font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
+                className="px-4 py-2 bg-primary hover:bg-primary-hover text-ink font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
               >
                 {t.renew_subscription}
               </button>
@@ -185,7 +185,7 @@ export default function FinanceTab(props) {
               disabled={barberProfile.is_promoted}
               className={`w-full py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-2 shadow-md leading-normal ${
                 barberProfile.is_promoted
-                  ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 cursor-default'
+                  ? 'bg-success-bg text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 cursor-default'
                   : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 active:scale-98'
               }`}
             >
@@ -198,43 +198,43 @@ export default function FinanceTab(props) {
           </div>
 
           {/* 7. Akkaunt va Xavfsizlik (Cloud Persistence, Logout, Delete Account) */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-blue-50 dark:border-slate-800 text-slate-900 dark:text-white">
+          <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border text-ink">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-300 flex items-center space-x-1.5">
-                <ShieldCheck className="w-4 h-4 text-brand-blue dark:text-amber-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-2 flex items-center space-x-1.5">
+                <ShieldCheck className="w-4 h-4 text-ink dark:text-amber-400" />
                 <span>{t.account_settings_title || "Akkaunt va Xavfsizlik"}</span>
               </h3>
-              <span className="text-xs text-brand-blue dark:text-blue-300 font-extrabold bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 rounded-full flex items-center space-x-1 border border-blue-100 dark:border-blue-900/40">
-                <Cloud className="w-3 h-3 text-brand-orange dark:text-amber-400" />
+              <span className="text-xs text-info font-extrabold bg-info-bg px-2.5 py-0.5 rounded-full flex items-center space-x-1 border border-border dark:border-blue-900/40">
+                <Cloud className="w-3 h-3 text-accent dark:text-amber-400" />
                 <span>{t.cloud_saved_badge || "Bulutda saqlangan"}</span>
               </span>
             </div>
 
             {/* Telegram ID Protection Card */}
-            <div className="p-3.5 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-blue-100 dark:border-slate-700 flex items-start space-x-3">
-              <div className="w-8 h-8 rounded-xl bg-brand-blue dark:bg-slate-700 text-white dark:text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs">
+            <div className="p-3.5 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-border dark:border-slate-700 flex items-start space-x-3">
+              <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs">
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-brand-blue dark:text-white">
+                  <span className="text-xs font-bold text-ink">
                     Telegram ID: <code>{barberProfile.telegram_id || "87654321"}</code>
                   </span>
-                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="text-xs font-bold text-success bg-success-bg px-2 py-0.5 rounded-full border border-emerald-500/20">
                     {t.auto_restore_on || (lang === 'ru' ? 'Автовосстановление ВКЛ' : lang === 'en' ? 'Auto-restore ON' : 'Avto-tiklash ON')}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-muted mt-1 leading-relaxed">
                   {t.cloud_saved_desc || "Tarix tozalansa yoki botdan chiqib ketilsa ham sizning barcha ma'lumotlaringiz, izohlar va reyting saqlanib qoladi."}
                 </p>
               </div>
             </div>
 
             {/* Actions: Logout & Delete Account */}
-            <div className="space-y-2 mt-4 pt-3 border-t border-gray-100 dark:border-slate-800">
+            <div className="space-y-2 mt-4 pt-3 border-t border-border">
               <button
                 onClick={() => setShowLogoutModal(true)}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center space-x-2"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-ink-2 bg-surface-2 hover:bg-border dark:hover:bg-slate-700 transition-colors flex items-center justify-center space-x-2"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t.btn_logout || "Hisobdan chiqish (Log Out)"}</span>
@@ -242,7 +242,7 @@ export default function FinanceTab(props) {
 
               <button
                 onClick={() => setShowDeleteAccountModal(true)}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 dark:hover:border-red-900/40 transition-colors flex items-center justify-center space-x-2"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-danger hover:text-red-700 hover:bg-danger-bg dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 dark:hover:border-red-900/40 transition-colors flex items-center justify-center space-x-2"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{t.btn_delete_account || "Akkauntni butunlay o'chirish"}</span>

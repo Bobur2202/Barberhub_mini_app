@@ -30,26 +30,26 @@ export default function TimePickerField({ label, value, onChange, icon, lang = '
   const handleMinute = (newM) => onChange(`${h}:${newM}`);
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-900/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+    <div className="bg-surface-2 rounded-2xl p-3.5 border border-border shadow-2xs">
       <div className="flex items-center justify-between mb-2.5">
-        <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+        <span className="text-xs font-extrabold text-ink flex items-center space-x-1.5">
           {icon}
           <span>{label}</span>
         </span>
-        <span className="font-mono text-xs font-black text-amber-600 dark:text-amber-400 bg-white dark:bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-2xs">
+        <span className="font-mono text-xs font-black text-amber-600 dark:text-amber-400 bg-surface px-2.5 py-0.5 rounded-lg border border-border shadow-2xs">
           {h}:{m}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">
+          <label className="text-xs font-bold text-muted block mb-1">
             {t?.hour_label_24 || (lang === 'ru' ? 'Час (00 - 23)' : lang === 'en' ? 'Hour (00 - 23)' : 'Soat (00 - 23)')}
           </label>
           <select
             value={h}
             onChange={(e) => handleHour(e.target.value)}
-            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-2 text-xs font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            className="w-full bg-surface border border-border rounded-xl py-2 px-2 text-xs font-black text-ink focus:outline-none focus:ring-2 focus:ring-amber-500/20"
           >
             {HOURS_24.map((hour) => (
               <option key={hour} value={hour} className="dark:bg-slate-800 dark:text-white">
@@ -60,13 +60,13 @@ export default function TimePickerField({ label, value, onChange, icon, lang = '
         </div>
 
         <div>
-          <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-1">
+          <label className="text-xs font-bold text-muted block mb-1">
             {t?.minute_label_60 || (lang === 'ru' ? 'Минуты (00 - 59)' : lang === 'en' ? 'Minutes (00 - 59)' : 'Minut (00 - 59)')}
           </label>
           <select
             value={m}
             onChange={(e) => handleMinute(e.target.value)}
-            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-2 text-xs font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            className="w-full bg-surface border border-border rounded-xl py-2 px-2 text-xs font-black text-ink focus:outline-none focus:ring-2 focus:ring-amber-500/20"
           >
             {MINUTES_60.map((min) => (
               <option key={min} value={min} className="dark:bg-slate-800 dark:text-white">
@@ -77,8 +77,8 @@ export default function TimePickerField({ label, value, onChange, icon, lang = '
         </div>
       </div>
 
-      <div className="flex items-center space-x-1.5 mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-800">
-        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
+      <div className="flex items-center space-x-1.5 mt-2.5 pt-2 border-t border-border">
+        <span className="text-xs font-bold text-muted">
           {t?.quick_label || (lang === 'ru' ? 'Быстро:' : lang === 'en' ? 'Quick:' : 'Tezkor:')}
         </span>
         {['00', '15', '30', '45'].map((quickM) => (
@@ -89,7 +89,7 @@ export default function TimePickerField({ label, value, onChange, icon, lang = '
             className={`px-2 py-0.5 rounded-md text-xs font-bold transition-all ${
               m === quickM
                 ? 'bg-amber-500 dark:bg-amber-500 text-slate-950 font-black shadow-2xs'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                : 'bg-surface text-ink-2 hover:bg-slate-100 dark:hover:bg-slate-700 border border-border'
             }`}
           >
             :{quickM}

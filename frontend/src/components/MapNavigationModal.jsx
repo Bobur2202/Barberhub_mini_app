@@ -51,53 +51,53 @@ export default function MapNavigationModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white animate-in slide-in-from-bottom-5 duration-200">
+      <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-border text-ink animate-in slide-in-from-bottom-5 duration-200">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
-              {isTaxiOnly ? <span className="text-lg">🚕</span> : <Navigation className="w-5 h-5 text-brand-orange" />}
+            <div className="w-9 h-9 rounded-2xl bg-success-bg text-accent flex items-center justify-center border border-primary/20">
+              {isTaxiOnly ? <span className="text-lg">🚕</span> : <Navigation className="w-5 h-5 text-accent" />}
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900 dark:text-white">
+              <h3 className="font-black text-sm text-ink">
                 {isTaxiOnly
                   ? (lang === 'ru' ? 'Вызов такси' : lang === 'en' ? 'Order Taxi' : 'Taksi chaqirish')
                   : isMapOnly
                   ? (lang === 'ru' ? 'Открыть в картах' : lang === 'en' ? 'Open in Maps' : 'Xaritalarda ochish')
                   : (lang === 'ru' ? 'Маршрут и Такси' : lang === 'en' ? 'Maps & Taxi' : "Yo'nalish va Taksi")}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 font-medium truncate max-w-[200px]">
+              <p className="text-xs text-muted font-medium truncate max-w-[200px]">
                 {actualName}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors"
+            className="p-2 rounded-full bg-surface-2 text-muted hover:text-ink hover:bg-border transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Address Card */}
-        <div className="my-3 p-3 bg-gray-50 dark:bg-slate-800/70 rounded-2xl border border-gray-100 dark:border-slate-700/60 flex items-start space-x-2.5">
-          <MapPin className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" />
-          <span className="text-xs text-gray-700 dark:text-slate-200 font-semibold leading-relaxed">
+        <div className="my-3 p-3 bg-surface-2 rounded-2xl border border-border flex items-start space-x-2.5">
+          <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+          <span className="text-xs text-ink-2 font-semibold leading-relaxed">
             {translatedAddr}
           </span>
         </div>
 
         {/* Agar mode 'all' bo'lsa Tablar */}
         {!isMapOnly && !isTaxiOnly && (
-          <div className="flex space-x-1.5 p-1 bg-gray-100 dark:bg-slate-800 rounded-2xl mb-3">
+          <div className="flex space-x-1.5 p-1 bg-surface-2 rounded-2xl mb-3">
             <button
               type="button"
               onClick={() => setActiveTab('map')}
               className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-1 ${
                 activeTab === 'map'
-                  ? 'bg-white dark:bg-slate-900 text-brand-blue dark:text-white shadow-xs'
-                  : 'text-gray-500 dark:text-slate-400 hover:text-gray-800'
+                  ? 'bg-surface text-info shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <span>🗺️ {lang === 'ru' ? 'Карты' : lang === 'en' ? 'Maps' : 'Xaritalar'}</span>
@@ -107,8 +107,8 @@ export default function MapNavigationModal({
               onClick={() => setActiveTab('taxi')}
               className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-1 ${
                 activeTab === 'taxi'
-                  ? 'bg-white dark:bg-slate-900 text-brand-blue dark:text-white shadow-xs'
-                  : 'text-gray-500 dark:text-slate-400 hover:text-gray-800'
+                  ? 'bg-surface text-info shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <span>🚕 {lang === 'ru' ? 'Такси' : lang === 'en' ? 'Taxi' : 'Taksi'}</span>
@@ -116,7 +116,7 @@ export default function MapNavigationModal({
           </div>
         )}
 
-        <span className="text-xs font-black uppercase tracking-wider text-gray-400 dark:text-slate-400 block mb-2 px-1">
+        <span className="text-xs font-black uppercase tracking-wider text-muted block mb-2 px-1">
           {lang === 'ru' ? 'Выберите приложение:' : lang === 'en' ? 'Choose app:' : 'Telefoningizdagi ilovani tanlang:'}
         </span>
 
@@ -126,22 +126,22 @@ export default function MapNavigationModal({
             {/* Google Maps Card */}
             <button
               onClick={() => openApp('google_maps')}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-all group active:scale-[0.98]"
+              className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-border/60 border border-border flex items-center justify-between transition-all group active:scale-[0.98]"
             >
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 shadow-xs flex items-center justify-center border border-slate-200/60 dark:border-slate-700 text-lg">
+                <div className="w-10 h-10 rounded-xl bg-surface shadow-xs flex items-center justify-center border border-border text-lg">
                   📍
                 </div>
                 <div className="text-left">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
+                  <span className="font-extrabold text-xs text-ink block">
                     Google {lang === 'ru' ? 'Карты' : lang === 'en' ? 'Maps' : 'Xaritalar'}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block">
+                  <span className="text-xs text-muted font-semibold block">
                     {lang === 'ru' ? 'Google Maps навигатор' : lang === 'en' ? 'Google Maps navigation' : 'Google Maps ilovasida ochish'}
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-black text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded-lg border border-blue-200/50 dark:border-blue-800/40">
+              <span className="text-xs font-black text-info bg-info-bg px-2.5 py-1 rounded-lg border border-info/20">
                 {lang === 'ru' ? 'Открыть' : lang === 'en' ? 'Open' : 'Ochish'}
               </span>
             </button>
@@ -149,22 +149,22 @@ export default function MapNavigationModal({
             {/* Yandex Maps Card */}
             <button
               onClick={() => openApp('yandex_maps')}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-all group active:scale-[0.98]"
+              className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-border/60 border border-border flex items-center justify-between transition-all group active:scale-[0.98]"
             >
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 shadow-xs flex items-center justify-center border border-slate-200/60 dark:border-slate-700 text-lg">
+                <div className="w-10 h-10 rounded-xl bg-surface shadow-xs flex items-center justify-center border border-border text-lg">
                   🗺️
                 </div>
                 <div className="text-left">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
+                  <span className="font-extrabold text-xs text-ink block">
                     Yandex {lang === 'ru' ? 'Карты' : lang === 'en' ? 'Maps' : 'Xaritalar'}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block">
+                  <span className="text-xs text-muted font-semibold block">
                     {lang === 'ru' ? 'Yandex Maps навигатор' : lang === 'en' ? 'Yandex Maps navigation' : 'Yandex Maps ilovasida ochish'}
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-black text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-200/50 dark:border-red-800/40">
+              <span className="text-xs font-black text-danger bg-danger-bg px-2.5 py-1 rounded-lg border border-danger/20">
                 {lang === 'ru' ? 'Открыть' : lang === 'en' ? 'Open' : 'Ochish'}
               </span>
             </button>
@@ -172,9 +172,9 @@ export default function MapNavigationModal({
             {/* Android System Geo fallback */}
             <button
               onClick={() => openApp('system_geo')}
-              className="w-full py-2 px-3 rounded-xl bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 text-xs font-bold flex items-center justify-center space-x-1.5 transition-colors border border-dashed border-slate-200 dark:border-slate-800 mt-1"
+              className="w-full py-2 px-3 rounded-xl bg-transparent hover:bg-surface-2 text-ink-2 text-xs font-bold flex items-center justify-center space-x-1.5 transition-colors border border-dashed border-border mt-1"
             >
-              <Compass className="w-3.5 h-3.5 text-brand-orange" />
+              <Compass className="w-3.5 h-3.5 text-accent" />
               <span>{lang === 'ru' ? 'Выбрать другое приложение (Android)' : lang === 'en' ? 'Open in other apps (Android)' : 'Boshqa xarita ilovasida ochish (Android)'}</span>
             </button>
           </div>
@@ -183,48 +183,50 @@ export default function MapNavigationModal({
         {/* 2. TAKSI BO'LIMI */}
         {(isTaxiOnly || (!isMapOnly && activeTab === 'taxi')) && (
           <div className="space-y-2 animate-in fade-in duration-150">
-            {/* Yandex Go Card */}
+            {/* Yandex Go Card (external brand yellow exception) */}
             <button
               onClick={() => openApp('yandex_taxi')}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-all group active:scale-[0.98]"
+              className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-border/60 border border-border flex items-center justify-between transition-all group active:scale-[0.98]"
             >
               <div className="flex items-center space-x-3">
+                {/* External brand color: Yandex Go */}
                 <div className="w-10 h-10 rounded-xl bg-[#FFCC00] text-black font-black text-sm flex items-center justify-center shadow-xs italic">
                   Go
                 </div>
                 <div className="text-left">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
+                  <span className="font-extrabold text-xs text-ink block">
                     Yandex Go
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block">
+                  <span className="text-xs text-muted font-semibold block">
                     {lang === 'ru' ? 'Заказ такси Yandex Go' : lang === 'en' ? 'Order Yandex Go Taxi' : 'Yandex Go ilovasida ochish'}
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-black text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-xl border border-amber-200/50 dark:border-amber-800/40 shadow-xs">
+              <span className="text-xs font-black text-on-primary bg-primary px-3 py-1.5 rounded-xl shadow-xs">
                 {lang === 'ru' ? 'Вызвать' : lang === 'en' ? 'Order' : 'Chaqirish'}
               </span>
             </button>
 
-            {/* Uklon Card */}
+            {/* Uklon Card (external brand yellow exception) */}
             <button
               onClick={() => openApp('uklon')}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-all group active:scale-[0.98]"
+              className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-border/60 border border-border flex items-center justify-between transition-all group active:scale-[0.98]"
             >
               <div className="flex items-center space-x-3">
+                {/* External brand color: Uklon */}
                 <div className="w-10 h-10 rounded-xl bg-black text-[#FFDF00] flex items-center justify-center shadow-xs font-black text-xs">
                   ▲
                 </div>
                 <div className="text-left">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
+                  <span className="font-extrabold text-xs text-ink block">
                     Uklon Taxi
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block">
+                  <span className="text-xs text-muted font-semibold block">
                     {lang === 'ru' ? 'Заказ такси Uklon' : lang === 'en' ? 'Order Uklon Taxi' : 'Uklon ilovasida ochish'}
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-black text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+              <span className="text-xs font-black text-ink-2 bg-surface px-3 py-1.5 rounded-xl border border-border shadow-xs">
                 {lang === 'ru' ? 'Вызвать' : lang === 'en' ? 'Order' : 'Chaqirish'}
               </span>
             </button>
@@ -234,7 +236,7 @@ export default function MapNavigationModal({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="w-full mt-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+          className="w-full mt-3.5 py-2.5 rounded-2xl bg-surface-2 text-ink-2 font-black text-xs hover:bg-border transition-colors"
         >
           {lang === 'ru' ? 'Закрыть' : lang === 'en' ? 'Close' : 'Yopish'}
         </button>

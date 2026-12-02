@@ -40,18 +40,19 @@ export default function BeforeAfterSlider({
   const displayStyle = styleName || (lang === 'ru' ? 'Трансформация' : lang === 'en' ? 'Transformation' : 'Transformatsiya');
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-sm border border-blue-50 dark:border-slate-800">
+    /* Documented exception: BeforeAfterSlider keeps high-contrast media overlay visuals */
+    <div className="bg-surface rounded-3xl overflow-hidden shadow-sm border border-border">
       {/* Title & Tag */}
       <div className="p-3.5 pb-2.5 flex items-center justify-between">
         <div>
-          <span className="text-xs font-black uppercase tracking-wider text-brand-orange block">
+          <span className="text-xs font-black uppercase tracking-wider text-accent block">
             {displayStyle}
           </span>
-          <h4 className="text-xs font-black text-brand-blue dark:text-white">
+          <h4 className="text-xs font-black text-ink">
             {displayTitle}
           </h4>
         </div>
-        <div className="flex items-center space-x-1 text-xs font-bold text-gray-400 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+        <div className="flex items-center space-x-1 text-xs font-bold text-muted bg-surface-2 px-2 py-0.5 rounded-full">
           <span>{t.slider_drag_hint || (lang === 'ru' ? 'Потяните' : lang === 'en' ? 'Slide' : "Surib ko'ring")}</span>
           <span>⟷</span>
         </div>
@@ -65,7 +66,7 @@ export default function BeforeAfterSlider({
         onMouseUp={() => setIsDragging(false)}
         onMouseLeave={() => setIsDragging(false)}
         onTouchMove={handleTouchMove}
-        className="relative h-64 w-full select-none overflow-hidden cursor-ew-resize bg-gray-900"
+        className="relative h-64 w-full select-none overflow-hidden cursor-ew-resize bg-slate-900"
       >
         {/* AFTER IMAGE (Bottom layer) */}
         <img
@@ -91,7 +92,7 @@ export default function BeforeAfterSlider({
               height: '100%'
             }}
           />
-          <div className="absolute top-3 left-3 bg-gray-900/80 backdrop-blur-xs text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">
+          <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-xs text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">
             {t.slider_before || (lang === 'ru' ? 'ДО ✂️' : lang === 'en' ? 'BEFORE ✂️' : 'OLDIN ✂️')}
           </div>
         </div>
@@ -102,7 +103,7 @@ export default function BeforeAfterSlider({
           style={{ left: `calc(${sliderPosition}% - 2px)` }}
         >
           {/* Circular Handle */}
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white text-brand-blue shadow-lg border-2 border-brand-orange flex items-center justify-center pointer-events-none">
+          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white text-info shadow-lg border-2 border-primary flex items-center justify-center pointer-events-none">
             <span className="text-[12px] font-black">⟷</span>
           </div>
         </div>
@@ -110,7 +111,7 @@ export default function BeforeAfterSlider({
 
       {/* Description */}
       {description && (
-        <div className="p-3 bg-gray-50/70 border-t border-gray-100 text-xs text-gray-600 leading-relaxed">
+        <div className="p-3 bg-surface-2 border-t border-border text-xs text-ink-2 leading-relaxed">
           {description}
         </div>
       )}

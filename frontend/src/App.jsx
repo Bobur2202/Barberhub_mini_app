@@ -23,11 +23,11 @@ const AiHairstyleAdvisorScreen = lazy(() => import('./pages/AiHairstyleAdvisorSc
 
 function RouteSkeleton() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] p-4 max-w-md mx-auto space-y-4 animate-pulse">
-      <div className="h-16 rounded-3xl bg-slate-200 dark:bg-slate-800" />
-      <div className="h-32 rounded-3xl bg-slate-200 dark:bg-slate-800" />
-      <div className="h-24 rounded-3xl bg-slate-200 dark:bg-slate-800" />
-      <div className="h-24 rounded-3xl bg-slate-200 dark:bg-slate-800" />
+    <div className="min-h-screen bg-bg p-4 max-w-md mx-auto space-y-4 animate-pulse">
+      <div className="h-16 rounded-3xl bg-surface-2" />
+      <div className="h-32 rounded-3xl bg-surface-2" />
+      <div className="h-24 rounded-3xl bg-surface-2" />
+      <div className="h-24 rounded-3xl bg-surface-2" />
     </div>
   );
 }
@@ -240,8 +240,8 @@ function AppShell() {
     const botUsername = (import.meta.env.VITE_BOT_USERNAME || 'BarberHubLiveUzBot').replace('@', '');
     const botUrl = `https://t.me/${botUsername}`;
     return (
-      <div className="min-h-screen bg-[#0B1120] text-white flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-        <div className="w-16 h-16 rounded-3xl bg-amber-400/15 text-amber-400 flex items-center justify-center mb-4 border border-amber-400/30 shadow-lg">
+      <div className="min-h-screen bg-bg text-ink flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-primary/15 text-accent flex items-center justify-center mb-4 border border-primary/30 shadow-lg">
           <Scissors className="w-8 h-8" />
         </div>
         <h2 className="text-xl font-black mb-2">
@@ -251,7 +251,7 @@ function AppShell() {
               ? 'Open this app from Telegram'
               : 'Ilovani Telegram orqali oching'}
         </h2>
-        <p className="text-sm text-slate-300 mb-6 leading-relaxed max-w-xs">
+        <p className="text-sm text-ink-2 mb-6 leading-relaxed max-w-xs">
           {lang === 'ru'
             ? 'Для безопасной авторизации и записи к барберу запустите Mini App через нашего Telegram-бота.'
             : lang === 'en'
@@ -261,7 +261,7 @@ function AppShell() {
         <button
           type="button"
           onClick={() => openExternalUrl(botUrl)}
-          className="w-full max-w-xs py-3.5 px-5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-2xl text-sm shadow-lg flex items-center justify-center space-x-2 transition-all active:scale-95 cursor-pointer"
+          className="w-full max-w-xs py-3.5 px-5 bg-primary hover:bg-primary-hover text-on-primary font-extrabold rounded-2xl text-sm shadow-lg flex items-center justify-center space-x-2 transition-all active:scale-95 cursor-pointer"
         >
           <span>
             {lang === 'ru'
@@ -282,19 +282,19 @@ function AppShell() {
     location.pathname !== '/super-admin'
   ) {
     return (
-      <div className="min-h-screen bg-[#002f57] text-white flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto relative">
-        <div className="w-20 h-20 rounded-3xl bg-amber-400/20 text-amber-400 flex items-center justify-center mb-5 animate-pulse border border-amber-400/30">
+      <div className="min-h-screen bg-bg text-ink flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto relative">
+        <div className="w-20 h-20 rounded-3xl bg-primary/20 text-accent flex items-center justify-center mb-5 animate-pulse border border-primary/30">
           <span className="text-4xl">🛠️</span>
         </div>
         <h1 className="text-2xl font-black tracking-tight mb-2">Texnik Profilaktika</h1>
-        <p className="text-sm text-blue-100 leading-relaxed max-w-xs mb-6">
+        <p className="text-sm text-ink-2 leading-relaxed max-w-xs mb-6">
           {platformSettings.maintenance_message ||
             "Tizimda yangilanish va profilaktika ishlari olib borilmoqda. Tez orada qaytamiz!"}
         </p>
         <div className="w-full max-w-xs space-y-2.5">
           <button
             onClick={refreshSettings}
-            className="w-full py-3 bg-brand-orange hover:bg-brand-orange-hover text-brand-blue font-black rounded-2xl text-sm shadow-lg transition-all"
+            className="w-full py-3 bg-primary hover:bg-primary-hover text-on-primary font-black rounded-2xl text-sm shadow-lg transition-all"
           >
             Qayta tekshirish 🔄
           </button>
@@ -303,7 +303,7 @@ function AppShell() {
               href={`https://t.me/${platformSettings.support_telegram.replace('@', '')}`}
               target="_blank"
               rel="noreferrer"
-              className="block w-full py-2.5 bg-white/10 hover:bg-white/15 text-blue-100 font-bold rounded-2xl text-xs transition-all"
+              className="block w-full py-2.5 bg-surface-2 hover:bg-border text-ink-2 font-bold rounded-2xl text-xs transition-all border border-border"
             >
               Adminga yozish ({platformSettings.support_telegram})
             </a>
@@ -321,9 +321,9 @@ function AppShell() {
   const initialRoute = '/catalog';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 font-sans antialiased text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen bg-bg font-sans antialiased text-ink transition-colors">
       {!isOnline && (
-        <div className="bg-red-600 text-white text-center text-xs font-bold py-2 px-4 sticky top-0 z-50">
+        <div className="bg-danger text-white text-center text-xs font-bold py-2 px-4 sticky top-0 z-50">
           {lang === 'ru'
             ? 'Нет подключения к интернету. Проверьте сеть.'
             : lang === 'en'
@@ -332,7 +332,7 @@ function AppShell() {
         </div>
       )}
       {appToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] bg-red-600 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-lg text-center">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] bg-danger text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-lg text-center">
           {appToast}
         </div>
       )}
@@ -510,18 +510,18 @@ function AppShell() {
       </Suspense>
 
       {showClientBottomNav && (
-        <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800 py-2 px-4 flex items-center justify-around shadow-lg z-40">
+        <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-surface/95 backdrop-blur-md border-t border-border py-2 px-4 flex items-center justify-around shadow-lg z-40">
           <button
             onClick={() => navigate('/catalog')}
             className={`flex flex-col items-center space-y-1 transition-all ${
               location.pathname === '/catalog'
-                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
-                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
+                ? 'text-info font-extrabold scale-105'
+                : 'text-muted font-medium hover:text-ink'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/catalog' ? 'bg-blue-50 dark:bg-blue-950/60 text-brand-blue dark:text-blue-400' : ''
+                location.pathname === '/catalog' ? 'bg-info-bg text-info' : ''
               }`}
             >
               <Scissors className="w-5 h-5" />
@@ -533,13 +533,13 @@ function AppShell() {
             onClick={() => navigate('/ai-advisor')}
             className={`flex flex-col items-center space-y-1 relative transition-all ${
               location.pathname === '/ai-advisor'
-                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
-                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
+                ? 'text-accent font-extrabold scale-105'
+                : 'text-muted font-medium hover:text-ink'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/ai-advisor' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-brand-orange' : ''
+                location.pathname === '/ai-advisor' ? 'bg-success-bg text-accent' : ''
               }`}
             >
               <Sparkles className="w-5 h-5" />
@@ -547,7 +547,7 @@ function AppShell() {
             <span className="text-xs">
               {lang === 'ru' ? 'AI Стилист' : lang === 'en' ? 'AI Advisor' : 'AI Maslahat'}
             </span>
-            <span className="absolute -top-0.5 right-0 bg-brand-orange text-brand-blue text-xs font-black px-1 rounded-full animate-pulse shadow-2xs">
+            <span className="absolute -top-0.5 right-0 bg-primary text-on-primary text-xs font-black px-1 rounded-full animate-pulse shadow-2xs">
               NEW
             </span>
           </button>
@@ -556,20 +556,20 @@ function AppShell() {
             onClick={() => navigate('/appointments')}
             className={`flex flex-col items-center space-y-1 relative transition-all ${
               location.pathname === '/appointments'
-                ? 'text-brand-blue dark:text-blue-400 font-extrabold scale-105'
-                : 'text-gray-400 dark:text-slate-400 font-medium hover:text-gray-600 dark:hover:text-slate-200'
+                ? 'text-info font-extrabold scale-105'
+                : 'text-muted font-medium hover:text-ink'
             }`}
           >
             <div
               className={`p-1 rounded-xl ${
-                location.pathname === '/appointments' ? 'bg-blue-50 dark:bg-blue-950/60 text-brand-blue dark:text-blue-400' : ''
+                location.pathname === '/appointments' ? 'bg-info-bg text-info' : ''
               }`}
             >
               <Calendar className="w-5 h-5" />
             </div>
             <span className="text-xs">{t.my_appointments_tab || 'Navbatlarim'}</span>
             {activeAppointmentsCount > 0 && (
-              <span className="absolute top-0 right-1 bg-brand-orange text-brand-blue text-xs font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+              <span className="absolute top-0 right-1 bg-primary text-on-primary text-xs font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
                 {activeAppointmentsCount}
               </span>
             )}

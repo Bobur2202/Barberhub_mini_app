@@ -14,14 +14,14 @@ export default function AdminsTab({
 }) {
   return (
     <div className="space-y-4 animate-in fade-in pb-12">
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-blue-50">
+      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
         <div className="flex items-center space-x-3 mb-2">
           <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="font-extrabold text-brand-blue text-sm">Super Adminlar Nazorati</h3>
-            <p className="text-xs text-gray-500">
+            <h3 className="font-extrabold text-ink text-sm">Super Adminlar Nazorati</h3>
+            <p className="text-xs text-muted">
               Platformani boshqarish huquqiga ega akkauntlar ro&apos;yxati
             </p>
           </div>
@@ -36,15 +36,15 @@ export default function AdminsTab({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-blue-50">
-        <h4 className="font-extrabold text-brand-blue text-xs uppercase tracking-wider mb-3 flex items-center space-x-1.5">
-          <UserPlus className="w-4 h-4 text-brand-orange" />
+      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+        <h4 className="font-extrabold text-ink text-xs uppercase tracking-wider mb-3 flex items-center space-x-1.5">
+          <UserPlus className="w-4 h-4 text-accent" />
           <span>Yangi Super Admin Qo&apos;shish</span>
         </h4>
 
         <form onSubmit={handleAddAdmin} className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
+            <label className="block text-xs font-bold text-ink-2 mb-1">
               Telegram ID raqami: *
             </label>
             <input
@@ -53,15 +53,15 @@ export default function AdminsTab({
               value={newAdminTgId}
               onChange={(e) => setNewAdminTgId(e.target.value)}
               placeholder="Masalan: 987654321"
-              className="w-full bg-gray-50 rounded-xl px-3 py-2.5 text-xs text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue font-mono"
+              className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info font-mono"
             />
-            <span className="text-xs text-gray-400 mt-0.5 block">
+            <span className="text-xs text-muted mt-0.5 block">
               Admin o&apos;z Telegram ID sini @userinfobot orqali bilishi mumkin
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
+            <label className="block text-xs font-bold text-ink-2 mb-1">
               Admin ismi / izoh:
             </label>
             <input
@@ -69,12 +69,12 @@ export default function AdminsTab({
               value={newAdminName}
               onChange={(e) => setNewAdminName(e.target.value)}
               placeholder="Masalan: Akmal (Yordamchi menejer)"
-              className="w-full bg-gray-50 rounded-xl px-3 py-2.5 text-xs text-gray-800 border border-gray-200 focus:outline-none focus:border-brand-blue"
+              className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info"
             />
           </div>
 
           {adminActionError && (
-            <p className="text-xs text-red-600 font-bold bg-red-50 p-2 rounded-xl border border-red-100">
+            <p className="text-xs text-danger font-bold bg-danger-bg p-2 rounded-xl border border-red-100">
               ⚠️ {adminActionError}
             </p>
           )}
@@ -82,7 +82,7 @@ export default function AdminsTab({
           <button
             type="submit"
             disabled={isAddingAdmin || !newAdminTgId.trim()}
-            className="w-full py-3 bg-brand-orange hover:bg-brand-orange-hover text-brand-blue font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50"
+            className="w-full py-3 bg-primary hover:bg-primary-hover text-ink font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             <span>{isAddingAdmin ? "Qo'shilmoqda..." : "+ Super Admin qo'shish"}</span>
@@ -90,8 +90,8 @@ export default function AdminsTab({
         </form>
       </div>
 
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-blue-50">
-        <h4 className="font-extrabold text-brand-blue text-xs uppercase tracking-wider mb-3">
+      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+        <h4 className="font-extrabold text-ink text-xs uppercase tracking-wider mb-3">
           Faol Super Adminlar ({superAdminsList.length})
         </h4>
 
@@ -102,29 +102,29 @@ export default function AdminsTab({
               <div
                 key={admin.id}
                 className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
-                  isOwner ? 'bg-amber-50/50 border-amber-200/80 shadow-2xs' : 'bg-gray-50/70 border-gray-200'
+                  isOwner ? 'bg-amber-50/50 border-amber-200/80 shadow-2xs' : 'bg-surface-2/70 border-border'
                 }`}
               >
                 <div className="flex items-center space-x-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                      isOwner ? 'bg-amber-500 text-brand-blue' : 'bg-blue-100 text-brand-blue'
+                      isOwner ? 'bg-amber-500 text-ink' : 'bg-blue-100 text-ink'
                     }`}
                   >
                     {isOwner ? '👑' : '👤'}
                   </div>
                   <div>
                     <div className="flex items-center space-x-1.5">
-                      <span className="font-extrabold text-xs text-brand-blue">
+                      <span className="font-extrabold text-xs text-ink">
                         {admin.name || 'Admin'}
                       </span>
                       {isOwner && (
-                        <span className="text-xs bg-brand-orange text-brand-blue font-black px-1.5 py-0.2 rounded-full uppercase">
+                        <span className="text-xs bg-primary text-ink font-black px-1.5 py-0.2 rounded-full uppercase">
                           Bosh Admin
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-mono text-gray-500 block">ID: {admin.id}</span>
+                    <span className="text-xs font-mono text-muted block">ID: {admin.id}</span>
                   </div>
                 </div>
 
@@ -137,7 +137,7 @@ export default function AdminsTab({
                     <button
                       type="button"
                       onClick={() => handleDeleteAdmin(admin.id)}
-                      className="p-2 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-700 transition-colors"
+                      className="p-2 rounded-xl text-danger hover:bg-danger-bg hover:text-red-700 transition-colors"
                       title="Adminni o'chirish"
                     >
                       <Trash2 className="w-4 h-4" />

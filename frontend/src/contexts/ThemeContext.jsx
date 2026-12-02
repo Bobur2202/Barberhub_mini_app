@@ -1,18 +1,24 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const ThemeContext = createContext(null);
+const THEME_STORAGE_KEY = 'barberhub_theme_manual';
+const LIGHT_BG_HEX = '#F8FAFC';
+const DARK_BG_HEX = '#0B1120';
+
+function updateMetaThemeColor(hexColor) {
+  if (typeof document === 'undefined') return;
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'theme-color');
+    document.head.appendChild(meta);
+  }
+  meta.setAttribute('content', hexColor);
+}
 
 function syncTelegramCssVars(tg) {
   if (!tg || typeof document === 'undefined') return;
   const root = document.documentElement;
-  const tp = tg.themeParams || {};
-  if (tp.bg_color) root.style.setProperty('--tg-bg-color', tp.bg_color);
-  if (tp.text_color) root.style.setProperty('--tg-text-color', tp.text_color);
-  if (tp.hint_color) root.style.setProperty('--tg-hint-color', tp.hint_color);
-  if (tp.button_color) root.style.setProperty('--tg-button-color', tp.button_color);
-  if (tp.button_text_color) root.style.setProperty('--tg-button-text-color', tp.button_text_color);
-  if (tp.secondary_bg_color) root.style.setProperty('--tg-secondary-bg-color', tp.secondary_bg_color);
-
   const safe = tg.contentSafeAreaInset || tg.safeAreaInset;
   if (safe) {
     if (typeof safe.top === 'number') root.style.setProperty('--safe-area-top', `${safe.top}px`);
@@ -26,24 +32,14 @@ export function ThemeProvider({ children }) {
   const applyThemeMode = useCallback((isDark) => {
     setIsDarkMode(isDark);
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-      root.style.setProperty('--tg-bg-color', '#090D16');
-      root.style.setProperty('--tg-text-color', '#F8FAFC');
-      root.style.setProperty('--tg-secondary-bg-color', '#131B2A');
-      if (window.Telegram?.WebApp) {
-        if (window.Telegram.WebApp.setHeaderColor) window.Telegram.WebApp.setHeaderColor('#090D16');
-        if (window.Telegram.WebApp.setBackgroundColor) window.Telegram.WebApp.setBackgroundColor('#090D16');
-      }
-    } else {
-      root.classList.remove('dark');
-      root.style.setProperty('--tg-bg-color', '#F8FAFC');
-      root.style.setProperty('--tg-text-color', '#0F172A');
-      root.style.setProperty('--tg-secondary-bg-color', '#FFFFFF');
-      if (window.Telegram?.WebApp) {
-        if (window.Telegram.WebApp.setHeaderColor) window.Telegram.WebApp.setHeaderColor('#0F172A');
-        if (window.Telegram.WebApp.setBackgroundColor) window.Telegram.WebApp.setBackgroundColor('#F8FAFC');
-      }
+    const bgHex = isDark ? DARK_BG_HEX : LIGHT_BG_HEX;
+    root.classList.toggle('dark', isDark);
+    updateMetaThemeColor(bgHex);
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
+      if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
+      if (tg.setBottomBarColor) tg.setBottomBarColor(bgHex);
     }
   }, []);
 
@@ -55,12 +51,28 @@ export function ThemeProvider({ children }) {
       syncTelegramCssVars(tg);
     }
 
+    let savedChoice = null;
+    try {
+      savedChoice = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      savedChoice = null;
+    }
+
     const currentIsDark =
-      tg?.colorScheme === 'dark' ||
-      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      savedChoice === 'dark'
+        ? true
+        : savedChoice === 'light'
+          ? false
+          : tg?.colorScheme === 'dark' ||
+            (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     applyThemeMode(currentIsDark);
 
     const handleTgThemeChange = () => {
+      try {
+        if (localStorage.getItem(THEME_STORAGE_KEY)) return;
+      } catch {
+        // ignore storage errors
+      }
       const dark = window.Telegram?.WebApp?.colorScheme === 'dark';
       applyThemeMode(dark);
       syncTelegramCssVars(window.Telegram?.WebApp);
@@ -91,7 +103,13 @@ export function ThemeProvider({ children }) {
   }, [applyThemeMode]);
 
   const toggleTheme = useCallback(() => {
-    applyThemeMode(!isDarkMode);
+    const nextDark = !isDarkMode;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+    applyThemeMode(nextDark);
   }, [applyThemeMode, isDarkMode]);
 
   return (

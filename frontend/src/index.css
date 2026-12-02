@@ -3,24 +3,59 @@
 @tailwind utilities;
 
 :root {
-  --tg-bg-color: #F8FAFC;
-  --tg-text-color: #0F172A;
-  --tg-hint-color: #64748B;
-  --tg-button-color: #1E40AF;
-  --tg-button-text-color: #FFFFFF;
-  --tg-secondary-bg-color: #FFFFFF;
+  --bg: 248 250 252;
+  --surface: 255 255 255;
+  --surface-2: 241 245 249;
+  --border: 226 232 240;
+  --ink: 15 23 42;
+  --ink-2: 71 85 105;
+  --muted: 100 116 139;
+  --primary: 52 211 153;
+  --primary-hover: 16 185 129;
+  --on-primary: 15 23 42;
+  --accent: 4 120 87;
+  --success: 4 120 87;
+  --success-bg: 236 253 245;
+  --danger: 185 28 28;
+  --danger-bg: 254 242 242;
+  --info: 30 64 175;
+  --info-bg: 239 246 255;
+
+  --tg-bg-color: rgb(var(--bg));
+  --tg-text-color: rgb(var(--ink));
+  --tg-hint-color: rgb(var(--muted));
+  --tg-button-color: rgb(var(--info));
+  --tg-button-text-color: rgb(var(--surface));
+  --tg-secondary-bg-color: rgb(var(--surface));
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-html.dark {
+.dark {
   color-scheme: dark;
+  --bg: 11 17 32;
+  --surface: 19 29 49;
+  --surface-2: 24 36 62;
+  --border: 30 41 59;
+  --ink: 248 250 252;
+  --ink-2: 203 213 225;
+  --muted: 148 163 184;
+  --primary: 52 211 153;
+  --primary-hover: 16 185 129;
+  --on-primary: 15 23 42;
+  --accent: 52 211 153;
+  --success: 52 211 153;
+  --success-bg: 15 46 40;
+  --danger: 248 113 113;
+  --danger-bg: 59 18 25;
+  --info: 147 197 253;
+  --info-bg: 23 37 84;
 }
 
 @layer base {
   body {
-    background-color: var(--tg-bg-color, #F8FAFC);
-    color: var(--tg-text-color, #0F172A);
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.5;
@@ -36,7 +71,7 @@ html.dark {
   }
 
   :focus-visible {
-    outline: 2px solid #10B981;
+    outline: 2px solid rgb(var(--primary-hover));
     outline-offset: 2px;
   }
 }

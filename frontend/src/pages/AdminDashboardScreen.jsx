@@ -261,7 +261,7 @@ export default function AdminDashboardScreen({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-32 max-w-md mx-auto transition-colors">
+    <div className="min-h-screen bg-bg text-ink pb-32 max-w-md mx-auto transition-colors">
       {scheduleSaveToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white py-2.5 px-4 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold animate-in fade-in max-w-xs text-center border border-white/20">
           <span>{scheduleSaveToast}</span>
@@ -269,22 +269,22 @@ export default function AdminDashboardScreen({
       )}
 
       <div className="pt-4 px-4 pb-1">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-blue-50 dark:border-slate-800">
+        <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
           <div className="flex items-center space-x-3.5">
             <div className="relative group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
               <img
                 src={barberProfile.avatar}
                 alt={barberProfile.name}
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-brand-blue/10 dark:ring-slate-700 shadow-sm group-hover:opacity-90 transition-opacity"
+                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-info/10 dark:ring-slate-700 shadow-sm group-hover:opacity-90 transition-opacity"
               />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-brand-orange text-brand-blue flex items-center justify-center shadow-md">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-ink flex items-center justify-center shadow-md">
                 <Camera className="w-3.5 h-3.5 stroke-[2.5]" />
               </div>
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base text-brand-blue dark:text-white truncate">{barberProfile.name}</h2>
+                <h2 className="font-extrabold text-base text-ink truncate">{barberProfile.name}</h2>
                 <button
                   onClick={schedule.handleToggleWorkingToday}
                   className={`px-2.5 py-1 rounded-full text-xs font-extrabold flex items-center space-x-1 transition-all shadow-2xs ${
@@ -306,7 +306,7 @@ export default function AdminDashboardScreen({
                 </button>
               </div>
 
-              <p className="text-xs text-gray-500 dark:text-slate-400 font-medium truncate mt-0.5">
+              <p className="text-xs text-muted font-medium truncate mt-0.5">
                 {getTranslatedRole(barberProfile.role, lang) || t.barber_role}
               </p>
 
@@ -314,9 +314,9 @@ export default function AdminDashboardScreen({
                 <button
                   type="button"
                   onClick={() => setMainTab('schedule')}
-                  className="inline-flex items-center space-x-1 bg-blue-50/80 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-brand-blue dark:text-blue-300 px-2.5 py-0.5 rounded-xl text-xs font-bold transition-colors border border-blue-200/60 dark:border-slate-700"
+                  className="inline-flex items-center space-x-1 bg-blue-50/80 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-info px-2.5 py-0.5 rounded-xl text-xs font-bold transition-colors border border-blue-200/60 dark:border-slate-700"
                 >
-                  <Clock className="w-3 h-3 text-brand-orange" />
+                  <Clock className="w-3 h-3 text-accent" />
                   <span>
                     {barberProfile.workHours?.start || '09:00'} — {barberProfile.workHours?.end || '22:00'}
                   </span>
@@ -341,7 +341,7 @@ export default function AdminDashboardScreen({
       {mainTab === 'services' && <ServicesTab {...sharedProps} />}
       {mainTab === 'finance' && <FinanceTab {...sharedProps} />}
 
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800 px-3 py-2 z-40 shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-border px-3 py-2 z-40 shadow-2xl">
         <div className="grid grid-cols-4 gap-1 text-center">
           <button
             type="button"
@@ -350,7 +350,7 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center relative ${
-              mainTab === 'appointments' ? 'text-brand-blue dark:text-blue-400 font-black' : 'text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200'
+              mainTab === 'appointments' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
             }`}
           >
             <div className="relative">
@@ -373,7 +373,7 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'schedule' ? 'text-brand-blue dark:text-blue-400 font-black' : 'text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200'
+              mainTab === 'schedule' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
             }`}
           >
             <Clock className="w-5 h-5" />
@@ -389,7 +389,7 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'services' ? 'text-brand-blue dark:text-blue-400 font-black' : 'text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200'
+              mainTab === 'services' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
             }`}
           >
             <Scissors className="w-5 h-5" />
@@ -405,7 +405,7 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'finance' ? 'text-brand-blue dark:text-blue-400 font-black' : 'text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200'
+              mainTab === 'finance' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
             }`}
           >
             <DollarSign className="w-5 h-5" />

@@ -46,30 +46,30 @@ export default function AdminModals(props) {
     <>
       {showWorkHoursModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between mb-3 border-b border-gray-100 dark:border-slate-800 pb-2">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-border text-ink">
+            <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
               <div className="flex items-center space-x-1.5">
-                <Clock className="w-5 h-5 text-brand-orange" />
-                <h3 className="text-base font-extrabold text-brand-blue dark:text-white">
+                <Clock className="w-5 h-5 text-accent" />
+                <h3 className="text-base font-extrabold text-ink">
                   {t.work_hours_title || "Ish vaqti sozlamalari"}
                 </h3>
               </div>
               <button
                 onClick={() => setShowWorkHoursModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 font-bold"
+                className="text-muted hover:text-ink-2 dark:hover:text-slate-200 font-bold"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-4 leading-relaxed">
+            <p className="text-xs text-muted mb-4 leading-relaxed">
               Mijozlar navbat tanlayotganda faqat shu soatlar oralig'ida bo'sh vaqtlarni ko'rishadi:
             </p>
 
             <form onSubmit={handleSaveWorkHours} className="space-y-3.5">
               {/* Bugungi holat */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-ink-2 mb-1.5">
                   {t.working_status_label || "Bugungi ish holati:"}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -79,7 +79,7 @@ export default function AdminModals(props) {
                     className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
                       tempIsWorkingToday
                         ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-300'
-                        : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'
+                        : 'bg-surface-2 text-ink-2 hover:bg-border dark:hover:bg-slate-700'
                     }`}
                   >
                     <span>🟢</span>
@@ -91,7 +91,7 @@ export default function AdminModals(props) {
                     className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
                       !tempIsWorkingToday
                         ? 'bg-red-600 text-white shadow-sm ring-2 ring-red-300'
-                        : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'
+                        : 'bg-surface-2 text-ink-2 hover:bg-border dark:hover:bg-slate-700'
                     }`}
                   >
                     <span>🔴</span>
@@ -102,10 +102,10 @@ export default function AdminModals(props) {
 
               {/* Haftalik dam olish kunlari */}
               <div className="pt-1">
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-0.5">
+                <label className="block text-xs font-semibold text-ink-2 mb-0.5">
                   {t.weekly_days_off || "Haftalik dam olish kunlari:"}
                 </label>
-                <p className="text-xs text-gray-400 dark:text-slate-400 mb-2">
+                <p className="text-xs text-muted mb-2">
                   {t.days_off_desc || "Belgilangan kunlarda mijozlar navbat ololmaydi"}
                 </p>
                 <div className="grid grid-cols-7 gap-1">
@@ -127,7 +127,7 @@ export default function AdminModals(props) {
                         className={`py-2 rounded-xl text-xs font-bold transition-all text-center ${
                           isOff
                             ? 'bg-red-500 text-white shadow-xs'
-                            : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'
+                            : 'bg-surface-2 text-ink-2 hover:bg-border dark:hover:bg-slate-700'
                         }`}
                       >
                         {day.label}
@@ -136,7 +136,7 @@ export default function AdminModals(props) {
                   })}
                 </div>
                 {tempDaysOff.length > 0 && (
-                  <p className="text-xs text-red-500 font-semibold mt-1">
+                  <p className="text-xs text-danger font-semibold mt-1">
                     Dam olish: {tempDaysOff.join(", ")}
                   </p>
                 )}
@@ -147,7 +147,7 @@ export default function AdminModals(props) {
                   label={t.work_start_label || "Boshlanish vaqti"}
                   value={tempWorkStart}
                   onChange={setTempWorkStart}
-                  icon={<Clock className="w-3.5 h-3.5 text-brand-blue" />}
+                  icon={<Clock className="w-3.5 h-3.5 text-ink" />}
                   lang={lang}
                   t={t}
                 />
@@ -156,18 +156,18 @@ export default function AdminModals(props) {
                   label={t.work_end_label || "Tugash vaqti"}
                   value={tempWorkEnd}
                   onChange={setTempWorkEnd}
-                  icon={<Clock className="w-3.5 h-3.5 text-brand-blue" />}
+                  icon={<Clock className="w-3.5 h-3.5 text-ink" />}
                   lang={lang}
                   t={t}
                 />
               </div>
 
               {/* Tushlik / Tanaffus vaqti */}
-              <div className="pt-2 border-t border-gray-100 space-y-2">
+              <div className="pt-2 border-t border-border space-y-2">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center space-x-1.5">
                     <Coffee className="w-4 h-4 text-amber-600" />
-                    <label className="text-xs font-semibold text-gray-700">
+                    <label className="text-xs font-semibold text-ink-2">
                       {t.break_time_title || "Tushlik / Tanaffus vaqti"}
                     </label>
                   </div>
@@ -178,7 +178,7 @@ export default function AdminModals(props) {
                       onChange={(e) => setTempBreakEnabled(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-brand-orange"></div>
+                    <div className="w-8 h-4 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
@@ -207,7 +207,7 @@ export default function AdminModals(props) {
 
               {/* Quick presets */}
               <div className="pt-2">
-                <span className="text-xs font-semibold text-gray-500 block mb-1.5">
+                <span className="text-xs font-semibold text-muted block mb-1.5">
                   {t.quick_presets_label || (lang === 'ru' ? 'Быстрый выбор:' : lang === 'en' ? 'Quick presets:' : 'Tezkor tanlov:')}
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -223,7 +223,7 @@ export default function AdminModals(props) {
                         setTempWorkStart(preset.s);
                         setTempWorkEnd(preset.e);
                       }}
-                      className="py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-bold text-gray-700 transition-colors"
+                      className="py-1.5 px-2 bg-surface-2 hover:bg-border rounded-lg text-xs font-bold text-ink-2 transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -235,13 +235,13 @@ export default function AdminModals(props) {
                 <button
                   type="button"
                   onClick={() => setShowWorkHoursModal(false)}
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2"
                 >
                   {t.btn_cancel}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-brand-blue shadow-md"
+                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-hover text-ink shadow-md"
                 >
                   {t.save_work_hours || "Saqlash"}
                 </button>
@@ -254,17 +254,17 @@ export default function AdminModals(props) {
       {/* MODAL: Profil rasmini o'zgartirish (Avatar) */}
       {showAvatarModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between mb-3 border-b border-gray-100 dark:border-slate-800 pb-2">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-border text-ink">
+            <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
               <div className="flex items-center space-x-1.5">
-                <Camera className="w-5 h-5 text-brand-blue dark:text-blue-400" />
-                <h3 className="text-base font-extrabold text-brand-blue dark:text-white">
+                <Camera className="w-5 h-5 text-info" />
+                <h3 className="text-base font-extrabold text-ink">
                   {t.profile_photo_title || "Profil rasmi"}
                 </h3>
               </div>
               <button
                 onClick={() => setShowAvatarModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 font-bold"
+                className="text-muted hover:text-ink-2 dark:hover:text-slate-200 font-bold"
               >
                 ✕
               </button>
@@ -275,9 +275,9 @@ export default function AdminModals(props) {
               <img
                 src={tempAvatar}
                 alt="Avatar preview"
-                className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-brand-blue/20 shadow-md"
+                className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-info/20 shadow-md"
               />
-              <span className="text-xs text-gray-400 mt-1 block">
+              <span className="text-xs text-muted mt-1 block">
                 {lang === 'ru' ? 'Превью нового фото' : lang === 'en' ? 'New photo preview' : "Yangi rasm ko'rinishi"}
               </span>
             </div>
@@ -294,7 +294,7 @@ export default function AdminModals(props) {
             <button
               type="button"
               onClick={() => avatarFileInputRef.current?.click()}
-              className="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-brand-blue rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-blue-200/70 mb-3"
+              className="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-ink rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-blue-200/70 mb-3"
             >
               <Upload className="w-4 h-4" />
               <span>{t.upload_from_device || "Telefondan rasm yuklash"}</span>
@@ -302,7 +302,7 @@ export default function AdminModals(props) {
 
             {/* Or choose from preset avatars */}
             <div className="mt-3">
-              <span className="text-xs font-semibold text-gray-500 block mb-2">
+              <span className="text-xs font-semibold text-muted block mb-2">
                 {t.or_choose_avatar || "Yoki tayyor rasmlardan birini tanlang"}:
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -311,13 +311,13 @@ export default function AdminModals(props) {
                     key={idx}
                     onClick={() => setTempAvatar(pUrl)}
                     className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer ring-2 transition-all ${
-                      tempAvatar === pUrl ? 'ring-brand-orange scale-95 shadow-md' : 'ring-transparent hover:ring-gray-200'
+                      tempAvatar === pUrl ? 'ring-primary scale-95 shadow-md' : 'ring-transparent hover:ring-border'
                     }`}
                   >
                     <img src={pUrl} alt="Preset" className="w-full h-full object-cover" />
                     {tempAvatar === pUrl && (
-                      <div className="absolute inset-0 bg-brand-orange/30 flex items-center justify-center">
-                        <Check className="w-5 h-5 text-brand-blue stroke-[3]" />
+                      <div className="absolute inset-0 bg-primary/30 flex items-center justify-center">
+                        <Check className="w-5 h-5 text-ink stroke-[3]" />
                       </div>
                     )}
                   </div>
@@ -325,18 +325,18 @@ export default function AdminModals(props) {
               </div>
             </div>
 
-            <div className="flex space-x-2 mt-5 pt-3 border-t border-gray-100">
+            <div className="flex space-x-2 mt-5 pt-3 border-t border-border">
               <button
                 type="button"
                 onClick={() => setShowAvatarModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2"
               >
                 {t.btn_cancel}
               </button>
               <button
                 type="button"
                 onClick={handleSaveAvatar}
-                className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-brand-blue shadow-md"
+                className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-hover text-ink shadow-md"
               >
                 {t.btn_save}
               </button>
@@ -348,17 +348,17 @@ export default function AdminModals(props) {
       {/* MODAL: Sartaroshxona rasmini qo'shish */}
       {showSalonPhotoModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between mb-3 border-b border-gray-100 dark:border-slate-800 pb-2">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-border text-ink">
+            <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
               <div className="flex items-center space-x-1.5">
-                <ImageIcon className="w-5 h-5 text-brand-blue dark:text-blue-400" />
-                <h3 className="text-base font-extrabold text-brand-blue dark:text-white">
+                <ImageIcon className="w-5 h-5 text-info" />
+                <h3 className="text-base font-extrabold text-ink">
                   {t.upload_photo_modal_title || "Sartaroshxona rasmini qo'shish"}
                 </h3>
               </div>
               <button
                 onClick={() => setShowSalonPhotoModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 font-bold"
+                className="text-muted hover:text-ink-2 dark:hover:text-slate-200 font-bold"
               >
                 ✕
               </button>
@@ -366,7 +366,7 @@ export default function AdminModals(props) {
 
             {/* Preview if selected */}
             {tempSalonPhotoUrl && (
-              <div className="relative aspect-video rounded-2xl overflow-hidden mb-3 bg-gray-100 border border-gray-200">
+              <div className="relative aspect-video rounded-2xl overflow-hidden mb-3 bg-surface-2 border border-border">
                 <img
                   src={tempSalonPhotoUrl}
                   alt="Preview"
@@ -394,17 +394,17 @@ export default function AdminModals(props) {
             <button
               type="button"
               onClick={() => salonFileInputRef.current?.click()}
-              className="w-full py-3 bg-amber-50 hover:bg-amber-100 text-brand-blue rounded-2xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-amber-200/80 mb-3 shadow-2xs"
+              className="w-full py-3 bg-amber-50 hover:bg-amber-100 text-ink rounded-2xl text-xs font-bold transition-colors flex items-center justify-center space-x-2 border border-amber-200/80 mb-3 shadow-2xs"
             >
-              <Upload className="w-4 h-4 text-brand-orange" />
+              <Upload className="w-4 h-4 text-accent" />
               <span>{t.choose_file || "Telefondan rasm tanlash (Galereya / Kamera)"}</span>
             </button>
 
-            <div className="flex space-x-2 pt-2 border-t border-gray-100">
+            <div className="flex space-x-2 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={() => setShowSalonPhotoModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2"
               >
                 {t.btn_cancel}
               </button>
@@ -414,8 +414,8 @@ export default function AdminModals(props) {
                 onClick={handleAddSalonPhoto}
                 className={`flex-1 py-2.5 text-xs font-extrabold rounded-xl transition-all shadow-md ${
                   tempSalonPhotoUrl
-                    ? 'bg-brand-orange hover:bg-brand-orange-hover text-brand-blue'
-                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    ? 'bg-primary hover:bg-primary-hover text-ink'
+                    : 'bg-border text-muted cursor-not-allowed'
                 }`}
               >
                 {t.btn_save}
@@ -451,14 +451,14 @@ export default function AdminModals(props) {
       {/* MODAL 1: Xizmat qo'shish / tahrirlash */}
       {showServiceModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <h3 className="text-base font-extrabold text-brand-blue dark:text-white mb-3">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-border text-ink">
+            <h3 className="text-base font-extrabold text-ink mb-3">
               {editingServiceId ? t.modal_edit_service_title : t.modal_add_service_title}
             </h3>
 
             <form onSubmit={handleSaveService} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   {t.modal_service_name} *
                 </label>
                 <input
@@ -467,12 +467,12 @@ export default function AdminModals(props) {
                   value={formServiceName}
                   onChange={(e) => setFormServiceName(e.target.value)}
                   placeholder={t.modal_service_name_placeholder}
-                  className="w-full bg-gray-50 dark:bg-slate-800 rounded-xl p-2.5 text-xs text-gray-800 dark:text-white border border-gray-200 dark:border-slate-700 focus:outline-none focus:border-brand-blue"
+                  className="w-full bg-surface-2 rounded-xl p-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   {t.modal_service_price} *
                 </label>
                 <input
@@ -481,12 +481,12 @@ export default function AdminModals(props) {
                   value={formServicePrice}
                   onChange={(e) => setFormServicePrice(e.target.value)}
                   placeholder="50000"
-                  className="w-full bg-gray-50 dark:bg-slate-800 rounded-xl p-2.5 text-xs text-gray-800 dark:text-white border border-gray-200 dark:border-slate-700 focus:outline-none focus:border-brand-blue font-bold text-brand-blue dark:text-amber-400"
+                  className="w-full bg-surface-2 rounded-xl p-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info font-bold text-ink dark:text-amber-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   {t.service_duration_label || "Davomiyligi (daq)"} *
                 </label>
                 <div className="relative">
@@ -499,9 +499,9 @@ export default function AdminModals(props) {
                     value={formServiceDuration ? String(formServiceDuration).replace(/\D/g, '') : ''}
                     onChange={(e) => setFormServiceDuration(e.target.value)}
                     placeholder="Masalan: 40"
-                    className="w-full bg-gray-50 dark:bg-slate-800 rounded-xl p-2.5 pr-14 text-xs text-gray-800 dark:text-white border border-gray-200 dark:border-slate-700 focus:outline-none focus:border-brand-blue font-bold text-brand-blue dark:text-amber-400"
+                    className="w-full bg-surface-2 rounded-xl p-2.5 pr-14 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info font-bold text-ink dark:text-amber-400"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 dark:text-slate-400 pointer-events-none">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted pointer-events-none">
                     {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
                   </span>
                 </div>
@@ -514,8 +514,8 @@ export default function AdminModals(props) {
                       onClick={() => setFormServiceDuration(String(mins))}
                       className={`text-xs font-bold px-2 py-0.5 rounded-lg border transition-all ${
                         String(formServiceDuration).replace(/\D/g, '') === String(mins)
-                          ? 'bg-brand-blue text-white border-brand-blue'
-                          : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-200 dark:hover:bg-slate-700'
+                          ? 'bg-primary text-on-primary border-info'
+                          : 'bg-surface-2 text-ink-2 border-border hover:bg-border dark:hover:bg-slate-700'
                       }`}
                     >
                       {mins} {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
@@ -530,7 +530,7 @@ export default function AdminModals(props) {
                     type="checkbox"
                     checked={formIsPromo}
                     onChange={(e) => setFormIsPromo(e.target.checked)}
-                    className="w-4 h-4 rounded text-brand-orange focus:ring-brand-orange"
+                    className="w-4 h-4 rounded text-accent focus:ring-primary"
                   />
                   <span className="text-xs font-bold text-amber-900 dark:text-amber-400">
                     {t.is_promo_label}
@@ -540,7 +540,7 @@ export default function AdminModals(props) {
                 {formIsPromo && (
                   <div className="mt-2.5 space-y-2 pt-2 border-t border-amber-200/50 dark:border-amber-500/30">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-0.5">
+                      <label className="block text-xs font-semibold text-ink-2 mb-0.5">
                         {t.promo_old_price_label}
                       </label>
                       <input
@@ -548,12 +548,12 @@ export default function AdminModals(props) {
                         value={formOldPrice}
                         onChange={(e) => setFormOldPrice(e.target.value)}
                         placeholder="60000"
-                        className="w-full bg-white dark:bg-slate-900 rounded-xl p-2 text-xs text-gray-800 dark:text-white border border-gray-200 dark:border-slate-700 focus:outline-none"
+                        className="w-full bg-surface rounded-xl p-2 text-xs text-ink dark:text-white border border-border focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-0.5">
+                      <label className="block text-xs font-semibold text-ink-2 mb-0.5">
                         {t.promo_badge_label}
                       </label>
                       <input
@@ -561,7 +561,7 @@ export default function AdminModals(props) {
                         value={formPromoBadge}
                         onChange={(e) => setFormPromoBadge(e.target.value)}
                         placeholder={t.promo_badge_placeholder}
-                        className="w-full bg-white dark:bg-slate-900 rounded-xl p-2 text-xs text-gray-800 dark:text-white border border-gray-200 dark:border-slate-700 focus:outline-none"
+                        className="w-full bg-surface rounded-xl p-2 text-xs text-ink dark:text-white border border-border focus:outline-none"
                       />
                     </div>
                   </div>
@@ -572,13 +572,13 @@ export default function AdminModals(props) {
                 <button
                   type="button"
                   onClick={() => setShowServiceModal(false)}
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800"
                 >
                   {t.btn_cancel}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-brand-orange hover:bg-brand-orange-hover text-brand-blue shadow-md"
+                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-hover text-ink shadow-md"
                 >
                   {t.btn_save}
                 </button>
@@ -591,24 +591,24 @@ export default function AdminModals(props) {
       {/* MODAL 2: Bank kartasini ulash (Uzcard / Humo / Visa / Mastercard) */}
       {showPaymentModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[85vh] flex flex-col border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between border-b pb-3 border-gray-100 dark:border-slate-800">
-              <h3 className="font-extrabold text-base text-brand-blue dark:text-white">
+          <div className="bg-white dark:bg-bg rounded-t-3xl sm:rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[85vh] flex flex-col border border-border text-ink">
+            <div className="flex items-center justify-between border-b pb-3 border-border">
+              <h3 className="font-extrabold text-base text-ink">
                 {t.payment_methods_title}
               </h3>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-white font-bold p-1"
+                className="text-muted hover:text-ink-2 dark:hover:text-white font-bold p-1"
               >
                 ✕
               </button>
             </div>
 
-            <div className="my-2 p-2.5 bg-blue-50/70 dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-brand-blue dark:text-slate-300 font-semibold">
+            <div className="my-2 p-2.5 bg-blue-50/70 dark:bg-slate-900 rounded-2xl border border-border flex items-center justify-between">
+              <span className="text-xs text-ink dark:text-slate-300 font-semibold">
                 {lang === 'ru' ? 'Стоимость подписки:' : lang === 'en' ? 'Monthly subscription:' : 'Oylik obuna narxi:'}
               </span>
-              <span className="text-sm font-black text-brand-orange dark:text-amber-400">
+              <span className="text-sm font-black text-accent dark:text-amber-400">
                 {(platformSettings.subscription_price || 50000).toLocaleString()} UZS
               </span>
             </div>
@@ -617,9 +617,9 @@ export default function AdminModals(props) {
 
               {/* To'g'ridan-to'g'ri karta o'tkazmasi (P2P) */}
               {platformSettings.payment_card && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <div className="p-3.5 rounded-2xl bg-surface-2 border border-border">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-bold text-ink-2">
                       {lang === 'ru' ? 'Перевод на карту платформы:' : lang === 'en' ? 'Transfer to platform card:' : "Platforma kartasiga o'tkazish:"}
                     </span>
                     <button
@@ -627,15 +627,15 @@ export default function AdminModals(props) {
                         navigator.clipboard?.writeText(platformSettings.payment_card.replace(/\s+/g, ''));
                         alert(`Karta raqami nusxalandi: ${platformSettings.payment_card}`);
                       }}
-                      className="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-extrabold px-2.5 py-1 rounded-full transition-all border border-slate-300/60 dark:border-slate-700"
+                      className="text-xs bg-surface-2 hover:bg-slate-300 dark:hover:bg-slate-700 text-ink font-extrabold px-2.5 py-1 rounded-full transition-all border border-slate-300/60 dark:border-slate-700"
                     >
                       {lang === 'ru' ? 'Копировать 📋' : lang === 'en' ? 'Copy 📋' : 'Nusxalash 📋'}
                     </button>
                   </div>
-                  <div className="font-mono text-xs font-bold text-slate-900 dark:text-white tracking-wider">
+                  <div className="font-mono text-xs font-bold text-ink tracking-wider">
                     {platformSettings.payment_card}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-muted mt-1">
                     Istalgan ilovadan (Click, Payme, Uzum, Bank ilovasi) o'tkazishingiz mumkin.
                   </p>
                   {platformSettings.support_telegram && (
@@ -653,20 +653,21 @@ export default function AdminModals(props) {
 
               <button
                 onClick={() => handleOpenPaymentApp('click')}
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
+                className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-border text-ink flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
               >
                 <div className="flex items-center space-x-2.5">
                   <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black shadow-xs">C</span>
                   <span className="font-extrabold">{t.pay_with_click}</span>
                 </div>
-                <span className="text-xs text-blue-600 dark:text-blue-400 font-black">{(platformSettings.subscription_price || 50000).toLocaleString()} UZS</span>
+                <span className="text-xs text-info font-black">{(platformSettings.subscription_price || 50000).toLocaleString()} UZS</span>
               </button>
 
               <button
                 onClick={() => handleOpenPaymentApp('payme')}
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
+                className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-border text-ink flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
               >
                 <div className="flex items-center space-x-2.5">
+                  {/* External brand color: Payme */}
                   <span className="w-6 h-6 rounded-full bg-[#00CCCC] text-slate-950 flex items-center justify-center text-xs font-black shadow-xs">P</span>
                   <span className="font-extrabold">{t.pay_with_payme}</span>
                 </div>
@@ -675,9 +676,10 @@ export default function AdminModals(props) {
 
               <button
                 onClick={() => handleOpenPaymentApp('uzum')}
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
+                className="w-full p-3 rounded-2xl bg-surface-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-border text-ink flex items-center justify-between text-xs font-bold transition-all shadow-2xs active:scale-98"
               >
                 <div className="flex items-center space-x-2.5">
+                  {/* External brand color: Uzum */}
                   <span className="w-6 h-6 rounded-full bg-[#7000FF] text-white flex items-center justify-center text-xs font-black shadow-xs">U</span>
                   <span className="font-extrabold">{t.pay_with_uzum}</span>
                 </div>
@@ -691,20 +693,20 @@ export default function AdminModals(props) {
       {/* MODAL: Hisobdan chiqish (Log Out) */}
       {showLogoutModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-brand-blue dark:text-blue-400 flex items-center justify-center mx-auto mb-3">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-border text-ink">
+            <div className="w-12 h-12 rounded-2xl bg-info-bg text-info flex items-center justify-center mx-auto mb-3">
               <LogOut className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-extrabold text-brand-blue dark:text-white text-center mb-1">
+            <h3 className="text-base font-extrabold text-ink text-center mb-1">
               {t.logout_modal_title || "Hisobdan chiqish"}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400 text-center mb-5 leading-relaxed">
+            <p className="text-xs text-muted text-center mb-5 leading-relaxed">
               {t.logout_modal_desc || "Hisobdan chiqsangiz ham barcha xizmatlaringiz, mijozlar va reytingingiz saqlanadi."}
             </p>
             <div className="flex space-x-2">
               <button
                 onClick={() => setShowLogoutModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800"
               >
                 {t.btn_cancel}
               </button>
@@ -713,7 +715,7 @@ export default function AdminModals(props) {
                   setShowLogoutModal(false);
                   if (onLogout) onLogout();
                 }}
-                className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-brand-blue hover:bg-brand-blue-dark text-white shadow-md"
+                className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-dark text-white shadow-md"
               >
                 {t.btn_logout || "Chiqish"}
               </button>
@@ -725,20 +727,20 @@ export default function AdminModals(props) {
       {/* MODAL: Akkauntni butunlay o'chirish (Delete Account) */}
       {showDeleteAccountModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border-2 border-red-200 dark:border-red-900/50 text-slate-900 dark:text-white">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-3">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl border-2 border-red-200 dark:border-red-900/50 text-ink">
+            <div className="w-12 h-12 rounded-2xl bg-danger-bg text-danger flex items-center justify-center mx-auto mb-3">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-extrabold text-red-600 dark:text-red-400 text-center mb-1">
+            <h3 className="text-base font-extrabold text-danger text-center mb-1">
               {t.delete_modal_title || "Akkauntni butunlay o'chirish"}
             </h3>
-            <div className="p-3 bg-red-50/70 dark:bg-red-950/30 rounded-2xl border border-red-100 dark:border-red-900/40 my-3 text-xs text-red-700 dark:text-red-300 leading-relaxed">
+            <div className="p-3 bg-danger-bg rounded-2xl border border-red-100 dark:border-red-900/40 my-3 text-xs text-red-700 dark:text-red-300 leading-relaxed">
               {t.delete_modal_warning || "DIQQAT! Akkauntingizni o'chirsangiz, siz umumiy usta katalogidan o'chirilasiz. Barcha mijozlar, izohlar va reytingingiz qayta tiklanmaydi!"}
             </div>
             <div className="flex space-x-2 mt-4">
               <button
                 onClick={() => setShowDeleteAccountModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800"
               >
                 {t.btn_cancel}
               </button>
@@ -758,24 +760,24 @@ export default function AdminModals(props) {
       {/* MODAL 1: 🚶‍♂️ Jonli Mijoz (Walk-in / Offline Client) */}
       {showWalkInModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-slate-800">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800 mb-3">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto border border-border">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
               <div className="flex items-center space-x-2">
-                <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-amber-950/50 text-brand-orange dark:text-amber-400 flex items-center justify-center font-black">
+                <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-amber-950/50 text-accent dark:text-amber-400 flex items-center justify-center font-black">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-gray-900 dark:text-white">
+                  <h3 className="text-sm font-black text-ink">
                     {lang === 'ru' ? 'Запись клиента с улицы 🚶‍♂️' : lang === 'en' ? 'Walk-in Client Entry 🚶‍♂️' : 'Jonli mijoz kiritish 🚶‍♂️'}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">
+                  <p className="text-xs text-muted">
                     {lang === 'ru' ? 'Клиент без предварительной записи' : lang === 'en' ? 'Client without prior booking' : "Ko'chadan kirgan yoki telefon qilgan mijoz"}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowWalkInModal(false)}
-                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200"
+                className="p-1.5 rounded-full hover:bg-surface-2 dark:hover:bg-slate-800 text-muted hover:text-ink-2 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -783,7 +785,7 @@ export default function AdminModals(props) {
 
             <form onSubmit={handleSubmitWalkIn} className="space-y-3">
               <div>
-                <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                   {lang === 'ru' ? 'Имя клиента' : lang === 'en' ? 'Client Name' : 'Mijoz ismi'}
                 </label>
                 <input
@@ -791,13 +793,13 @@ export default function AdminModals(props) {
                   placeholder={lang === 'ru' ? 'Например: Рустам' : lang === 'en' ? 'E.g. Rustam' : 'Masalan: Rustam'}
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-brand-blue"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface text-ink text-xs font-semibold focus:outline-none focus:border-info"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                   Telefon raqami (ixtiyoriy)
                 </label>
                 <input
@@ -805,12 +807,12 @@ export default function AdminModals(props) {
                   placeholder="+998 90 123 45 67"
                   value={walkInPhone}
                   onChange={(e) => setWalkInPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-brand-blue"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface text-ink text-xs font-semibold focus:outline-none focus:border-info"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                   Xizmat turi
                 </label>
                 <select
@@ -820,7 +822,7 @@ export default function AdminModals(props) {
                     const s = servicesList.find(item => item.id === e.target.value);
                     if (s) setWalkInPrice(s.price);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-brand-blue bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs font-semibold focus:outline-none focus:border-info bg-surface text-ink"
                 >
                   {servicesList.map(s => (
                     <option key={s.id} value={s.id}>
@@ -832,7 +834,7 @@ export default function AdminModals(props) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                     Narxi (UZS)
                   </label>
                   <input
@@ -840,19 +842,19 @@ export default function AdminModals(props) {
                     step="1000"
                     value={walkInPrice}
                     onChange={(e) => setWalkInPrice(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white text-xs font-bold focus:outline-none focus:border-brand-blue"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-surface text-ink text-xs font-bold focus:outline-none focus:border-info"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                     Vaqt
                   </label>
                   <input
                     type="text"
                     value={walkInTime}
                     onChange={(e) => setWalkInTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white text-xs font-bold focus:outline-none focus:border-brand-blue"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-surface text-ink text-xs font-bold focus:outline-none focus:border-info"
                     placeholder="14:30"
                     required
                   />
@@ -860,7 +862,7 @@ export default function AdminModals(props) {
               </div>
 
               <div>
-                <label className="block text-xs font-black text-gray-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-xs font-black text-ink-2 uppercase mb-1">
                   To'lov usuli
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -869,8 +871,8 @@ export default function AdminModals(props) {
                     onClick={() => setWalkInPaymentType('cash')}
                     className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 border transition-all ${
                       walkInPaymentType === 'cash'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-300 shadow-xs'
-                        : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300'
+                        ? 'bg-success-bg border-emerald-500 text-emerald-800 dark:text-emerald-300 shadow-xs'
+                        : 'bg-surface border-border text-ink-2'
                     }`}
                   >
                     <span>💵 Naqd pul</span>
@@ -880,8 +882,8 @@ export default function AdminModals(props) {
                     onClick={() => setWalkInPaymentType('card')}
                     className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 border transition-all ${
                       walkInPaymentType === 'card'
-                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-brand-blue dark:text-blue-300 shadow-xs'
-                        : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300'
+                        ? 'bg-info-bg border-blue-500 text-info shadow-xs'
+                        : 'bg-surface border-border text-ink-2'
                     }`}
                   >
                     <span>💳 Karta / Click</span>
@@ -893,13 +895,13 @@ export default function AdminModals(props) {
                 <button
                   type="button"
                   onClick={() => setShowWalkInModal(false)}
-                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex-1 py-2.5 text-xs font-bold rounded-xl border border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800"
                 >
                   {t.btn_cancel || (lang === 'ru' ? 'Отмена' : lang === 'en' ? 'Cancel' : 'Bekor qilish')}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 text-xs font-black rounded-xl bg-brand-blue hover:bg-brand-blue-dark dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 shadow-md active:scale-95 transition-all"
+                  className="flex-1 py-2.5 text-xs font-black rounded-xl bg-primary hover:bg-primary-dark dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 shadow-md active:scale-95 transition-all"
                 >
                   {lang === 'ru' ? 'Внести в кассу ✓' : lang === 'en' ? 'Add to Cash ✓' : "Kassaga qo'shish ✓"}
                 </button>
@@ -927,80 +929,80 @@ export default function AdminModals(props) {
 
         return (
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[92vh] overflow-y-auto border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-slate-800">
-                <div className="flex items-center space-x-1.5 text-xs font-black text-gray-800 dark:text-white">
-                  <Receipt className="w-4 h-4 text-emerald-600" />
+            <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl max-h-[92vh] overflow-y-auto border border-border text-ink">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <div className="flex items-center space-x-1.5 text-xs font-black text-ink dark:text-white">
+                  <Receipt className="w-4 h-4 text-success" />
                   <span>{lang === 'ru' ? 'ИТОГОВЫЙ КАССОВЫЙ ЧЕК' : lang === 'en' ? 'END OF DAY RECEIPT' : 'KUN YAKUNI KASSA CHEKI'}</span>
                 </div>
                 <button
                   onClick={() => setShowDailyReceiptModal(false)}
-                  className="p-1 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800"
+                  className="p-1 rounded-full text-muted hover:text-ink-2 dark:hover:text-slate-200 hover:bg-surface-2 dark:hover:bg-slate-800"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Thermal POS Receipt Design */}
-              <div className="mt-3 p-4 bg-gray-50/90 dark:bg-slate-800/90 rounded-2xl border-2 border-dashed border-gray-300 dark:border-slate-700 font-mono text-xs space-y-2.5">
-                <div className="text-center pb-2 border-b border-dashed border-gray-300 dark:border-slate-700">
-                  <div className="font-extrabold text-sm tracking-wider text-gray-900 dark:text-white">
+              <div className="mt-3 p-4 bg-surface-2 rounded-2xl border-2 border-dashed border-border dark:border-slate-700 font-mono text-xs space-y-2.5">
+                <div className="text-center pb-2 border-b border-dashed border-border dark:border-slate-700">
+                  <div className="font-extrabold text-sm tracking-wider text-ink">
                     BARBERHUB POS
                   </div>
-                  <div className="text-xs text-gray-500 dark:text-slate-400 font-sans mt-0.5">
+                  <div className="text-xs text-muted font-sans mt-0.5">
                     {barberProfile.name || "Sardor Karimov"}
                   </div>
-                  <div className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+                  <div className="text-xs text-muted mt-0.5">
                     {dateStr} | {timeStr}
                   </div>
                 </div>
 
                 {/* Operations Summary */}
-                <div className="space-y-1 py-1 border-b border-dashed border-gray-300 dark:border-slate-700">
+                <div className="space-y-1 py-1 border-b border-dashed border-border dark:border-slate-700">
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Всего клиентов:' : lang === 'en' ? 'Total clients:' : 'Jami mijozlar:'}</span>
-                    <span className="font-bold text-gray-800 dark:text-slate-200">{appointments.length} {t.clients_count_unit || 'ta'}</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Всего клиентов:' : lang === 'en' ? 'Total clients:' : 'Jami mijozlar:'}</span>
+                    <span className="font-bold text-ink">{appointments.length} {t.clients_count_unit || 'ta'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Обслужено:' : lang === 'en' ? 'Served:' : "Xizmat ko'rsatilgan:"}</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{completedApts.length} {t.clients_count_unit || 'ta'}</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Обслужено:' : lang === 'en' ? 'Served:' : "Xizmat ko'rsatilgan:"}</span>
+                    <span className="font-bold text-success">{completedApts.length} {t.clients_count_unit || 'ta'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Ожидают:' : lang === 'en' ? 'Pending:' : 'Kutilmoqda:'}</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Ожидают:' : lang === 'en' ? 'Pending:' : 'Kutilmoqda:'}</span>
                     <span className="font-bold text-amber-600 dark:text-amber-400">{pendingApts.length} {t.clients_count_unit || 'ta'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Отменено:' : lang === 'en' ? 'Cancelled:' : 'Bekor qilingan:'}</span>
-                    <span className="font-bold text-red-500 dark:text-red-400">{cancelledApts.length} {t.clients_count_unit || 'ta'}</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Отменено:' : lang === 'en' ? 'Cancelled:' : 'Bekor qilingan:'}</span>
+                    <span className="font-bold text-danger">{cancelledApts.length} {t.clients_count_unit || 'ta'}</span>
                   </div>
                 </div>
 
                 {/* Financial Breakdown */}
-                <div className="space-y-1.5 py-1 border-b border-dashed border-gray-300 dark:border-slate-700">
+                <div className="space-y-1.5 py-1 border-b border-dashed border-border dark:border-slate-700">
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Выручка наличными:' : lang === 'en' ? 'Cash revenue:' : 'Naqd pul tushumi:'}</span>
-                    <span className="font-bold text-gray-900 dark:text-white">{cashTotal.toLocaleString()} UZS</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Выручка наличными:' : lang === 'en' ? 'Cash revenue:' : 'Naqd pul tushumi:'}</span>
+                    <span className="font-bold text-ink">{cashTotal.toLocaleString()} UZS</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Выручка по карте:' : lang === 'en' ? 'Card revenue:' : 'Karta / Click tushumi:'}</span>
-                    <span className="font-bold text-gray-900 dark:text-white">{cardTotal.toLocaleString()} UZS</span>
+                    <span className="text-muted">{lang === 'ru' ? 'Выручка по карте:' : lang === 'en' ? 'Card revenue:' : 'Karta / Click tushumi:'}</span>
+                    <span className="font-bold text-ink">{cardTotal.toLocaleString()} UZS</span>
                   </div>
                 </div>
 
                 {/* Grand Total */}
                 <div className="pt-1 flex justify-between items-baseline text-xs font-black">
-                  <span className="text-gray-900 dark:text-white">{lang === 'ru' ? 'ИТОГО КАССА:' : lang === 'en' ? 'TOTAL REVENUE:' : 'JAMI KASSA:'}</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 text-sm">{netTotal.toLocaleString()} UZS</span>
+                  <span className="text-ink">{lang === 'ru' ? 'ИТОГО КАССА:' : lang === 'en' ? 'TOTAL REVENUE:' : 'JAMI KASSA:'}</span>
+                  <span className="text-success text-sm">{netTotal.toLocaleString()} UZS</span>
                 </div>
 
-                <div className="text-center pt-2 text-xs text-gray-400 dark:text-slate-500">
+                <div className="text-center pt-2 text-xs text-muted">
                   {lang === 'ru' ? '*** ДЕНЬ УСПЕШНО ЗАВЕРШЁН ***' : lang === 'en' ? '*** DAY SUCCESSFULLY CLOSED ***' : '*** KUN MUVAFFAQIYATLI YAKUNLANDI ***'}
                 </div>
               </div>
 
               {receiptSentToTg && (
-                <div className="mt-3 p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 rounded-xl text-center text-xs font-bold flex items-center justify-center space-x-1.5 animate-in fade-in">
-                  <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <div className="mt-3 p-2.5 bg-success-bg text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 rounded-xl text-center text-xs font-bold flex items-center justify-center space-x-1.5 animate-in fade-in">
+                  <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
                   <span>{lang === 'ru' ? 'Кассовый чек отправлен в Telegram! ✓' : lang === 'en' ? 'Receipt sent to your Telegram! ✓' : 'Kassa cheki Telegramingizga yuborildi! ✓'}</span>
                 </div>
               )}
@@ -1013,9 +1015,9 @@ export default function AdminModals(props) {
                       hapticFeedback.selection();
                       window.print();
                     }}
-                    className="py-2.5 px-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-800 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all"
+                    className="py-2.5 px-3 bg-surface-2 hover:bg-border dark:hover:bg-slate-700 text-ink rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all"
                   >
-                    <Printer className="w-3.5 h-3.5 text-gray-600 dark:text-slate-400" />
+                    <Printer className="w-3.5 h-3.5 text-muted" />
                     <span>{lang === 'ru' ? 'Печать' : lang === 'en' ? 'Print' : 'Chop etish'}</span>
                   </button>
                   <button
@@ -1023,7 +1025,7 @@ export default function AdminModals(props) {
                       hapticFeedback.notification('success');
                       setReceiptSentToTg(true);
                     }}
-                    className="py-2.5 px-3 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 shadow-sm transition-all"
+                    className="py-2.5 px-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 shadow-sm transition-all"
                   >
                     <Send className="w-3.5 h-3.5 text-blue-200" />
                     <span>{lang === 'ru' ? 'В Telegram 📲' : lang === 'en' ? 'To Telegram 📲' : 'Telegramga 📲'}</span>
@@ -1031,7 +1033,7 @@ export default function AdminModals(props) {
                 </div>
                 <button
                   onClick={() => setShowDailyReceiptModal(false)}
-                  className="w-full py-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300 rounded-xl text-xs font-bold"
+                  className="w-full py-2 bg-surface-2 hover:bg-surface-2 dark:hover:bg-slate-700 text-ink-2 rounded-xl text-xs font-bold"
                 >
                   {lang === 'ru' ? 'Закрыть' : lang === 'en' ? 'Close' : 'Yopish'}
                 </button>
@@ -1044,29 +1046,29 @@ export default function AdminModals(props) {
       {/* MODAL 3: 📢 1-Bosishda Mijozni Chaqirish Pop-up Alert */}
       {calledClientAlert && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl text-center border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white">
+          <div className="bg-surface rounded-3xl p-5 max-w-sm w-full shadow-2xl text-center border border-border text-ink">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg animate-bounce">
               <Radio className="w-7 h-7" />
             </div>
-            <h3 className="text-base font-black text-brand-blue dark:text-white mb-1">
+            <h3 className="text-base font-black text-ink mb-1">
               {lang === 'ru' ? 'Клиент успешно вызван! 📢' : lang === 'en' ? 'Client Alert Sent! 📢' : 'Mijozga Tezkor Xabar Yuborildi! 📢'}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-4 font-medium">
+            <p className="text-xs text-muted mb-4 font-medium">
               {lang === 'ru' ? 'Клиенту отправлено голосовое и текстовое уведомление в Telegram о том, что его очередь подошла.' : lang === 'en' ? 'Client received a notification in Telegram that their turn has arrived.' : 'Telegram bot orqali mijozga navbati yetgani haqida ovozli va matnli bildirishnoma yetkazildi.'}
             </p>
 
-            <div className="p-3 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-blue-100 dark:border-slate-700 text-left text-xs space-y-1 mb-4">
+            <div className="p-3 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-border dark:border-slate-700 text-left text-xs space-y-1 mb-4">
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Клиент:' : lang === 'en' ? 'Client:' : 'Mijoz:'}</span>
-                <span className="font-extrabold text-gray-900 dark:text-white">{calledClientAlert.name}</span>
+                <span className="text-muted">{lang === 'ru' ? 'Клиент:' : lang === 'en' ? 'Client:' : 'Mijoz:'}</span>
+                <span className="font-extrabold text-ink">{calledClientAlert.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-slate-400">{lang === 'ru' ? 'Время:' : lang === 'en' ? 'Time:' : 'Vaqt:'}</span>
-                <span className="font-bold text-brand-orange">{calledClientAlert.time}</span>
+                <span className="text-muted">{lang === 'ru' ? 'Время:' : lang === 'en' ? 'Time:' : 'Vaqt:'}</span>
+                <span className="font-bold text-accent">{calledClientAlert.time}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-slate-400">{t.service_label || (lang === 'ru' ? 'Услуга:' : lang === 'en' ? 'Service:' : 'Xizmat:')}</span>
-                <span className="font-medium text-gray-700 dark:text-slate-300">{getTranslatedServiceName(calledClientAlert.service, lang)}</span>
+                <span className="text-muted">{t.service_label || (lang === 'ru' ? 'Услуга:' : lang === 'en' ? 'Service:' : 'Xizmat:')}</span>
+                <span className="font-medium text-ink-2">{getTranslatedServiceName(calledClientAlert.service, lang)}</span>
               </div>
             </div>
 
@@ -1075,7 +1077,7 @@ export default function AdminModals(props) {
                 hapticFeedback.impact('light');
                 setCalledClientAlert(null);
               }}
-              className="w-full py-2.5 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl text-xs font-black shadow-md active:scale-95 transition-all"
+              className="w-full py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-black shadow-md active:scale-95 transition-all"
             >
               {lang === 'ru' ? 'Понятно ✓' : lang === 'en' ? 'Got it ✓' : 'Tushunarli ✓'}
             </button>

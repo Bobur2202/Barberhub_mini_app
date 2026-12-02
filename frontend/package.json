@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint src",
+    "check:contrast": "node scripts/check-contrast.mjs",
     "format": "prettier --write src"
   },
   "dependencies": {

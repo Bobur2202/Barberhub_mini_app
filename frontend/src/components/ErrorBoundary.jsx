@@ -48,22 +48,22 @@ export default class ErrorBoundary extends React.Component {
         : 'Qayta yuklash';
 
     return (
-      <div className="min-h-screen bg-[#0F172A] text-white flex items-center justify-center p-6">
-        <div className="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4 shadow-xl">
-          <div className="w-14 h-14 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center mx-auto">
+      <div className="min-h-screen bg-bg text-ink flex items-center justify-center p-6">
+        <div className="max-w-sm w-full bg-surface border border-border rounded-3xl p-6 text-center space-y-4 shadow-xl">
+          <div className="w-14 h-14 rounded-2xl bg-danger-bg text-danger flex items-center justify-center mx-auto">
             <AlertTriangle className="w-7 h-7" />
           </div>
           <h1 className="text-lg font-extrabold">{title}</h1>
-          <p className="text-xs text-slate-300 leading-relaxed">{desc}</p>
+          <p className="text-xs text-ink-2 leading-relaxed">{desc}</p>
           {this.state.errorMessage && (
-            <p className="text-xs text-slate-400 bg-slate-950/60 rounded-xl p-2.5 break-words">
+            <p className="text-xs text-muted bg-surface-2 rounded-xl p-2.5 break-words">
               {this.state.errorMessage}
             </p>
           )}
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center space-x-2 transition-colors"
+            className="w-full py-3 rounded-2xl bg-primary hover:bg-primary-hover text-on-primary font-extrabold text-sm inline-flex items-center justify-center space-x-2 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             <span>{btnText}</span>

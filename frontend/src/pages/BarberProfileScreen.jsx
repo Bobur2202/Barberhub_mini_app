@@ -145,46 +145,46 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-32 max-w-md mx-auto text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-bg pb-32 max-w-md mx-auto text-ink">
       {/* Toast */}
       {showShareToast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-brand-blue text-white py-2 px-4 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold animate-in fade-in border border-white/20">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-primary text-on-primary py-2 px-4 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold animate-in fade-in border border-white/20">
           <span>📋</span>
           <span>{t.share_copied_toast || "Havola nusxalandi!"}</span>
         </div>
       )}
 
       {/* Top Header */}
-      <div className="sticky top-0 bg-[#F8FAFC]/95 dark:bg-slate-950/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
+      <div className="sticky top-0 bg-bg/95 dark:bg-slate-950/95 backdrop-blur-sm z-30 pt-4 px-4 pb-2 flex items-center justify-between">
         <button
           onClick={onBack}
           aria-label="Back"
-          className="w-11 h-11 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-lg font-bold text-brand-blue dark:text-white">
+        <h1 className="text-lg font-bold text-ink">
           {t.barber_profile}
         </h1>
         <div className="flex items-center space-x-1.5">
           {/* Share Button */}
           <button
             onClick={handleShare}
-            className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-brand-blue dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+            className="w-9 h-9 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink dark:text-slate-200 hover:bg-surface-2 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
             title={t.btn_share_profile || "Ulashish"}
           >
-            <Share2 className="w-4 h-4 text-brand-blue dark:text-slate-200" />
+            <Share2 className="w-4 h-4 text-ink dark:text-slate-200" />
           </button>
 
           {/* Favorite Button */}
           <button
             onClick={handleToggleFavorite}
-            className={`w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center transition-colors border border-transparent dark:border-slate-800 cursor-pointer ${
-              isFavorite ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30' : 'text-gray-400 hover:text-red-500 hover:bg-gray-50 dark:hover:bg-slate-800'
+            className={`w-9 h-9 rounded-full bg-surface shadow-sm flex items-center justify-center transition-colors border border-transparent dark:border-slate-800 cursor-pointer ${
+              isFavorite ? 'text-danger hover:bg-danger-bg dark:hover:bg-red-950/30' : 'text-muted hover:text-danger hover:bg-surface-2 dark:hover:bg-slate-800'
             }`}
             title="Sevimli usta sifatida saqlash"
           >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
+            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-red-500 text-danger' : ''}`} />
           </button>
         </div>
       </div>
@@ -199,7 +199,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
           />
         </div>
 
-        <h2 className="text-xl font-extrabold text-brand-blue dark:text-white mt-3">
+        <h2 className="text-xl font-extrabold text-ink mt-3">
           {barber.name}
         </h2>
 
@@ -207,16 +207,16 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         <div className="flex items-center justify-center space-x-1.5 mt-1 text-amber-500 font-bold text-sm">
           <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
           <span>{barber.rating}/5</span>
-          <span className="text-gray-400 dark:text-slate-400 text-xs font-normal">
+          <span className="text-muted text-xs font-normal">
             ({barber.reviewsCount || barber.reviews?.length || 100}+)
           </span>
         </div>
 
         {/* Working Hours & Status Badge */}
-        <div className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 bg-white/90 dark:bg-slate-900 border border-blue-100 dark:border-slate-800 px-3 py-1.5 rounded-full shadow-2xs text-xs">
-          <Clock className="w-3.5 h-3.5 text-brand-blue dark:text-amber-400" />
-          <span className="text-gray-600 dark:text-slate-300 font-medium">
-            {t.work_hours_badge || "Ish vaqti"}: <strong className="text-brand-blue dark:text-amber-400">{barber.workHours?.start || "09:00"} — {barber.workHours?.end || "22:00"}</strong>
+        <div className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 bg-white/90 dark:bg-slate-900 border border-border px-3 py-1.5 rounded-full shadow-2xs text-xs">
+          <Clock className="w-3.5 h-3.5 text-ink dark:text-amber-400" />
+          <span className="text-ink-2 font-medium">
+            {t.work_hours_badge || "Ish vaqti"}: <strong className="text-ink dark:text-amber-400">{barber.workHours?.start || "09:00"} — {barber.workHours?.end || "22:00"}</strong>
           </span>
           {barber.is_working_today === false || barber.isWorkingToday === false ? (
             <span className="text-red-700 dark:text-red-300 font-bold text-xs bg-red-100 dark:bg-red-950/40 px-2 py-0.5 rounded-full flex items-center space-x-1 border border-transparent dark:border-red-900/30">
@@ -224,7 +224,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
               <span>{t.day_off_badge || "Bugun dam olish"}</span>
             </span>
           ) : (
-            <span className="text-emerald-700 dark:text-emerald-300 font-bold text-xs bg-emerald-100 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full flex items-center space-x-1 border border-transparent dark:border-emerald-900/30">
+            <span className="text-success font-bold text-xs bg-success-bg px-2 py-0.5 rounded-full flex items-center space-x-1 border border-transparent dark:border-emerald-900/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>{t.open_status || "Ochiq"}</span>
             </span>
@@ -233,9 +233,9 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
 
         {/* Weekly days off notice if configured */}
         {(barber.days_off?.length > 0 || barber.daysOff?.length > 0) && (
-          <div className="mt-1 text-xs text-gray-500 dark:text-slate-400 flex items-center justify-center space-x-1">
-            <span className="text-gray-400 dark:text-slate-500">{t.days_off_title || "Dam olish kunlari"}:</span>
-            <span className="font-bold text-red-500">{(barber.days_off || barber.daysOff).join(', ')}</span>
+          <div className="mt-1 text-xs text-muted flex items-center justify-center space-x-1">
+            <span className="text-muted">{t.days_off_title || "Dam olish kunlari"}:</span>
+            <span className="font-bold text-danger">{(barber.days_off || barber.daysOff).join(', ')}</span>
           </div>
         )}
 
@@ -253,11 +253,11 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
             <button
               type="button"
               onClick={() => { setMapModalMode('map'); setShowMapModal(true); }}
-              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50/80 hover:bg-blue-100/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-blue-200/70 dark:border-slate-700 text-brand-blue dark:text-slate-200 cursor-pointer transition-all active:scale-95 shadow-2xs text-xs font-bold"
+              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50/80 hover:bg-blue-100/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-blue-200/70 dark:border-slate-700 text-ink dark:text-slate-200 cursor-pointer transition-all active:scale-95 shadow-2xs text-xs font-bold"
             >
-              <MapPin className="w-3.5 h-3.5 text-brand-orange flex-shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-accent flex-shrink-0" />
               <span className="truncate max-w-[170px]">{getTranslatedAddress(barber.address, lang)}</span>
-              <span className="text-brand-orange text-xs font-black underline">
+              <span className="text-accent text-xs font-black underline">
                 {t.map_btn || "Xarita"} &rarr;
               </span>
             </button>
@@ -273,7 +273,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         )}
 
         {/* Short Bio */}
-        <p className="text-xs text-gray-600 dark:text-slate-300 mt-2 max-w-xs leading-relaxed">
+        <p className="text-xs text-ink-2 mt-2 max-w-xs leading-relaxed">
           {getTranslatedBio(barber.bio, lang)}
         </p>
 
@@ -281,7 +281,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         {salonPhotos.length > 0 && activeTab !== 'gallery' && (
           <div
             onClick={() => setActiveTab('gallery')}
-            className="w-full mt-3 bg-white/70 hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-850 rounded-2xl p-2.5 border border-blue-100/70 dark:border-slate-800 shadow-2xs flex items-center justify-between cursor-pointer transition-all group"
+            className="w-full mt-3 bg-white/70 hover:bg-surface dark:hover:bg-slate-850 rounded-2xl p-2.5 border border-border/70 dark:border-slate-800 shadow-2xs flex items-center justify-between cursor-pointer transition-all group"
           >
             <div className="flex items-center space-x-2">
               <div className="flex -space-x-2 overflow-hidden">
@@ -294,11 +294,11 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                   />
                 ))}
               </div>
-              <span className="text-xs font-bold text-gray-700 dark:text-slate-200 group-hover:text-brand-blue dark:group-hover:text-amber-400 transition-colors">
+              <span className="text-xs font-bold text-ink-2 group-hover:text-ink dark:group-hover:text-amber-400 transition-colors">
                 {t.tabs_salon_photos || "Sartaroshxona rasmlari"} ({salonPhotos.length})
               </span>
             </div>
-            <span className="text-xs font-bold text-brand-orange group-hover:underline">
+            <span className="text-xs font-bold text-accent group-hover:underline">
               {t.view_all || "Ko'rish"} &rarr;
             </span>
           </div>
@@ -306,17 +306,17 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
 
         {/* 🏷️ VIRTUAL SADOQAT KARTASI (Digital Loyalty Stamp Card) */}
         <div className="w-full mt-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-3.5 text-white shadow-sm border border-slate-700/60 relative overflow-hidden text-left">
-          <div className="absolute -top-8 -right-8 w-24 h-24 bg-brand-orange/20 rounded-full blur-xl pointer-events-none" />
+          <div className="absolute -top-8 -right-8 w-24 h-24 bg-primary/20 rounded-full blur-xl pointer-events-none" />
           
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white border border-white/20">
-                <Award className="w-4 h-4 text-brand-orange animate-pulse" />
+                <Award className="w-4 h-4 text-accent animate-pulse" />
               </div>
               <div>
                 <h4 className="text-xs font-black tracking-tight text-white flex items-center space-x-1">
                   <span>{t.loyalty_card_title || "Virtual Sadoqat Kartasi"}</span>
-                  <span className="text-xs bg-brand-orange text-brand-blue font-black px-1.5 rounded-full">VIP</span>
+                  <span className="text-xs bg-primary text-ink font-black px-1.5 rounded-full">VIP</span>
                 </h4>
                 <p className="text-xs text-blue-100 font-medium">
                   {t.loyalty_card_reward || "Har 5-tashrifingizda 50% chegirma yoki bepul soqol!"}
@@ -339,14 +339,14 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                   key={slotNum}
                   className={`py-2 rounded-2xl flex flex-col items-center justify-center transition-all ${
                     isFilled
-                      ? 'bg-amber-400/90 text-brand-blue shadow-sm font-black ring-1 ring-white/40'
+                      ? 'bg-amber-400/90 text-ink shadow-sm font-black ring-1 ring-white/40'
                       : isGiftSlot
                       ? 'bg-white/15 border border-dashed border-amber-300/60 text-amber-300'
                       : 'bg-white/10 text-white/40 border border-white/10'
                   }`}
                 >
                   {isFilled ? (
-                    <Scissors className="w-4 h-4 text-brand-blue" />
+                    <Scissors className="w-4 h-4 text-ink" />
                   ) : isGiftSlot ? (
                     <Gift className="w-4 h-4 animate-bounce text-amber-300" />
                   ) : (
@@ -368,13 +368,13 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         </div>
 
         {/* 4 Tabs: Xizmatlar / Oldin & Keyin / Salon / Izohlar */}
-        <div className="w-full grid grid-cols-4 gap-1 bg-gray-200/60 dark:bg-slate-900 p-1 rounded-2xl mt-4 border border-transparent dark:border-slate-800">
+        <div className="w-full grid grid-cols-4 gap-1 bg-border/60 dark:bg-slate-900 p-1 rounded-2xl mt-4 border border-transparent dark:border-slate-800">
           <button
             onClick={() => setActiveTab('services')}
             className={`py-2 rounded-xl text-xs font-bold transition-all text-center cursor-pointer ${
               activeTab === 'services'
-                ? 'bg-brand-blue dark:bg-slate-800 text-white shadow-sm border border-transparent dark:border-slate-700'
-                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                ? 'bg-primary text-on-primary shadow-sm border border-transparent dark:border-slate-700'
+                : 'text-muted hover:text-ink dark:hover:text-white'
             }`}
           >
             {t.tabs_services}
@@ -383,25 +383,25 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
             onClick={() => setActiveTab('before_after')}
             className={`py-2 rounded-xl text-xs font-bold transition-all text-center flex items-center justify-center space-x-0.5 cursor-pointer ${
               activeTab === 'before_after'
-                ? 'bg-brand-blue dark:bg-slate-800 text-white shadow-sm border border-transparent dark:border-slate-700'
-                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                ? 'bg-primary text-on-primary shadow-sm border border-transparent dark:border-slate-700'
+                : 'text-muted hover:text-ink dark:hover:text-white'
             }`}
           >
             <span>{t.tab_before_after || "Oldin/Keyin"}</span>
-            <span className="text-xs bg-brand-orange text-brand-blue font-black px-1 rounded-full">✂️</span>
+            <span className="text-xs bg-primary text-ink font-black px-1 rounded-full">✂️</span>
           </button>
           <button
             onClick={() => setActiveTab('gallery')}
             className={`py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
               activeTab === 'gallery'
-                ? 'bg-brand-blue dark:bg-slate-800 text-white shadow-sm border border-transparent dark:border-slate-700'
-                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                ? 'bg-primary text-on-primary shadow-sm border border-transparent dark:border-slate-700'
+                : 'text-muted hover:text-ink dark:hover:text-white'
             }`}
           >
             <span>{t.tabs_salon_photos || "Salon"}</span>
             {salonPhotos.length > 0 && (
               <span className={`text-xs px-1 py-0.2 rounded-full font-bold ${
-                activeTab === 'gallery' ? 'bg-brand-orange text-brand-blue' : 'bg-gray-300 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
+                activeTab === 'gallery' ? 'bg-primary text-ink' : 'bg-border dark:bg-slate-700 text-ink-2'
               }`}>
                 {salonPhotos.length}
               </span>
@@ -411,8 +411,8 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
             onClick={() => setActiveTab('reviews')}
             className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'reviews'
-                ? 'bg-brand-blue dark:bg-slate-800 text-white shadow-sm border border-transparent dark:border-slate-700'
-                : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                ? 'bg-primary text-on-primary shadow-sm border border-transparent dark:border-slate-700'
+                : 'text-muted hover:text-ink dark:hover:text-white'
             }`}
           >
             {t.tabs_reviews}
@@ -432,16 +432,16 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                 onClick={() => setSelectedService(service)}
                 className={`rounded-2xl p-4 transition-all cursor-pointer border relative ${
                   isSelected
-                    ? 'bg-white dark:bg-slate-900 border-brand-orange dark:border-amber-400 ring-2 ring-brand-orange/30 dark:ring-amber-400/30 shadow-md'
-                    : 'bg-white dark:bg-slate-900 border-blue-50/70 dark:border-slate-800 shadow-sm hover:shadow'
+                    ? 'bg-surface border-primary dark:border-amber-400 ring-2 ring-primary/30 dark:ring-amber-400/30 shadow-md'
+                    : 'bg-surface border-border/70 dark:border-slate-800 shadow-sm hover:shadow'
                 }`}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1 pr-3">
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                    <h4 className="font-bold text-ink text-sm">
                       {getTranslatedServiceName(service.name, lang)}
                     </h4>
-                    <span className="text-xs text-gray-400 dark:text-slate-400 mt-0.5 block">
+                    <span className="text-xs text-muted mt-0.5 block">
                       {formatServiceDuration(service.duration, lang)}
                     </span>
 
@@ -456,15 +456,15 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                   {/* Price */}
                   <div className="text-right">
                     {service.oldPrice && (
-                      <span className="text-xs text-gray-400 dark:text-slate-500 line-through block">
+                      <span className="text-xs text-muted line-through block">
                         {service.oldPrice.toLocaleString()} UZS
                       </span>
                     )}
                     <span
                       className={`text-sm font-extrabold ${
                         service.isDiscount
-                          ? 'text-brand-orange dark:text-amber-400'
-                          : 'text-brand-blue dark:text-amber-400'
+                          ? 'text-accent dark:text-amber-400'
+                          : 'text-ink dark:text-amber-400'
                       }`}
                     >
                       {service.price.toLocaleString()} UZS
@@ -474,7 +474,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
 
                 {/* Selected check icon */}
                 {isSelected && (
-                  <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-brand-orange dark:bg-amber-400 text-brand-blue dark:text-slate-950 flex items-center justify-center">
+                  <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary dark:bg-amber-400 text-ink dark:text-slate-950 flex items-center justify-center">
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                 )}
@@ -487,9 +487,9 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
       {/* Tab 2: Oldin & Keyin Transformatsiya Sliders */}
       {activeTab === 'before_after' && (
         <div className="px-4 mt-4 space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between text-xs text-gray-500 font-semibold px-1">
+          <div className="flex items-center justify-between text-xs text-muted font-semibold px-1">
             <span>{lang === 'ru' ? 'Результаты клиентов мастера' : lang === 'en' ? 'Real client transformation results' : "Ustaning real mijozlari natijalari"}</span>
-            <span className="text-xs text-brand-orange bg-amber-50 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-xs text-accent bg-amber-50 px-2 py-0.5 rounded-full font-bold">
               {lang === 'ru' ? 'Интерактивный слайдер' : lang === 'en' ? 'Interactive slider' : "Interaktiv slayd"}
             </span>
           </div>
@@ -514,9 +514,9 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         <div className="px-4 mt-4">
           {salonPhotos.length > 0 ? (
             <div>
-              <div className="flex items-center justify-between mb-3 text-xs text-gray-600 dark:text-slate-300 font-medium">
+              <div className="flex items-center justify-between mb-3 text-xs text-ink-2 font-medium">
                 <span>{salonPhotos.length} {t.photos_count || (lang === 'ru' ? 'фото' : lang === 'en' ? 'photos' : 'ta rasm')}</span>
-                <span className="text-xs text-gray-400 dark:text-slate-500">
+                <span className="text-xs text-muted">
                   {lang === 'ru' ? 'Нажмите на фото для увеличения' : lang === 'en' ? 'Tap photo to enlarge' : 'Rasmni bosib kattalashtiring'}
                 </span>
               </div>
@@ -525,7 +525,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                   <div
                     key={index}
                     onClick={() => setLightboxIndex(index)}
-                    className="relative aspect-4/3 rounded-2xl overflow-hidden bg-gray-100 dark:bg-slate-900 shadow-sm border border-blue-50 dark:border-slate-800 cursor-pointer group hover:shadow-md transition-all"
+                    className="relative aspect-4/3 rounded-2xl overflow-hidden bg-surface-2 dark:bg-slate-900 shadow-sm border border-border cursor-pointer group hover:shadow-md transition-all"
                   >
                     <img
                       src={photo}
@@ -541,12 +541,12 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-blue-50 dark:border-slate-800">
-              <ImageIcon className="w-12 h-12 text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-gray-700 dark:text-slate-200">
+            <div className="text-center py-12 bg-surface rounded-3xl p-6 border border-border">
+              <ImageIcon className="w-12 h-12 text-muted dark:text-slate-600 mx-auto mb-2" />
+              <h4 className="text-sm font-bold text-ink-2">
                 {t.no_salon_photos_yet || "Rasmlar hali yuklanmagan"}
               </h4>
-              <p className="text-xs text-gray-400 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+              <p className="text-xs text-muted mt-1 max-w-xs mx-auto">
                 Usta yaqin kunlarda sartaroshxona va o'z ishlarining rasmlarini joylaydi.
               </p>
             </div>
@@ -561,10 +561,10 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
             barber.reviews.map((review) => (
               <div
                 key={review.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-blue-50 dark:border-slate-800"
+                className="bg-surface rounded-2xl p-3.5 shadow-sm border border-border"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-gray-800 dark:text-white">
+                  <span className="font-bold text-xs text-ink dark:text-white">
                     {review.author}
                   </span>
                   <div className="flex items-center text-amber-500 text-xs">
@@ -572,18 +572,18 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
                     <span>{review.rating}</span>
                   </div>
                 </div>
-                <p className="text-xs text-gray-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                <p className="text-xs text-ink-2 mt-1.5 leading-relaxed">
                   {review.comment}
                 </p>
-                <span className="text-xs text-gray-400 dark:text-slate-500 block mt-2">
+                <span className="text-xs text-muted block mt-2">
                   {formatAppointmentDate(review.date, lang)}
                 </span>
               </div>
             ))
           ) : (
-            <div className="text-center py-8 bg-white dark:bg-slate-900 rounded-2xl border border-transparent dark:border-slate-800">
-              <MessageSquare className="w-8 h-8 text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-xs text-gray-400 dark:text-slate-500">
+            <div className="text-center py-8 bg-surface rounded-2xl border border-transparent dark:border-slate-800">
+              <MessageSquare className="w-8 h-8 text-muted dark:text-slate-600 mx-auto mb-2" />
+              <p className="text-xs text-muted">
                 {lang === 'ru' ? 'Отзывов пока нет' : lang === 'en' ? 'No reviews yet' : 'Izohlar hali mavjud emas'}
               </p>
             </div>
@@ -599,7 +599,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
         >
           {/* Top Bar */}
           <div className="w-full max-w-md flex items-center justify-between text-white pt-2">
-            <span className="text-xs font-bold text-gray-300">
+            <span className="text-xs font-bold text-muted">
               {lightboxIndex + 1} / {salonPhotos.length}
             </span>
             <button
@@ -640,7 +640,7 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
 
           {/* Bottom Caption */}
           <div className="w-full max-w-md text-center pb-4">
-            <p className="text-xs text-gray-300 font-medium">
+            <p className="text-xs text-muted font-medium">
               {barber.name} — {t.salon_photos_title || "Sartaroshxona rasmlari"}
             </p>
           </div>
@@ -648,20 +648,20 @@ export default function BarberProfileScreen({ barber, t, lang = 'uz', onBack, on
       )}
 
       {/* Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-blue-100 dark:border-slate-800 p-4 shadow-lg z-40">
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-border p-4 shadow-lg z-40">
         <button
           disabled={!selectedService}
           onClick={() => onContinue(selectedService)}
           className={`w-full py-3.5 rounded-xl font-bold text-center text-sm transition-all cursor-pointer ${
             selectedService
-              ? 'bg-brand-orange hover:bg-brand-orange-hover dark:bg-amber-400 dark:hover:bg-amber-300 text-brand-blue dark:text-slate-950 shadow-md shadow-amber-500/20 active:scale-[0.98]'
+              ? 'bg-primary hover:bg-primary-hover dark:bg-amber-400 dark:hover:bg-amber-300 text-ink dark:text-slate-950 shadow-md shadow-amber-500/20 active:scale-[0.98]'
               : 'bg-amber-200/60 dark:bg-slate-800 text-amber-800/40 dark:text-slate-600 cursor-not-allowed'
           }`}
         >
           {t.continue_btn}
         </button>
         {!selectedService && (
-          <p className="text-center text-xs text-gray-400 dark:text-slate-500 mt-1.5">
+          <p className="text-center text-xs text-muted mt-1.5">
             {t.select_service_hint}
           </p>
         )}
