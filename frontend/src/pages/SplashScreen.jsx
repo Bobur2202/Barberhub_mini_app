@@ -10,7 +10,7 @@ export default function SplashScreen({ onSelectLanguage }) {
       <div className="flex justify-end pt-2">
         <button
           onClick={() => setShowAboutModal(true)}
-          className="text-xs font-bold text-ink dark:text-slate-200 bg-white/80 dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-800 px-3 py-1.5 rounded-full shadow-2xs border border-border flex items-center space-x-1.5 transition-all active:scale-95 cursor-pointer"
+          className="text-xs font-bold text-ink bg-white/80 dark:bg-slate-900 hover:bg-surface dark:hover:bg-slate-800 px-3 py-1.5 rounded-full shadow-2xs border border-border flex items-center space-x-1.5 transition-all active:scale-95 cursor-pointer"
         >
           <Info className="w-3.5 h-3.5 text-accent" />
           <span>Bot haqida</span>
@@ -26,15 +26,15 @@ export default function SplashScreen({ onSelectLanguage }) {
             <div className="w-12 h-16 bg-primary rounded-md p-1.5 flex flex-col items-center justify-between relative overflow-hidden shadow-inner">
               <div className="w-full h-2 bg-primary rounded-t-sm"></div>
               <div className="w-full flex-1 my-1 relative overflow-hidden flex flex-col justify-around py-1">
-                <div className="w-full h-1 bg-white transform -rotate-12 scale-125 opacity-90"></div>
+                <div className="w-full h-1 bg-surface transform -rotate-12 scale-125 opacity-90"></div>
                 <div className="w-full h-1 bg-primary transform -rotate-12 scale-125"></div>
-                <div className="w-full h-1 bg-white transform -rotate-12 scale-125 opacity-90"></div>
+                <div className="w-full h-1 bg-surface transform -rotate-12 scale-125 opacity-90"></div>
               </div>
               <div className="w-full h-2 bg-primary rounded-b-sm"></div>
             </div>
           </div>
           {/* Accent badge */}
-          <div className="absolute -bottom-2 -right-2 bg-primary text-ink p-2 rounded-full shadow-lg">
+          <div className="absolute -bottom-2 -right-2 bg-primary hover:bg-primary-hover text-on-primary p-2 rounded-full shadow-lg">
             <Scissors className="w-4 h-4 transform -rotate-45" />
           </div>
         </div>
@@ -49,15 +49,15 @@ export default function SplashScreen({ onSelectLanguage }) {
 
         {/* 3 Quick highlights pill row */}
         <div className="flex items-center space-x-2 mt-4 flex-wrap justify-center gap-y-1.5">
-          <span className="text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-ink bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <MapPin className="w-3 h-3 text-accent" />
             <span>Yaqin sartaroshlar</span>
           </span>
-          <span className="text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-ink bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <Clock className="w-3 h-3 text-success" />
             <span>Jonli navbat</span>
           </span>
-          <span className="text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
+          <span className="text-xs font-bold text-ink bg-blue-50 dark:bg-slate-900 border border-blue-200/70 dark:border-slate-800 px-2.5 py-1 rounded-full flex items-center space-x-1">
             <Sparkles className="w-3 h-3 text-amber-500" />
             <span>AI Maslahatchi</span>
           </span>
@@ -81,7 +81,7 @@ export default function SplashScreen({ onSelectLanguage }) {
         {/* 2. Русский язык */}
         <button
           onClick={() => onSelectLanguage('ru')}
-          className="w-full py-3 rounded-2xl font-bold text-ink bg-white/70 dark:bg-slate-900 border border-blue-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-850 active:scale-[0.98] transition-all text-center text-sm cursor-pointer"
+          className="w-full py-3 rounded-2xl font-bold text-ink bg-white/70 dark:bg-slate-900 border border-blue-200 dark:border-slate-800 hover:bg-surface dark:hover:bg-slate-850 active:scale-[0.98] transition-all text-center text-sm cursor-pointer"
         >
           Русский язык
         </button>
@@ -89,7 +89,7 @@ export default function SplashScreen({ onSelectLanguage }) {
         {/* 3. English */}
         <button
           onClick={() => onSelectLanguage('en')}
-          className="w-full py-3 rounded-2xl font-bold text-ink bg-white/70 dark:bg-slate-900 border border-blue-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-850 active:scale-[0.98] transition-all text-center text-sm cursor-pointer"
+          className="w-full py-3 rounded-2xl font-bold text-ink bg-white/70 dark:bg-slate-900 border border-blue-200 dark:border-slate-800 hover:bg-surface dark:hover:bg-slate-850 active:scale-[0.98] transition-all text-center text-sm cursor-pointer"
         >
           English
         </button>
@@ -123,14 +123,14 @@ export default function SplashScreen({ onSelectLanguage }) {
               </div>
               <button
                 onClick={() => setShowAboutModal(false)}
-                className="w-8 h-8 rounded-full bg-surface-2 text-muted dark:text-slate-300 hover:bg-border dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-surface-2 text-muted hover:bg-border dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3.5 my-4 text-xs text-ink-2 leading-relaxed">
-              <div className="p-3 bg-blue-50/80 dark:bg-slate-800/60 rounded-2xl border border-border dark:border-slate-700">
+              <div className="p-3 bg-blue-50/80 dark:bg-slate-800/60 rounded-2xl border border-border">
                 <p className="font-semibold text-ink dark:text-amber-400">
                   💈 <b>BarberHub</b> — sartaroshxonalarda navbat kutishni butunlay unutish va vaqtni tejash uchun yaratilgan onlayn platforma.
                 </p>

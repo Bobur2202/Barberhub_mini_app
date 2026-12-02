@@ -30,20 +30,20 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
         </div>
       )}
 
-      <div className="sticky top-0 bg-bg text-white z-40 pt-4 px-4 pb-3 shadow-md">
+      <div className="sticky top-0 bg-surface text-ink border-b border-border z-40 pt-4 px-4 pb-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-400 text-ink flex items-center justify-center font-black shadow-md">
-              <Crown className="w-5 h-5 text-info" />
+            <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-black shadow-sm">
+              <Crown className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base font-black tracking-tight flex items-center space-x-1.5">
+              <h1 className="text-base font-black tracking-tight flex items-center space-x-1.5 text-ink">
                 <span>Super Admin</span>
-                <span className="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-primary/20 text-accent px-2 py-0.5 rounded-full font-bold">
                   Boshqaruv
                 </span>
               </h1>
-              <span className="text-xs text-blue-200 block">Platforma egasi kabineti</span>
+              <span className="text-xs text-muted block">Platforma egasi kabineti</span>
             </div>
           </div>
 
@@ -51,7 +51,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
             <button
               onClick={data.loadStats}
               aria-label="Refresh stats"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-surface-2 hover:bg-border text-ink-2 transition-colors border border-border"
               title="Yangilash"
             >
               <RefreshCw className={`w-4 h-4 ${data.isLoading ? 'animate-spin' : ''}`} />
@@ -59,7 +59,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
             <button
               onClick={onExit}
               aria-label="Exit Super Admin"
-              className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-red-500/80 text-blue-100 hover:text-white transition-colors flex items-center justify-center space-x-1 text-xs font-bold"
+              className="min-w-[44px] min-h-[44px] rounded-xl bg-surface-2 hover:bg-danger-bg text-ink-2 hover:text-danger transition-colors flex items-center justify-center space-x-1 text-xs font-bold border border-border"
               title="Chiqish"
             >
               <LogOut className="w-4 h-4" />
@@ -68,33 +68,33 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
         </div>
 
         {(onOpenClientView || onOpenBarberView) && (
-          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-white/10">
+          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-border">
             {onOpenClientView && (
               <button
                 onClick={onOpenClientView}
-                className="py-1.5 px-2.5 rounded-xl bg-blue-500/25 hover:bg-blue-500/40 text-blue-100 hover:text-white border border-blue-400/30 transition-all flex items-center justify-center space-x-1.5 text-xs font-bold active:scale-95"
+                className="py-1.5 px-2.5 rounded-xl bg-info-bg hover:bg-info/15 text-info border border-info/25 transition-all flex items-center justify-center space-x-1.5 text-xs font-bold active:scale-95"
               >
-                <User className="w-3.5 h-3.5 text-cyan-300" />
+                <User className="w-3.5 h-3.5" />
                 <span>Mijoz ko&apos;rinishi 👤</span>
               </button>
             )}
             {onOpenBarberView && (
               <button
                 onClick={onOpenBarberView}
-                className="py-1.5 px-2.5 rounded-xl bg-blue-500/25 hover:bg-blue-500/40 text-blue-100 hover:text-white border border-blue-400/30 transition-all flex items-center justify-center space-x-1.5 text-xs font-bold active:scale-95"
+                className="py-1.5 px-2.5 rounded-xl bg-info-bg hover:bg-info/15 text-info border border-info/25 transition-all flex items-center justify-center space-x-1.5 text-xs font-bold active:scale-95"
               >
-                <Scissors className="w-3.5 h-3.5 text-cyan-300" />
+                <Scissors className="w-3.5 h-3.5" />
                 <span>Usta kabineti ✂️</span>
               </button>
             )}
           </div>
         )}
 
-        <div className="grid grid-cols-4 gap-1 bg-white/10 p-1 rounded-2xl mt-3 text-center">
+        <div className="grid grid-cols-4 gap-1 bg-surface-2 p-1 rounded-2xl mt-3 text-center border border-border">
           <button
             onClick={() => setActiveTab('stats')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'stats' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'stats' ? 'bg-primary text-on-primary shadow-sm' : 'text-ink-2 hover:text-ink'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -103,19 +103,19 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('billing')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 relative ${
-              activeTab === 'billing' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'billing' ? 'bg-primary text-on-primary shadow-sm' : 'text-ink-2 hover:text-ink'
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span className="truncate">To&apos;lovlar</span>
             {(data.statsData?.billing?.trial_expiring_count || 0) > 0 && (
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 absolute top-1.5 right-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-danger absolute top-1.5 right-1" />
             )}
           </button>
           <button
             onClick={() => setActiveTab('broadcast')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'broadcast' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'broadcast' ? 'bg-primary text-on-primary shadow-sm' : 'text-ink-2 hover:text-ink'
             }`}
           >
             <Send className="w-3.5 h-3.5" />
@@ -124,7 +124,7 @@ export default function SuperAdminScreen({ onExit, onOpenClientView, onOpenBarbe
           <button
             onClick={() => setActiveTab('admins')}
             className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-              activeTab === 'admins' ? 'bg-amber-400 text-ink shadow-md' : 'text-blue-100 hover:text-white'
+              activeTab === 'admins' ? 'bg-primary text-on-primary shadow-sm' : 'text-ink-2 hover:text-ink'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />

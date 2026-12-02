@@ -174,7 +174,7 @@ export default function ConfirmScreen({
         <button
           onClick={onBack}
           aria-label="Back"
-          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 dark:hover:bg-slate-700 transition-colors"
+          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -269,7 +269,7 @@ export default function ConfirmScreen({
                   setClientName(e.target.value);
                 }}
                 placeholder={t.your_name_placeholder || "Ismingizni kiriting"}
-                className={`w-full bg-surface-2 rounded-xl pl-10 pr-4 py-3 text-sm text-ink dark:text-white border transition-all focus:outline-none focus:bg-white dark:focus:bg-slate-800 ${
+                className={`w-full bg-surface-2 rounded-xl pl-10 pr-4 py-3 text-sm text-ink border transition-all focus:outline-none focus:bg-surface dark:focus:bg-slate-800 ${
                   nameTouched && !isNameValid
                     ? 'border-red-400 bg-danger-bg/30'
                     : isNameValid
@@ -312,7 +312,7 @@ export default function ConfirmScreen({
                     ? 'border-2 border-red-400 bg-danger-bg/30 text-ink focus:border-red-500'
                     : isPhoneValid
                     ? 'border-2 border-emerald-500 bg-success-bg text-ink'
-                    : 'border-2 border-info/50 dark:border-slate-700 bg-surface-2 text-ink dark:text-white focus:border-info dark:focus:border-amber-500 focus:bg-white dark:focus:bg-slate-800'
+                    : 'border-2 border-info/50 dark:border-slate-700 bg-surface-2 text-ink focus:border-info dark:focus:border-amber-500 focus:bg-surface dark:focus:bg-slate-800'
                 }`}
               />
             </div>
@@ -337,7 +337,7 @@ export default function ConfirmScreen({
         </div>
 
         {/* Telegram Notice Banner */}
-        <div className="p-3.5 bg-blue-50/80 dark:bg-slate-800/80 rounded-2xl border border-border dark:border-slate-700 flex items-start space-x-3">
+        <div className="p-3.5 bg-blue-50/80 dark:bg-slate-800/80 rounded-2xl border border-border flex items-start space-x-3">
           <div className="p-2 bg-primary text-on-primary rounded-xl">
             <BellRing className="w-4 h-4" />
           </div>
@@ -398,7 +398,7 @@ export default function ConfirmScreen({
           className={`w-full py-4 rounded-xl font-extrabold text-sm flex items-center justify-center space-x-2 transition-all ${
             canSubmit
               ? 'text-ink bg-primary hover:bg-primary-hover shadow-lg shadow-amber-500/25 active:scale-[0.98] cursor-pointer'
-              : 'text-muted dark:text-slate-600 bg-border dark:bg-slate-800 cursor-not-allowed opacity-80'
+              : 'text-muted dark:text-ink-2 bg-border dark:bg-slate-800 cursor-not-allowed opacity-80'
           }`}
         >
           {isSubmitting ? (
@@ -469,7 +469,7 @@ export default function ConfirmScreen({
                   setShowSuccessModal(false);
                   onBookingSuccess(confirmedData, 'appointments');
                 }}
-                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-ink font-extrabold text-xs shadow-md transition-all flex items-center justify-center space-x-1.5"
+                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-extrabold text-xs shadow-md transition-all flex items-center justify-center space-x-1.5"
               >
                 <span>📋 {t.my_appointments_tab || "Navbatlarimni ko'rish"}</span>
               </button>

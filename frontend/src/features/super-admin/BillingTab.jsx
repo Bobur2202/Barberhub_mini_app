@@ -18,7 +18,7 @@ export default function BillingTab({
 }) {
   return (
     <div className="space-y-4 animate-in fade-in">
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+      <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
         <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
           <div className="flex items-center space-x-2">
             <CreditCard className="w-5 h-5 text-accent" />
@@ -239,7 +239,7 @@ export default function BillingTab({
           <button
             type="submit"
             disabled={isSavingSettings}
-            className="w-full py-2.5 bg-primary hover:bg-primary-hover text-ink font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5"
+            className="w-full py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5"
           >
             <CheckCircle className="w-4 h-4" />
             <span>{isSavingSettings ? 'Saqlanmoqda...' : 'Barcha Sozlamalarni Saqlash ✓'}</span>
@@ -259,7 +259,7 @@ export default function BillingTab({
         <button
           onClick={() => setBillingFilter('expiring')}
           className={`py-1.5 rounded-xl transition-all ${
-            billingFilter === 'expiring' ? 'bg-amber-500 text-white shadow-sm' : 'text-ink-2'
+            billingFilter === 'expiring' ? 'bg-primary hover:bg-primary-hover text-on-primary shadow-sm' : 'text-ink-2'
           }`}
         >
           Tugayapti ({statsData?.billing?.trial_expiring_count || 0})
@@ -289,7 +289,7 @@ export default function BillingTab({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Usta ismi yoki manzil bo'yicha qidirish..."
-          className="w-full bg-white rounded-2xl pl-10 pr-4 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info shadow-2xs"
+          className="w-full bg-surface rounded-2xl pl-10 pr-4 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info shadow-2xs"
         />
       </div>
 
@@ -302,7 +302,7 @@ export default function BillingTab({
           const isSuspended = status === 'expired';
 
           return (
-            <div key={b.id} className="bg-white rounded-3xl p-4 shadow-sm border border-border space-y-3">
+            <div key={b.id} className="bg-surface rounded-3xl p-4 shadow-sm border border-border space-y-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="w-11 h-11 rounded-2xl bg-blue-50 text-ink flex items-center justify-center font-bold text-sm">

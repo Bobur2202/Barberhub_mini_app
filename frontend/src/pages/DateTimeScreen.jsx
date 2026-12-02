@@ -194,7 +194,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
         <button
           onClick={onBack}
           aria-label="Back"
-          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 dark:hover:bg-slate-700 transition-colors"
+          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -270,7 +270,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
               }`}
             >
               <div
-                className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${
+                className={`w-5 h-5 rounded-full bg-surface shadow-sm transition-transform absolute top-0.5 ${
                   isMultiPerson ? 'translate-x-5' : 'translate-x-0.5'
                 }`}
               />
@@ -291,7 +291,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   className={`py-2 px-2.5 rounded-xl text-left border transition-all ${
                     companionType === 'child'
                       ? 'border-info dark:border-amber-500 bg-blue-50/70 dark:bg-amber-500/10 text-ink dark:text-amber-400 ring-1 ring-info dark:ring-amber-500'
-                      : 'border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800'
+                      : 'border-border text-ink-2 hover:bg-surface-2'
                   }`}
                 >
                   <span className="text-xs font-extrabold block">{t.companion_son || "👶 O'g'lim (Bola)"}</span>
@@ -304,7 +304,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   className={`py-2 px-2.5 rounded-xl text-left border transition-all ${
                     companionType === 'friend'
                       ? 'border-info dark:border-amber-500 bg-blue-50/70 dark:bg-amber-500/10 text-ink dark:text-amber-400 ring-1 ring-info dark:ring-amber-500'
-                      : 'border-border text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800'
+                      : 'border-border text-ink-2 hover:bg-surface-2'
                   }`}
                 >
                   <span className="text-xs font-extrabold block">{t.companion_friend || "🙋‍♂️ Do'stim / Akam"}</span>
@@ -358,7 +358,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                     ? 'bg-primary text-on-primary shadow-md shadow-blue-900/20 dark:shadow-amber-500/20 scale-105'
                     : day.isDayOff
                     ? 'bg-danger-bg text-danger border border-red-200 dark:border-red-900 hover:bg-red-100/50'
-                    : 'bg-surface text-ink-2 border border-border hover:bg-surface-2 dark:hover:bg-slate-800'
+                    : 'bg-surface text-ink-2 border border-border hover:bg-surface-2'
                 }`}
               >
                 <span className={`text-xs font-medium ${
@@ -421,7 +421,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
             <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/50 text-danger flex items-center justify-center mx-auto mb-3">
               <Clock className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-ink dark:text-white mb-1">
+            <h3 className="text-sm font-bold text-ink mb-1">
               {t.barber_not_working_today || "Usta ushbu kunda dam oladi"}
             </h3>
             <p className="text-xs text-muted max-w-xs mx-auto leading-relaxed">
@@ -472,7 +472,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                   }`}
                 >
                   <span className="block truncate">{period.label}</span>
-                  <span className={`text-xs font-extrabold block ${timePeriodFilter === period.key ? 'text-amber-300 dark:text-slate-900' : 'text-muted'}`}>
+                  <span className={`text-xs font-extrabold block ${timePeriodFilter === period.key ? 'text-amber-300 dark:text-ink' : 'text-muted'}`}>
                     {period.count} {lang === 'ru' ? 'свободно' : lang === 'en' ? 'open' : "bo'sh"}
                   </span>
                 </button>
@@ -508,11 +508,11 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
                         : isBooked
                         ? 'bg-border/60 dark:bg-slate-800/60 text-muted line-through cursor-not-allowed border border-transparent'
                         : isPast
-                        ? 'bg-surface-2/70 dark:bg-slate-900/40 text-muted dark:text-slate-600 cursor-not-allowed opacity-50 border border-transparent'
+                        ? 'bg-surface-2/70 dark:bg-slate-900/40 text-muted dark:text-ink-2 cursor-not-allowed opacity-50 border border-transparent'
                         : isFirstSelected
                         ? 'bg-primary text-on-primary shadow-md shadow-blue-900/25 dark:shadow-amber-500/25 ring-2 ring-info/30 dark:ring-amber-400/40 scale-[1.02]'
                         : isSecondSelected
-                        ? 'bg-primary dark:bg-amber-400 text-ink dark:text-slate-950 font-black shadow-md ring-2 ring-primary/40 scale-[1.02]'
+                        ? 'bg-primary dark:bg-primary hover:bg-primary-hover text-on-primary dark:text-slate-950 font-black shadow-md ring-2 ring-primary/40 scale-[1.02]'
                         : 'bg-surface text-ink border border-border shadow-sm hover:border-info/40 dark:hover:border-amber-500/40'
                     }`}
                   >
@@ -547,7 +547,7 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
         {/* Legend */}
         <div className="flex flex-wrap items-center justify-center gap-3 mt-5 text-xs text-muted">
           <div className="flex items-center space-x-1">
-            <div className="w-2.5 h-2.5 rounded-full bg-surface border border-border dark:border-slate-700"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-surface border border-border"></div>
             <span>{t.slot_available}</span>
           </div>
           <div className="flex items-center space-x-1">
@@ -585,8 +585,8 @@ export default function DateTimeScreen({ barber, service, t, lang = 'uz', onBack
           }}
           className={`w-full py-3.5 rounded-xl font-bold text-center text-sm transition-all ${
             !isContinueDisabled
-              ? 'bg-primary hover:bg-primary-hover text-ink shadow-md shadow-amber-500/20 active:scale-[0.98]'
-              : 'bg-amber-200/60 dark:bg-slate-800 text-amber-800/40 dark:text-slate-600 cursor-not-allowed'
+              ? 'bg-primary hover:bg-primary-hover text-on-primary shadow-md shadow-amber-500/20 active:scale-[0.98]'
+              : 'bg-amber-200/60 dark:bg-slate-800 text-amber-800/40 dark:text-ink-2 cursor-not-allowed'
           }`}
         >
           {isMultiPerson

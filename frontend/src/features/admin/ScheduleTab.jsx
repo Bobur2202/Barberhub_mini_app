@@ -120,7 +120,7 @@ export default function ScheduleTab(props) {
                       setTempWorkStart(preset.s);
                       setTempWorkEnd(preset.e);
                     }}
-                    className="py-1.5 px-1 bg-slate-100 hover:bg-surface-2 dark:hover:bg-slate-700 rounded-xl text-xs font-bold text-ink-2 border border-transparent dark:border-slate-700 transition-colors text-center"
+                    className="py-1.5 px-1 bg-surface-2 hover:bg-surface-2 rounded-xl text-xs font-bold text-ink-2 border border-transparent dark:border-slate-700 transition-colors text-center"
                   >
                     {preset.label}
                   </button>
@@ -150,7 +150,7 @@ export default function ScheduleTab(props) {
                   onChange={(e) => setTempBreakEnabled(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                <div className="w-9 h-5 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
               </label>
             </div>
 
@@ -227,7 +227,7 @@ export default function ScheduleTab(props) {
                     className={`py-2 px-1 rounded-xl text-xs font-extrabold transition-all border ${
                       isOff
                         ? 'bg-danger text-white border-danger shadow-2xs'
-                        : 'bg-surface-2 text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-700 border-border'
+                        : 'bg-surface-2 text-ink-2 hover:bg-surface-2 border-border'
                     }`}
                   >
                     <span>{getTranslatedDayName(day, lang)}</span>
@@ -244,7 +244,7 @@ export default function ScheduleTab(props) {
           <button
             type="button"
             onClick={handleSaveWorkHours}
-            className="w-full py-3.5 bg-primary hover:bg-primary-hover text-ink font-black text-sm rounded-2xl shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
+            className="w-full py-3.5 bg-primary hover:bg-primary-hover text-on-primary font-black text-sm rounded-2xl shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
           >
             <Check className="w-4 h-4 stroke-[3]" />
             <span>{t.save_schedule_btn || "Grafik va Vaqtlarni Saqlash"}</span>

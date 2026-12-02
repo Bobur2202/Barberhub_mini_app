@@ -277,7 +277,7 @@ export default function AdminDashboardScreen({
                 alt={barberProfile.name}
                 className="w-16 h-16 rounded-2xl object-cover ring-2 ring-info/10 dark:ring-slate-700 shadow-sm group-hover:opacity-90 transition-opacity"
               />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-ink flex items-center justify-center shadow-md">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center shadow-md">
                 <Camera className="w-3.5 h-3.5 stroke-[2.5]" />
               </div>
             </div>

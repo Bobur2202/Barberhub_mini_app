@@ -36,7 +36,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
                 <h3 className="font-extrabold text-base text-ink">
                   {t?.role_client_title || (lang === 'ru' ? 'Я клиент' : lang === 'en' ? 'I am a client' : 'Men mijozman')}
                 </h3>
-                <ArrowRight className="w-4 h-4 text-muted dark:text-slate-600 group-hover:text-ink dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-4 h-4 text-muted dark:text-ink-2 group-hover:text-ink dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
               </div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
                 {t?.role_client_desc || (lang === 'ru' ? 'Найти ближайших барберов, посмотреть цены и записаться в очередь.' : lang === 'en' ? 'Find nearby barbers, check prices, and book appointments.' : "O'zimga eng yaqin sartaroshlarni topish, narxlarni ko'rish va navbatga yozilish.")}
@@ -65,7 +65,7 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
                 <h3 className="font-extrabold text-base text-ink">
                   {t?.role_barber_title || (lang === 'ru' ? 'Я мастер / Барбершоп' : lang === 'en' ? 'I am a barber / Barbershop' : 'Men ustaman / Barbershop')}
                 </h3>
-                <ArrowRight className="w-4 h-4 text-muted dark:text-slate-600 group-hover:text-accent dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+                <ArrowRight className="w-4 h-4 text-muted dark:text-ink-2 group-hover:text-accent dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
               </div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
                 {t?.role_barber_desc || (lang === 'ru' ? 'Добавить барбершоп в каталог, привлечь клиентов и управлять записями.' : lang === 'en' ? 'List barbershop in directory, attract new clients, and manage appointments.' : "Sartaroshxonamni umumiy katalogga qo'shish, yangi mijozlar oqimi va navbatlarni boshqarish.")}
@@ -126,14 +126,14 @@ export default function RoleSelectionScreen({ onSelectRole, t, lang = 'uz', isSu
               </div>
               <button
                 onClick={() => setShowInfoModal(false)}
-                className="w-8 h-8 rounded-full bg-surface-2 text-muted dark:text-slate-300 hover:bg-border dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-surface-2 text-muted hover:bg-border dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3.5 my-4 text-xs text-ink-2 leading-relaxed">
-              <div className="p-3 bg-blue-50/80 dark:bg-slate-800/60 rounded-2xl border border-border dark:border-slate-700">
+              <div className="p-3 bg-blue-50/80 dark:bg-slate-800/60 rounded-2xl border border-border">
                 <p className="font-semibold text-ink dark:text-amber-400">
                   {lang === 'ru'
                     ? '💈 BarberHub — современная платформа, избавляющая от живых очередей и экономящая ваше время.'

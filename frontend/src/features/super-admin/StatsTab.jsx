@@ -5,7 +5,7 @@ export default function StatsTab({ statsData }) {
   return (
     <div className="space-y-4 animate-in fade-in">
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white rounded-3xl p-4 shadow-sm border border-border">
+        <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
           <div className="w-8 h-8 rounded-xl bg-blue-50 text-ink flex items-center justify-center mb-2">
             <Scissors className="w-4 h-4 text-accent" />
           </div>
@@ -18,7 +18,7 @@ export default function StatsTab({ statsData }) {
           </span>
         </div>
 
-        <div className="bg-white rounded-3xl p-4 shadow-sm border border-border">
+        <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
           <div className="w-8 h-8 rounded-xl bg-success-bg text-success flex items-center justify-center mb-2">
             <Calendar className="w-4 h-4" />
           </div>
@@ -31,7 +31,7 @@ export default function StatsTab({ statsData }) {
           </span>
         </div>
 
-        <div className="bg-white rounded-3xl p-4 shadow-sm border border-border">
+        <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
           <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2">
             <Users className="w-4 h-4" />
           </div>
@@ -42,7 +42,7 @@ export default function StatsTab({ statsData }) {
           <span className="text-xs text-purple-600 font-bold block mt-1">Telegram orqali</span>
         </div>
 
-        <div className="bg-white rounded-3xl p-4 shadow-sm border border-border">
+        <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2">
             <DollarSign className="w-4 h-4" />
           </div>
@@ -55,7 +55,7 @@ export default function StatsTab({ statsData }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-4 shadow-sm border border-border">
+      <div className="bg-surface rounded-3xl p-4 shadow-sm border border-border">
         <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
           <div className="flex items-center space-x-1.5">
             <MapPin className="w-4 h-4 text-accent" />

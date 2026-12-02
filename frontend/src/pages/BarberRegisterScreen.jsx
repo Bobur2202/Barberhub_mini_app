@@ -128,7 +128,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
         <button
           onClick={onBack}
           aria-label="Back"
-          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+          className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -166,7 +166,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   value={barberName}
                   onChange={(e) => setBarberName(e.target.value)}
                   placeholder="Masalan: Bobur Mirzayev"
-                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
+                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
                 />
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
                   placeholder="Masalan: Kings Barbershop (yoki yakka o'zingiz)"
-                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
+                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
                 />
               </div>
             </div>
@@ -196,7 +196,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
               <select
                 value={regionId}
                 onChange={handleRegionChange}
-                className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400 font-semibold"
+                className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400 font-semibold"
               >
                 {UZBEKISTAN_REGIONS.map((r) => (
                   <option key={r.id} value={r.id} className="dark:bg-slate-900 dark:text-white">
@@ -214,7 +214,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
               <select
                 value={districtId}
                 onChange={(e) => setDistrictId(e.target.value)}
-                className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
+                className="w-full bg-surface-2 rounded-xl px-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
               >
                 {currentRegion.districts.map((d) => (
                   <option key={d.id} value={d.id} className="dark:bg-slate-900 dark:text-white">
@@ -235,7 +235,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   type="button"
                   onClick={handleOpenMap}
                   disabled={isLocating}
-                  className="text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 px-2 py-1 rounded-lg flex items-center space-x-1 transition-all border border-blue-200 dark:border-slate-700 cursor-pointer"
+                  className="text-xs font-bold text-ink bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 px-2 py-1 rounded-lg flex items-center space-x-1 transition-all border border-blue-200 dark:border-slate-700 cursor-pointer"
                 >
                   {isLocating ? (
                     <Loader2 className="w-3 h-3 animate-spin text-accent" />
@@ -255,7 +255,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder={lang === 'ru' ? 'Например: 14-й квартал, дом 23, 200м до метро' : lang === 'en' ? 'E.g. Block 14, Building 23, 200m to metro' : 'Masalan: 14-mavze, 23-uy, Metrogacha 200m'}
-                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
+                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400"
                 />
               </div>
 
@@ -279,7 +279,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+998 90 123 45 67"
-                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink dark:text-white border border-border focus:outline-none focus:border-info dark:focus:border-amber-400 font-medium"
+                  className="w-full bg-surface-2 rounded-xl pl-9 pr-3 py-2.5 text-xs text-ink border border-border focus:outline-none focus:border-info dark:focus:border-amber-400 font-medium"
                 />
               </div>
             </div>

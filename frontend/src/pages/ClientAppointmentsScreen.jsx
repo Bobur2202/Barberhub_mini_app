@@ -173,7 +173,7 @@ export default function ClientAppointmentsScreen({
               <button
                 onClick={onBackToCatalog}
                 aria-label="Back to catalog"
-                className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 dark:hover:bg-slate-800 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-surface shadow-sm flex items-center justify-center text-ink hover:bg-surface-2 transition-colors border border-transparent dark:border-slate-800 cursor-pointer"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -200,7 +200,7 @@ export default function ClientAppointmentsScreen({
             <span>{t.active_appointments || "Faol navbatlar"}</span>
             {activeAppointments.length > 0 && (
               <span className={`text-xs px-1.5 py-0.2 rounded-full font-bold ${
-                activeTab === 'active' ? 'bg-primary text-ink' : 'bg-border dark:bg-slate-700 text-ink-2'
+                activeTab === 'active' ? 'bg-primary hover:bg-primary-hover text-on-primary' : 'bg-border dark:bg-slate-700 text-ink-2'
               }`}>
                 {activeAppointments.length}
               </span>
@@ -218,7 +218,7 @@ export default function ClientAppointmentsScreen({
             <span>{t.history_appointments || "Navbatlar tarixi"}</span>
             {historyAppointments.length > 0 && (
               <span className={`text-xs px-1.5 py-0.2 rounded-full font-bold ${
-                activeTab === 'history' ? 'bg-primary text-ink' : 'bg-border dark:bg-slate-700 text-ink-2'
+                activeTab === 'history' ? 'bg-primary hover:bg-primary-hover text-on-primary' : 'bg-border dark:bg-slate-700 text-ink-2'
               }`}>
                 {historyAppointments.length}
               </span>
@@ -269,7 +269,7 @@ export default function ClientAppointmentsScreen({
                         ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 shadow-xs border border-amber-300/40'
                         : slot === 5
                         ? 'bg-amber-500/10 border-2 border-dashed border-amber-400 text-amber-300'
-                        : 'bg-slate-800/80 border border-slate-700/60 text-slate-500'
+                        : 'bg-slate-800/80 border border-slate-700/60 text-muted'
                     }`}
                   >
                     {slot <= 3 ? <Scissors className="w-3.5 h-3.5" /> : slot === 5 ? <Gift className="w-3.5 h-3.5" /> : '○'}
@@ -307,7 +307,7 @@ export default function ClientAppointmentsScreen({
                         >
                           <span className={`w-2 h-2 rounded-full ${
                             apt.queue_status === 'ready_call'
-                              ? 'bg-white'
+                              ? 'bg-surface'
                               : isPending
                               ? 'bg-amber-500 animate-pulse'
                               : 'bg-emerald-500'
@@ -379,7 +379,7 @@ export default function ClientAppointmentsScreen({
                           <div className="flex items-center space-x-2.5">
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                               apt.queue_status === 'ready_call'
-                                ? 'bg-white text-success'
+                                ? 'bg-surface text-success'
                                 : 'bg-primary text-on-primary shadow-xs'
                             }`}>
                               <Radio className="w-4 h-4 animate-pulse" />
@@ -401,7 +401,7 @@ export default function ClientAppointmentsScreen({
                           </div>
 
                           {apt.queue_status !== 'ready_call' && (
-                            <span className="text-xs font-black bg-white/90 dark:bg-slate-900 text-ink dark:text-amber-400 px-2.5 py-1 rounded-xl shadow-xs border border-border dark:border-slate-700">
+                            <span className="text-xs font-black bg-white/90 dark:bg-slate-900 text-ink dark:text-amber-400 px-2.5 py-1 rounded-xl shadow-xs border border-border">
                               ~15-20 {lang === 'ru' ? 'мин' : lang === 'en' ? 'min' : 'daq'}
                             </span>
                           )}
@@ -412,7 +412,7 @@ export default function ClientAppointmentsScreen({
                           <button
                             type="button"
                             onClick={() => setSelectedAptForMap(apt)}
-                            className="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1 transition-all bg-surface text-ink border border-border dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95"
+                            className="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1 transition-all bg-surface text-ink border border-border hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95"
                           >
                             <span>{lang === 'ru' ? '🗺️ Маршрут' : lang === 'en' ? '🗺️ Route' : '🗺️ Marshrut'}</span>
                           </button>
@@ -423,7 +423,7 @@ export default function ClientAppointmentsScreen({
                               const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`BarberHub: ${barberName}`)}&details=${encodeURIComponent(`Xizmat: ${serviceName}`)}&location=${encodeURIComponent(apt.barber_address || "Barbershop")}`;
                               openExternalUrl(calUrl);
                             }}
-                            className="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-0.5 transition-all bg-surface text-blue-800 dark:text-blue-300 border border-border dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95 cursor-pointer"
+                            className="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-0.5 transition-all bg-surface text-blue-800 dark:text-blue-300 border border-border hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95 cursor-pointer"
                             title="Google Calendar"
                           >
                             <span>📅 Google</span>
@@ -438,7 +438,7 @@ export default function ClientAppointmentsScreen({
                               timeSlot: apt.time_slot || apt.time,
                               dateStr: apt.date_str || apt.date
                             })}
-                            className="flex-1 py-2 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-0.5 transition-all bg-surface text-slate-800 dark:text-slate-300 border border-border dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95"
+                            className="flex-1 py-2 px-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-0.5 transition-all bg-surface text-ink dark:text-slate-300 border border-border hover:bg-blue-50 dark:hover:bg-slate-800 shadow-2xs active:scale-95"
                             title="Apple Calendar / .ics"
                           >
                             <span>🍎 Apple</span>
@@ -459,7 +459,7 @@ export default function ClientAppointmentsScreen({
                       {apt.barber_phone && (
                         <a
                           href={`tel:${apt.barber_phone}`}
-                          className="py-2 px-2.5 text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 rounded-xl transition-colors flex items-center justify-center space-x-1 border border-transparent dark:border-slate-700 active:scale-95"
+                          className="py-2 px-2.5 text-xs font-bold text-ink bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 rounded-xl transition-colors flex items-center justify-center space-x-1 border border-transparent dark:border-slate-700 active:scale-95"
                         >
                           <Phone className="w-3 h-3" />
                           <span>{t.call_barber_btn || "Qo'ng'iroq"}</span>
@@ -483,7 +483,7 @@ export default function ClientAppointmentsScreen({
                 );
               })
             ) : (
-              <div className="text-center py-12 bg-white rounded-3xl p-6 shadow-sm border border-border">
+              <div className="text-center py-12 bg-surface rounded-3xl p-6 shadow-sm border border-border">
                 <Calendar className="w-12 h-12 text-muted mx-auto mb-2" />
                 <h4 className="text-sm font-bold text-ink-2">
                   {t.no_active_appointments || "Hozircha faol navbatingiz yo'q"}
@@ -494,7 +494,7 @@ export default function ClientAppointmentsScreen({
                 {onBackToCatalog && (
                   <button
                     onClick={onBackToCatalog}
-                    className="px-4 py-2.5 bg-primary hover:bg-primary-hover text-ink font-extrabold text-xs rounded-xl shadow-md transition-all"
+                    className="px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-extrabold text-xs rounded-xl shadow-md transition-all"
                   >
                     {t.find_barber_btn || "Usta topish va navbat olish"}
                   </button>
@@ -590,7 +590,7 @@ export default function ClientAppointmentsScreen({
               })
             ) : (
               <div className="text-center py-12 bg-surface rounded-3xl p-6 shadow-sm border border-border">
-                <CheckCircle className="w-12 h-12 text-muted dark:text-slate-600 mx-auto mb-2" />
+                <CheckCircle className="w-12 h-12 text-muted dark:text-ink-2 mx-auto mb-2" />
                 <h4 className="text-sm font-bold text-ink-2">
                   {t.no_history_appointments || "Navbatlar tarixi mavjud emas"}
                 </h4>
@@ -704,7 +704,7 @@ export default function ClientAppointmentsScreen({
                 <button
                   type="submit"
                   disabled={isSubmittingReview}
-                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-hover text-ink shadow-md transition-all"
+                  className="flex-1 py-2.5 text-xs font-extrabold rounded-xl bg-primary hover:bg-primary-hover text-on-primary shadow-md transition-all"
                 >
                   {isSubmittingReview ? "Yuborilmoqda..." : t.submit_review_btn || "Izohni yuborish"}
                 </button>
@@ -786,7 +786,7 @@ export default function ClientAppointmentsScreen({
                       onClick={() => setRescheduleTime(tStr)}
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all ${
                         rescheduleTime === tStr
-                          ? 'bg-primary text-ink shadow-sm ring-2 ring-amber-300'
+                          ? 'bg-primary hover:bg-primary-hover text-on-primary shadow-sm ring-2 ring-amber-300'
                           : 'bg-surface-2 text-ink-2 hover:bg-border'
                       }`}
                     >

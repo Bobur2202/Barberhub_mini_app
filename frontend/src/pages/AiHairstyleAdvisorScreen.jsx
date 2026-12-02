@@ -244,7 +244,7 @@ export default function AiHairstyleAdvisorScreen({
       <div className="px-4 mt-4">
         {/* 1. SKANERLASH JARAYONI (SCANNING ANIMATION) */}
         {isScanning && (
-          <div className="bg-white rounded-3xl p-6 shadow-md border border-border text-center animate-in fade-in">
+          <div className="bg-surface rounded-3xl p-6 shadow-md border border-border text-center animate-in fade-in">
             <div className="relative w-44 h-44 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-info mb-4">
               <img
                 src={selectedImage}
@@ -298,7 +298,7 @@ export default function AiHairstyleAdvisorScreen({
         {!isScanning && !aiResult && (
           <div className="space-y-4">
             {/* Foto yuklash kartasi */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border-2 border-dashed border-blue-200 text-center">
+            <div className="bg-surface rounded-3xl p-6 shadow-sm border-2 border-dashed border-blue-200 text-center">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -368,7 +368,7 @@ export default function AiHairstyleAdvisorScreen({
             </div>
 
             {/* Namuna sifatida sinab ko'rish */}
-            <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+            <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
               <div className="flex items-center space-x-2 mb-3">
                 <Zap className="w-4 h-4 text-accent" />
                 <h3 className="text-xs font-black uppercase tracking-wider text-ink-2">
@@ -460,7 +460,7 @@ export default function AiHairstyleAdvisorScreen({
               </div>
 
               {/* Tabs header */}
-              <div className="flex space-x-1.5 bg-white/80 p-1 rounded-2xl border border-border mb-3 shadow-xs">
+              <div className="flex space-x-1.5 bg-surface/80 p-1 rounded-2xl border border-border mb-3 shadow-xs">
                 {aiResult.hairstyles?.map((style, idx) => (
                   <button
                     key={style.id}
@@ -480,7 +480,7 @@ export default function AiHairstyleAdvisorScreen({
               {aiResult.hairstyles?.[activeHairstyleTab] && (() => {
                 const style = aiResult.hairstyles[activeHairstyleTab];
                 return (
-                  <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-border animate-in fade-in">
+                  <div className="bg-surface rounded-3xl overflow-hidden shadow-sm border border-border animate-in fade-in">
                     {/* Rasm qismi */}
                     <div className="relative h-56 w-full overflow-hidden bg-surface-2">
                       <img
@@ -490,7 +490,7 @@ export default function AiHairstyleAdvisorScreen({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-                      <div className="absolute top-3 left-3 bg-primary text-ink font-black text-xs px-2.5 py-1 rounded-full shadow-md uppercase tracking-wide">
+                      <div className="absolute top-3 left-3 bg-primary hover:bg-primary-hover text-on-primary font-black text-xs px-2.5 py-1 rounded-full shadow-md uppercase tracking-wide">
                         {style.tag}
                       </div>
 
@@ -604,7 +604,7 @@ export default function AiHairstyleAdvisorScreen({
                   setAiResult(null);
                   setSelectedImage(null);
                 }}
-                className="flex-1 py-3 px-3 rounded-2xl bg-white border border-border text-ink-2 font-bold text-xs shadow-xs hover:bg-surface-2 active:scale-95 transition-all flex items-center justify-center space-x-1.5"
+                className="flex-1 py-3 px-3 rounded-2xl bg-surface border border-border text-ink-2 font-bold text-xs shadow-xs hover:bg-surface-2 active:scale-95 transition-all flex items-center justify-center space-x-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{lang === 'ru' ? 'Другое фото' : lang === 'en' ? 'New photo' : 'Boshqa rasm'}</span>

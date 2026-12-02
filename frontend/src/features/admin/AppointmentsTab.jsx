@@ -62,7 +62,7 @@ export default function AppointmentsTab(props) {
           <div className="flex items-center space-x-2">
             <button
               onClick={() => handleOpenWalkInModal()}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-primary text-ink font-black text-xs shadow-sm hover:brightness-105 active:scale-95 transition-all"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-black text-xs shadow-sm hover:brightness-105 active:scale-95 transition-all"
               title="Ko'chadan kelgan yoki telefon qilgan mijozni kiritish"
             >
               <UserPlus className="w-3.5 h-3.5" />
@@ -100,7 +100,7 @@ export default function AppointmentsTab(props) {
         {quickBreakUntil && quickBreakUntil > Date.now() ? (
           <div className="mt-3 p-3 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-400 rounded-2xl flex items-center justify-between shadow-sm animate-pulse">
             <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center shadow-sm flex-shrink-0">
                 <Coffee className="w-5 h-5 animate-bounce" />
               </div>
               <div>
@@ -108,7 +108,7 @@ export default function AppointmentsTab(props) {
                   <span className="text-xs font-black text-amber-950">
                     {lang === 'ru' ? '☕ Вы на перерыве' : lang === 'en' ? '☕ On a quick break' : '☕ Tezkor tanaffusdasiz'}
                   </span>
-                  <span className="text-xs font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary px-2 py-0.5 rounded-full">
                     {Math.max(1, Math.ceil((quickBreakUntil - Date.now()) / 60000))} {lang === 'ru' ? 'мин осталось' : lang === 'en' ? 'min left' : 'daq qoldi'}
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function AppointmentsTab(props) {
             </button>
           </div>
         ) : (
-          <div className="mt-3 p-2.5 bg-white border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+          <div className="mt-3 p-2.5 bg-surface border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
             <div className="flex items-center space-x-1.5 text-xs font-bold text-ink-2">
               <Coffee className="w-4 h-4 text-accent" />
               <span>{lang === 'ru' ? 'Быстрый перерыв:' : lang === 'en' ? 'Quick break:' : 'Tezkor tanaffus:'}</span>
@@ -237,7 +237,7 @@ export default function AppointmentsTab(props) {
         )}
 
         {/* Auto Reminder Info Pill */}
-        <div className="mt-2.5 p-2.5 bg-blue-50/80 dark:bg-slate-900/80 rounded-2xl border border-border flex items-center justify-between text-xs text-ink dark:text-slate-200 font-semibold">
+        <div className="mt-2.5 p-2.5 bg-blue-50/80 dark:bg-slate-900/80 rounded-2xl border border-border flex items-center justify-between text-xs text-ink font-semibold">
           <div className="flex items-center space-x-1.5">
             <BellRing className="w-3.5 h-3.5 text-accent dark:text-amber-400 flex-shrink-0" />
             <span>{t.auto_reminder_badge || "Avto-eslatma: 1 soat oldin (SMS + Telegram)"}</span>
@@ -352,7 +352,7 @@ export default function AppointmentsTab(props) {
               >
                 <div className="flex items-center space-x-3">
                   <div className="w-14 text-center border-r border-border pr-2">
-                    <span className="text-xs font-black text-muted dark:text-slate-300">{slot.time}</span>
+                    <span className="text-xs font-black text-muted">{slot.time}</span>
                   </div>
                   <div className="flex items-center space-x-1.5 text-xs font-bold text-success bg-success-bg px-2 py-0.5 rounded-md border border-emerald-100 dark:border-emerald-800/40">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -361,7 +361,7 @@ export default function AppointmentsTab(props) {
                 </div>
                 <button
                   onClick={() => handleOpenWalkInModal(slot.time)}
-                  className="px-2.5 py-1 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-ink dark:text-slate-200 rounded-xl text-xs font-extrabold flex items-center space-x-1 transition-all active:scale-95 border border-border dark:border-slate-700 shadow-2xs"
+                  className="px-2.5 py-1 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-ink rounded-xl text-xs font-extrabold flex items-center space-x-1 transition-all active:scale-95 border border-border shadow-2xs"
                 >
                   <Plus className="w-3 h-3 text-accent dark:text-amber-400" />
                   <span>{lang === 'ru' ? 'Записать' : lang === 'en' ? 'Book' : "Mijoz yozish"}</span>
@@ -377,7 +377,7 @@ export default function AppointmentsTab(props) {
           {isRefreshing && (
             <div className="space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="bg-white rounded-2xl p-4 shadow-sm border border-border animate-pulse space-y-3">
+                <div key={n} className="bg-surface rounded-2xl p-4 shadow-sm border border-border animate-pulse space-y-3">
                   <div className="flex justify-between items-center">
                     <div className="h-4 bg-border rounded w-1/3" />
                     <div className="h-4 bg-border rounded w-16" />
@@ -566,7 +566,7 @@ export default function AppointmentsTab(props) {
         })}
 
         {filteredAppointments.length === 0 && !isRefreshing && (
-          <div className="text-center py-10 bg-white rounded-3xl p-6 shadow-sm border border-border">
+          <div className="text-center py-10 bg-surface rounded-3xl p-6 shadow-sm border border-border">
             <AlertCircle className="w-10 h-10 text-muted mx-auto mb-2" />
             <p className="text-xs text-muted font-medium">
               {t.no_appointments || "Hozircha navbatlar mavjud emas"}

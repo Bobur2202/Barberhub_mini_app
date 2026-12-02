@@ -281,7 +281,7 @@ export default function CatalogScreen({
             <Calendar className="w-3.5 h-3.5" />
             <span>{t.my_appointments_tab || "Navbatlarim"}</span>
             {activeAppointmentsCount > 0 && (
-              <span className="text-xs bg-primary text-ink font-extrabold px-1.5 py-0.2 rounded-full">
+              <span className="text-xs bg-primary hover:bg-primary-hover text-on-primary font-extrabold px-1.5 py-0.2 rounded-full">
                 {activeAppointmentsCount}
               </span>
             )}
@@ -304,7 +304,7 @@ export default function CatalogScreen({
                     {t.upcoming_queue_title || "Kutilayotgan navbat"} ({upcomingTodayApt.time_slot || upcomingTodayApt.time})
                   </span>
                   <span className={`text-xs font-bold px-1.5 rounded-full ${
-                    upcomingTodayApt.status === 'accepted' ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-ink'
+                    upcomingTodayApt.status === 'accepted' ? 'bg-emerald-500 text-white' : 'bg-primary hover:bg-primary-hover text-on-primary'
                   }`}>
                     {upcomingTodayApt.status === 'accepted' ? (t.status_accepted || 'Qabul qilindi') : (t.status_pending || 'Kutilmoqda')}
                   </span>
@@ -345,7 +345,7 @@ export default function CatalogScreen({
             className={`flex items-center space-x-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all border ${
               isLocating
                 ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
-                : 'bg-surface text-ink dark:text-slate-200 border-blue-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800'
+                : 'bg-surface text-ink border-blue-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800'
             }`}
             title={t.detect_my_location}
           >
@@ -403,7 +403,7 @@ export default function CatalogScreen({
                 <span className="text-xs font-black tracking-tight text-white">
                   {lang === 'ru' ? 'AI Подбор прически' : lang === 'en' ? 'AI Hairstyle Match' : 'AI Turmak Tanlash'}
                 </span>
-                <span className="text-xs bg-primary text-ink font-black px-1.5 py-0.2 rounded-full uppercase shrink-0">
+                <span className="text-xs bg-primary hover:bg-primary-hover text-on-primary font-black px-1.5 py-0.2 rounded-full uppercase shrink-0">
                   AI
                 </span>
               </div>
@@ -423,7 +423,7 @@ export default function CatalogScreen({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t.search_placeholder}
-            className="w-full bg-surface rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink dark:text-white placeholder:text-muted dark:placeholder-slate-500 shadow-sm border border-border focus:outline-none focus:ring-2 focus:ring-info dark:focus:ring-amber-400 transition-all"
+            className="w-full bg-surface rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-muted dark:placeholder-slate-500 shadow-sm border border-border focus:outline-none focus:ring-2 focus:ring-info dark:focus:ring-amber-400 transition-all"
           />
         </div>
 
@@ -448,7 +448,7 @@ export default function CatalogScreen({
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-sm ${
                 selectedFilter === chip.id
                   ? 'bg-primary text-on-primary shadow-blue-900/20 scale-[1.02]'
-                  : 'bg-surface text-ink-2 hover:bg-surface-2 dark:hover:bg-slate-800 border border-border'
+                  : 'bg-surface text-ink-2 hover:bg-surface-2 border border-border'
               }`}
             >
               {chip.label}
@@ -459,7 +459,7 @@ export default function CatalogScreen({
 
       {/* Barbers Feed Header */}
       <div className="px-4 mt-3 flex items-center justify-between">
-        <h2 className="text-base font-bold text-ink dark:text-white">
+        <h2 className="text-base font-bold text-ink">
           {selectedFilter === 'favorites' ? (t.tab_favorites || "Sevimlilar") : t.nearby_barbers}
         </h2>
         <span className="text-xs text-muted font-medium">
@@ -557,7 +557,7 @@ export default function CatalogScreen({
                         handleToggleFavorite(e, barber.id);
                       }}
                       aria-label={t.tab_favorites || 'Sevimli usta'}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-2 dark:hover:bg-slate-800 transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-2 transition-colors"
                       title={t.tab_favorites || "Sevimli usta"}
                     >
                       <Heart
@@ -618,7 +618,7 @@ export default function CatalogScreen({
                       hapticFeedback.impact('light');
                       setNavModal({ isOpen: true, barber, mode: 'map' });
                     }}
-                    className="inline-flex items-center space-x-1 text-xs font-bold text-ink dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 px-2.5 py-1 rounded-xl transition-colors border border-blue-200/60 dark:border-slate-700 active:scale-95"
+                    className="inline-flex items-center space-x-1 text-xs font-bold text-ink bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 px-2.5 py-1 rounded-xl transition-colors border border-blue-200/60 dark:border-slate-700 active:scale-95"
                     title={lang === 'ru' ? 'Карта' : lang === 'en' ? 'Map' : 'Xarita'}
                   >
                     <Navigation className="w-3 h-3 text-accent" />
@@ -669,7 +669,7 @@ export default function CatalogScreen({
           <div className="text-center py-12 bg-surface rounded-2xl shadow-sm border border-border mt-4 p-5">
             {selectedFilter === 'favorites' ? (
               <>
-                <Heart className="w-10 h-10 text-muted dark:text-slate-600 mx-auto mb-2" />
+                <Heart className="w-10 h-10 text-muted dark:text-ink-2 mx-auto mb-2" />
                 <p className="text-muted text-xs font-medium max-w-xs mx-auto leading-relaxed">
                   {t.no_favorites || "Hozircha sevimli ustalar yo'q. Usta kartasidagi ❤️ tugmasini bosib saqlab qo'yishingiz mumkin."}
                 </p>
@@ -711,7 +711,7 @@ export default function CatalogScreen({
             <button
               type="button"
               onClick={onBecomeBarber}
-              className="w-full py-3 px-4 min-h-[44px] bg-surface hover:bg-slate-50 dark:hover:bg-slate-800 border border-border rounded-2xl text-xs font-bold text-ink-2 flex items-center justify-center space-x-2 transition-colors cursor-pointer"
+              className="w-full py-3 px-4 min-h-[44px] bg-surface hover:bg-surface-2 border border-border rounded-2xl text-xs font-bold text-ink-2 flex items-center justify-center space-x-2 transition-colors cursor-pointer"
             >
               <Scissors className="w-4 h-4 text-accent" />
               <span>
@@ -754,7 +754,7 @@ export default function CatalogScreen({
             {/* GPS Auto Detect Action Button */}
             <button
               onClick={handleDetectGPS}
-              className="mt-3.5 p-3 bg-blue-50 dark:bg-slate-800/80 rounded-2xl border border-blue-200 dark:border-slate-700 flex items-center justify-between text-ink dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-750 transition-all text-xs font-bold cursor-pointer"
+              className="mt-3.5 p-3 bg-blue-50 dark:bg-slate-800/80 rounded-2xl border border-blue-200 dark:border-slate-700 flex items-center justify-between text-ink hover:bg-blue-100 dark:hover:bg-slate-750 transition-all text-xs font-bold cursor-pointer"
             >
               <div className="flex items-center space-x-2">
                 <Crosshair className="w-4 h-4 text-accent animate-spin-slow" />
@@ -803,7 +803,7 @@ export default function CatalogScreen({
                     className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                       isSelected
                         ? 'bg-primary text-on-primary shadow-sm'
-                        : 'bg-surface-2 text-ink hover:bg-surface-2 dark:hover:bg-slate-800'
+                        : 'bg-surface-2 text-ink hover:bg-surface-2'
                     }`}
                   >
                     <span>{district.name}</span>

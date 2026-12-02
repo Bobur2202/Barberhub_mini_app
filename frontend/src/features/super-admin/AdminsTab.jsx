@@ -14,7 +14,7 @@ export default function AdminsTab({
 }) {
   return (
     <div className="space-y-4 animate-in fade-in pb-12">
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+      <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
         <div className="flex items-center space-x-3 mb-2">
           <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
@@ -36,7 +36,7 @@ export default function AdminsTab({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+      <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
         <h4 className="font-extrabold text-ink text-xs uppercase tracking-wider mb-3 flex items-center space-x-1.5">
           <UserPlus className="w-4 h-4 text-accent" />
           <span>Yangi Super Admin Qo&apos;shish</span>
@@ -82,7 +82,7 @@ export default function AdminsTab({
           <button
             type="submit"
             disabled={isAddingAdmin || !newAdminTgId.trim()}
-            className="w-full py-3 bg-primary hover:bg-primary-hover text-ink font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50"
+            className="w-full py-3 bg-primary hover:bg-primary-hover text-on-primary font-black text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             <span>{isAddingAdmin ? "Qo'shilmoqda..." : "+ Super Admin qo'shish"}</span>
@@ -90,7 +90,7 @@ export default function AdminsTab({
         </form>
       </div>
 
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+      <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
         <h4 className="font-extrabold text-ink text-xs uppercase tracking-wider mb-3">
           Faol Super Adminlar ({superAdminsList.length})
         </h4>
@@ -108,7 +108,7 @@ export default function AdminsTab({
                 <div className="flex items-center space-x-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                      isOwner ? 'bg-amber-500 text-ink' : 'bg-blue-100 text-ink'
+                      isOwner ? 'bg-primary hover:bg-primary-hover text-on-primary' : 'bg-blue-100 text-ink'
                     }`}
                   >
                     {isOwner ? '👑' : '👤'}
@@ -119,7 +119,7 @@ export default function AdminsTab({
                         {admin.name || 'Admin'}
                       </span>
                       {isOwner && (
-                        <span className="text-xs bg-primary text-ink font-black px-1.5 py-0.2 rounded-full uppercase">
+                        <span className="text-xs bg-primary hover:bg-primary-hover text-on-primary font-black px-1.5 py-0.2 rounded-full uppercase">
                           Bosh Admin
                         </span>
                       )}

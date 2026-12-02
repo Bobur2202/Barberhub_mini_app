@@ -89,7 +89,7 @@ export default function TimePickerField({ label, value, onChange, icon, lang = '
             className={`px-2 py-0.5 rounded-md text-xs font-bold transition-all ${
               m === quickM
                 ? 'bg-amber-500 dark:bg-amber-500 text-slate-950 font-black shadow-2xs'
-                : 'bg-surface text-ink-2 hover:bg-slate-100 dark:hover:bg-slate-700 border border-border'
+                : 'bg-surface text-ink-2 hover:bg-surface-2 border border-border'
             }`}
           >
             :{quickM}

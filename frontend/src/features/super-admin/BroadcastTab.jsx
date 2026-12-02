@@ -13,7 +13,7 @@ export default function BroadcastTab({
   handleSendBroadcast,
 }) {
   return (
-    <div className="bg-white rounded-3xl p-5 shadow-sm border border-border space-y-4 animate-in fade-in">
+    <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border space-y-4 animate-in fade-in">
       <div className="flex items-center space-x-2 border-b border-border pb-3">
         <div className="w-9 h-9 rounded-2xl bg-amber-50 text-accent flex items-center justify-center font-bold">
           <Send className="w-5 h-5" />
@@ -79,7 +79,7 @@ export default function BroadcastTab({
 
         <div className="p-3 bg-blue-50/70 rounded-2xl border border-border text-xs text-ink-2">
           <span className="font-bold text-ink block mb-1">Telegramda ko&apos;rinishi:</span>
-          <div className="bg-white p-2.5 rounded-xl border border-border text-ink">
+          <div className="bg-surface p-2.5 rounded-xl border border-border text-ink">
             <p className="font-extrabold text-ink mb-1">📢 {broadcastTitle || 'Sarlavha'}</p>
             <p className="whitespace-pre-line text-xs">
               {broadcastMessage || "Xabar matni bu yerda ko'rinadi..."}
@@ -93,7 +93,7 @@ export default function BroadcastTab({
         <button
           type="submit"
           disabled={isSendingBroadcast || !broadcastMessage.trim()}
-          className="w-full py-3.5 bg-primary hover:bg-primary-hover text-ink font-black text-sm rounded-2xl shadow-md transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+          className="w-full py-3.5 bg-primary hover:bg-primary-hover text-on-primary font-black text-sm rounded-2xl shadow-md transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
           <span>{isSendingBroadcast ? 'Xabar tarqatilmoqda...' : '🚀 Xabarnomani barchaga yuborish'}</span>

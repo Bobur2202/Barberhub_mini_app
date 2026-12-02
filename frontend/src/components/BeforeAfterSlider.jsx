@@ -103,7 +103,7 @@ export default function BeforeAfterSlider({
           style={{ left: `calc(${sliderPosition}% - 2px)` }}
         >
           {/* Circular Handle */}
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white text-info shadow-lg border-2 border-primary flex items-center justify-center pointer-events-none">
+          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-surface text-info shadow-lg border-2 border-primary flex items-center justify-center pointer-events-none">
             <span className="text-[12px] font-black">⟷</span>
           </div>
         </div>

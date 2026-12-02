@@ -42,7 +42,7 @@ export default function FinanceTab(props) {
     <>
         <div className="px-4 mt-3 space-y-4 animate-in fade-in">
           {/* Kunlik Kassa & Statistika */}
-          <div className="bg-white rounded-3xl p-5 shadow-sm border border-border">
+          <div className="bg-surface rounded-3xl p-5 shadow-sm border border-border">
             <div className="flex items-center justify-between mb-3 border-b border-border pb-2.5">
               <div className="flex items-center space-x-1.5">
                 <DollarSign className="w-4 h-4 text-success" />
@@ -110,7 +110,7 @@ export default function FinanceTab(props) {
           {/* 5. SaaS Obuna & 14 kunlik Sinov Davri */}
           <div className="bg-gradient-to-br from-info to-info-dark rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold bg-primary text-ink px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
+              <span className="text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center space-x-1 shadow-sm">
                 <Sparkles className="w-3 h-3" />
                 <span>{t.trial_badge}</span>
               </span>
@@ -142,7 +142,7 @@ export default function FinanceTab(props) {
 
               <button
                 onClick={() => setShowPaymentModal(true)}
-                className="px-4 py-2 bg-primary hover:bg-primary-hover text-ink font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
+                className="px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
               >
                 {t.renew_subscription}
               </button>
@@ -211,7 +211,7 @@ export default function FinanceTab(props) {
             </div>
 
             {/* Telegram ID Protection Card */}
-            <div className="p-3.5 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-border dark:border-slate-700 flex items-start space-x-3">
+            <div className="p-3.5 bg-blue-50/70 dark:bg-slate-800/80 rounded-2xl border border-border flex items-start space-x-3">
               <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs">
                 <Smartphone className="w-4 h-4" />
               </div>
