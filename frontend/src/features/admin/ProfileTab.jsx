@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { updateBarberProfile } from '../../services/api';
 import { hapticFeedback } from '../../utils/haptics';
+import LocationPickerModal from '../../components/LocationPickerModal';
 
 export default function ProfileTab(props) {
   const {
@@ -42,6 +43,7 @@ export default function ProfileTab(props) {
   const [coords, setCoords] = useState(barberProfile?.coordinates || null);
   const [isLocating, setIsLocating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showMapPicker, setShowMapPicker] = useState(false);
 
   useEffect(() => {
     setName(barberProfile?.name || '');
@@ -243,6 +245,15 @@ export default function ProfileTab(props) {
                 <Crosshair className="w-4 h-4" />
               )}
               <span>GPS</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowMapPicker(true)}
+              className="px-3 py-2.5 bg-primary/15 text-ink border border-primary/40 rounded-xl text-xs font-bold flex items-center space-x-1 shrink-0 active:scale-95 transition-all"
+              title={lang === 'ru' ? 'На карте' : lang === 'en' ? 'Map' : 'Xarita'}
+            >
+              <MapPin className="w-4 h-4 text-accent" />
+              <span>{lang === 'ru' ? 'Карта' : lang === 'en' ? 'Map' : 'Xarita'}</span>
             </button>
           </div>
           {coords?.lat != null && coords?.lng != null && (
@@ -486,6 +497,25 @@ export default function ProfileTab(props) {
           </button>
         </div>
       </div>
+
+      <LocationPickerModal
+        isOpen={showMapPicker}
+        initialLat={coords?.lat}
+        initialLng={coords?.lng}
+        lang={lang}
+        onSelect={(picked) => {
+          setCoords(picked);
+          hapticFeedback.notification('success');
+          showScheduleToast(
+            lang === 'ru'
+              ? 'Точка выбрана. Нажмите «Сохранить профиль».'
+              : lang === 'en'
+                ? 'Location selected. Press "Save profile".'
+                : 'Nuqta tanlandi. «Profilni saqlash» tugmasini bosing.'
+          );
+        }}
+        onClose={() => setShowMapPicker(false)}
+      />
     </div>
   );
 }

@@ -14,7 +14,7 @@ import {
 import { UZBEKISTAN_REGIONS } from '../data/regionsData';
 import { registerBarberBackend } from '../services/api';
 import { tgAlert } from '../utils/tgDialogs';
-import { openExternalUrl } from '../utils/openExternalUrl';
+import LocationPickerModal from '../components/LocationPickerModal';
 
 export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lang = 'uz' }) {
   const [barberName, setBarberName] = useState('');
@@ -29,6 +29,7 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
   const [address, setAddress] = useState('');
   const [coords, setCoords] = useState(null); // { lat, lng }
   const [isLocating, setIsLocating] = useState(false);
+  const [showMapPicker, setShowMapPicker] = useState(false);
   
   // Aloqa
   const [phone, setPhone] = useState('+998 ');
@@ -44,42 +45,10 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
     }
   };
 
-  // "Xaritadan tanlash" tugmasi bosilganda
+  // "Xaritadan tanlash" tugmasi bosilganda ichki interaktiv xaritani ochish
   const handleOpenMap = () => {
-    setIsLocating(true);
-
-    const openMapUrl = (lat, lng) => {
-      setCoords({ lat, lng });
-      setIsLocating(false);
-      // Agar manzil bo'sh bo'lsa, koordinatani avtomatik to'ldirish
-      if (!address) {
-        setAddress(`Geo: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
-      }
-      // Telefonning Google / Yandex Maps xarita dasturini ochish
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-      openExternalUrl(mapUrl);
-    };
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          openMapUrl(pos.coords.latitude, pos.coords.longitude);
-        },
-        (err) => {
-          console.warn("GPS olinmadi, tuman markazi ochilmoqda:", err.message);
-          const currentDistrict = currentRegion.districts.find(d => d.id === districtId);
-          const lat = currentDistrict?.lat || currentRegion.center.lat;
-          const lng = currentDistrict?.lng || currentRegion.center.lng;
-          openMapUrl(lat, lng);
-        },
-        { enableHighAccuracy: true, timeout: 6000 }
-      );
-    } else {
-      const currentDistrict = currentRegion.districts.find(d => d.id === districtId);
-      const lat = currentDistrict?.lat || currentRegion.center.lat;
-      const lng = currentDistrict?.lng || currentRegion.center.lng;
-      openMapUrl(lat, lng);
-    }
+    setIsLocating(false);
+    setShowMapPicker(true);
   };
 
   const handleSubmit = async (e) => {
@@ -302,6 +271,28 @@ export default function BarberRegisterScreen({ onRegisterSuccess, onBack, t, lan
           </form>
         </div>
       </div>
+
+      <LocationPickerModal
+        isOpen={showMapPicker}
+        initialLat={
+          coords?.lat ??
+          currentRegion.districts.find((d) => d.id === districtId)?.lat ??
+          currentRegion.center.lat
+        }
+        initialLng={
+          coords?.lng ??
+          currentRegion.districts.find((d) => d.id === districtId)?.lng ??
+          currentRegion.center.lng
+        }
+        lang={lang}
+        onSelect={(picked) => {
+          setCoords(picked);
+          if (!address) {
+            setAddress(`Geo: ${picked.lat.toFixed(5)}, ${picked.lng.toFixed(5)}`);
+          }
+        }}
+        onClose={() => setShowMapPicker(false)}
+      />
     </div>
   );
 }
