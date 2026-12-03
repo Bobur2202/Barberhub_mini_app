@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Camera, Clock, Calendar, Scissors, DollarSign } from 'lucide-react';
+import { Camera, Clock, Calendar, Scissors, DollarSign, User } from 'lucide-react';
 import { getTranslatedRole } from '../data/serviceTranslations';
 import { cancelBarberSubscription, createPayment } from '../services/api';
 import { usePlatformSettings } from '../contexts/PlatformSettingsContext';
@@ -13,6 +13,7 @@ import AppointmentsTab from '../features/admin/AppointmentsTab';
 import ScheduleTab from '../features/admin/ScheduleTab';
 import ServicesTab from '../features/admin/ServicesTab';
 import FinanceTab from '../features/admin/FinanceTab';
+import ProfileTab from '../features/admin/ProfileTab';
 import AdminModals from '../features/admin/AdminModals';
 
 export default function AdminDashboardScreen({
@@ -34,6 +35,7 @@ export default function AdminDashboardScreen({
 
   const [filterTab, setFilterTab] = useState('all');
   const [mainTab, setMainTab] = useState('appointments');
+  const [servicesSubTab, setServicesSubTab] = useState('services');
   const [appointmentsViewMode, setAppointmentsViewMode] = useState('list');
   const [scheduleSaveToast, setScheduleSaveToast] = useState('');
 
@@ -313,7 +315,10 @@ export default function AdminDashboardScreen({
               <div className="mt-2 flex items-center space-x-1.5 flex-wrap gap-y-1">
                 <button
                   type="button"
-                  onClick={() => setMainTab('schedule')}
+                  onClick={() => {
+                    setMainTab('services');
+                    setServicesSubTab('schedule');
+                  }}
                   className="inline-flex items-center space-x-1 bg-blue-50/80 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-info px-2.5 py-0.5 rounded-xl text-xs font-bold transition-colors border border-blue-200/60 dark:border-slate-700"
                 >
                   <Clock className="w-3 h-3 text-accent" />
@@ -349,11 +354,47 @@ export default function AdminDashboardScreen({
       )}
 
       {mainTab === 'appointments' && <AppointmentsTab {...sharedProps} />}
-      {mainTab === 'schedule' && <ScheduleTab {...sharedProps} />}
-      {mainTab === 'services' && <ServicesTab {...sharedProps} />}
+      {mainTab === 'services' && (
+        <div>
+          <div className="px-4 mt-3">
+            <div className="grid grid-cols-2 gap-1.5 bg-surface-2 p-1 rounded-2xl border border-border">
+              <button
+                type="button"
+                onClick={() => setServicesSubTab('services')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+                  servicesSubTab === 'services'
+                    ? 'bg-primary text-on-primary shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                <Scissors className="w-3.5 h-3.5" />
+                <span>{t.admin_nav_services || (lang === 'ru' ? 'Услуги' : lang === 'en' ? 'Services' : 'Xizmatlar')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setServicesSubTab('schedule')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+                  servicesSubTab === 'schedule'
+                    ? 'bg-primary text-on-primary shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>{t.admin_nav_schedule || (lang === 'ru' ? 'График' : lang === 'en' ? 'Schedule' : 'Grafik')}</span>
+              </button>
+            </div>
+          </div>
+          {servicesSubTab === 'services' ? (
+            <ServicesTab {...sharedProps} />
+          ) : (
+            <ScheduleTab {...sharedProps} />
+          )}
+        </div>
+      )}
       {mainTab === 'finance' && <FinanceTab {...sharedProps} />}
+      {mainTab === 'profile' && <ProfileTab {...sharedProps} />}
 
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-border px-3 py-2 z-40 shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-surface/95 backdrop-blur-md border-t border-border px-3 py-2 z-40 shadow-2xl">
         <div className="grid grid-cols-4 gap-1 text-center">
           <button
             type="button"
@@ -362,7 +403,7 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center relative ${
-              mainTab === 'appointments' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
+              mainTab === 'appointments' ? 'text-info font-black' : 'text-muted hover:text-ink-2'
             }`}
           >
             <div className="relative">
@@ -381,27 +422,11 @@ export default function AdminDashboardScreen({
           <button
             type="button"
             onClick={() => {
-              setMainTab('schedule');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'schedule' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
-            }`}
-          >
-            <Clock className="w-5 h-5" />
-            <span className="text-xs mt-0.5">
-              {t.admin_nav_schedule || (lang === 'ru' ? 'График' : lang === 'en' ? 'Schedule' : 'Grafik')}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
               setMainTab('services');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'services' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
+              mainTab === 'services' ? 'text-info font-black' : 'text-muted hover:text-ink-2'
             }`}
           >
             <Scissors className="w-5 h-5" />
@@ -417,12 +442,28 @@ export default function AdminDashboardScreen({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
-              mainTab === 'finance' ? 'text-info font-black' : 'text-muted hover:text-ink-2 dark:hover:text-slate-200'
+              mainTab === 'finance' ? 'text-info font-black' : 'text-muted hover:text-ink-2'
             }`}
           >
             <DollarSign className="w-5 h-5" />
             <span className="text-xs mt-0.5">
               {t.admin_nav_finance || (lang === 'ru' ? 'Касса' : lang === 'en' ? 'Cash' : 'Kassa')}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMainTab('profile');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`py-1 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center ${
+              mainTab === 'profile' ? 'text-info font-black' : 'text-muted hover:text-ink-2'
+            }`}
+          >
+            <User className="w-5 h-5" />
+            <span className="text-xs mt-0.5">
+              {lang === 'ru' ? 'Профиль' : lang === 'en' ? 'Profile' : 'Profil'}
             </span>
           </button>
         </div>

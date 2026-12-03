@@ -803,6 +803,41 @@ class SalonPhotoAdd(BaseModel):
     photo_url: str
 
 
+class BarberProfileUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    role: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    bio: Optional[str] = Field(default=None, max_length=1000)
+    phone: Optional[str] = Field(default=None, max_length=32)
+    address: Optional[str] = Field(default=None, min_length=1, max_length=255)
+    coordinates: Optional[dict] = None
+
+
+@app.put("/api/barbers/{barber_id}/profile", response_model=Barber)
+async def update_barber_profile(
+    barber_id: str,
+    data: BarberProfileUpdate,
+    user: dict = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Ustaning shaxsiy profil ma'lumotlarini (ism, bio, telefon, manzil, GPS) yangilash."""
+    barber = await get_barber_for_owner(barber_id, user, db)
+    if data.name is not None:
+        barber.name = data.name.strip()
+    if data.role is not None:
+        barber.role = data.role.strip()
+    if data.bio is not None:
+        barber.bio = data.bio.strip()
+    if data.phone is not None:
+        barber.phone = data.phone.strip()
+    if data.address is not None:
+        barber.address = data.address.strip()
+    if data.coordinates is not None:
+        barber.coordinates = data.coordinates
+    await db.commit()
+    await db.refresh(barber)
+    return barber_service.barber_orm_to_schema(barber)
+
+
 @app.put("/api/barbers/{barber_id}/work-hours")
 async def update_work_hours(
     barber_id: str,

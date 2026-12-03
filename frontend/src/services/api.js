@@ -136,6 +136,16 @@ export async function registerBarberBackend(barberData) {
 }
 
 /**
+ * 6b. Usta profilini (ism, bio, telefon, manzil, GPS) yangilash
+ */
+export async function updateBarberProfile(barberId, profileData) {
+  return apiFetch(`/barbers/${encodeURIComponent(barberId)}/profile`, {
+    method: 'PUT',
+    body: JSON.stringify(profileData),
+  });
+}
+
+/**
  * 7. Usta akkauntini o'chirish
  */
 export async function deleteBarberAccount(barberId) {
