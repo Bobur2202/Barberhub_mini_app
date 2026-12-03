@@ -1016,7 +1016,7 @@ async def get_super_admin_stats(
         b_info = {
             "id": b.id,
             "name": b.name,
-            "phone": b.phone or "+998 90 123 45 67",
+            "phone": b.phone or "",
             "address": b.address,
             "trial_days_left": b.trial_days_left,
             "subscription_status": b.subscription_status,

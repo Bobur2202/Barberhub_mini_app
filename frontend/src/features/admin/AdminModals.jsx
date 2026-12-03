@@ -950,7 +950,7 @@ export default function AdminModals(props) {
                     BARBERHUB POS
                   </div>
                   <div className="text-xs text-muted font-sans mt-0.5">
-                    {barberProfile.name || "Sardor Karimov"}
+                    {barberProfile?.name || ""}
                   </div>
                   <div className="text-xs text-muted mt-0.5">
                     {dateStr} | {timeStr}

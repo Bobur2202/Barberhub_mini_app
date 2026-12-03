@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Camera, Clock, Calendar, Scissors, DollarSign, User } from 'lucide-react';
 import { getTranslatedRole } from '../data/serviceTranslations';
 import { cancelBarberSubscription, createPayment } from '../services/api';
@@ -87,19 +87,13 @@ export default function AdminDashboardScreen({
     setTimeout(() => setScheduleSaveToast(''), 3500);
   }, []);
 
-  const [barberProfile, setBarberProfile] = useState(() => {
-    if (currentBarber) return currentBarber;
-    return {
-      id: 'barber-2',
-      name: 'Sardor Karimov',
-      role: 'Erkaklar sartaroshi',
-      address: "Toshkent, Yunusobod, Amir Temur shoh ko'chasi 107",
-      avatar:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250',
-      workHours: { start: '09:00', end: '22:00' },
-      salonPhotos: [],
-    };
-  });
+  const [barberProfile, setBarberProfile] = useState(() => currentBarber || {});
+
+  useEffect(() => {
+    if (currentBarber) {
+      setBarberProfile(currentBarber);
+    }
+  }, [currentBarber]);
 
   const updateProfileData = useCallback(
     (newData) => {
@@ -209,7 +203,7 @@ export default function AdminDashboardScreen({
     lang,
     barberProfile,
     setBarberProfile,
-    barberDisplayName: barberProfile.name || 'Sardor Karimov',
+    barberDisplayName: barberProfile?.name || '',
     updateProfileData,
     ...appts,
     filteredAppointments,

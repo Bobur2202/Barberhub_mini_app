@@ -1,25 +1,14 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { tgConfirm } from '../../utils/tgDialogs';
 
 export function useServices({ barberProfile, updateProfileData, t }) {
-  const [servicesList, setServicesList] = useState(
-    barberProfile?.services?.length
-      ? barberProfile.services
-      : [
-          { id: '1', name: 'Soch kesish va turmaklash', price: 60000, duration: '40 daq', isPromo: false },
-          { id: '2', name: 'Soch va soqol parvarishi', price: 90000, duration: '60 daq', isPromo: false },
-          {
-            id: '3',
-            name: 'Talabalar uchun (Chegirma)',
-            price: 45000,
-            oldPrice: 60000,
-            duration: '35 daq',
-            isPromo: true,
-            promoBadge: 'Talabalik guvohnomasi bilan',
-          },
-          { id: '4', name: 'Fade & Crop soch kesish', price: 55000, duration: '45 daq', isPromo: false },
-        ]
-  );
+  const [servicesList, setServicesList] = useState(() => barberProfile?.services || []);
+
+  useEffect(() => {
+    if (Array.isArray(barberProfile?.services)) {
+      setServicesList(barberProfile.services);
+    }
+  }, [barberProfile?.id, barberProfile?.services]);
 
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [editingServiceId, setEditingServiceId] = useState(null);

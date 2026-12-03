@@ -323,7 +323,7 @@ export default function BillingTab({
                       )}
                     </h4>
                     <span className="text-xs text-muted block">
-                      {b.phone || '+998 90 123 45 67'}
+                      {b.phone || '—'}
                     </span>
                   </div>
                 </div>

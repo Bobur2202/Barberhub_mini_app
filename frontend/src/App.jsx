@@ -44,6 +44,7 @@ function AppShell() {
     currentBarberProfile,
     setCurrentBarberProfile,
     isSuperAdminUser,
+    authReady,
     hasTelegramAuth,
     logout,
     deleteAccount,
@@ -383,14 +384,20 @@ function AppShell() {
           <Route
             path="/admin"
             element={
-              <AdminDashboardScreen
-                t={t}
-                lang={lang}
-                currentBarber={currentBarberProfile}
-                onUpdateProfile={(updated) => setCurrentBarberProfile(updated)}
-                onLogout={handleLogout}
-                onDeleteAccount={handleDeleteAccount}
-              />
+              !authReady && !currentBarberProfile ? (
+                <RouteSkeleton />
+              ) : !currentBarberProfile ? (
+                <Navigate to="/register" replace />
+              ) : (
+                <AdminDashboardScreen
+                  t={t}
+                  lang={lang}
+                  currentBarber={currentBarberProfile}
+                  onUpdateProfile={(updated) => setCurrentBarberProfile(updated)}
+                  onLogout={handleLogout}
+                  onDeleteAccount={handleDeleteAccount}
+                />
+              )
             }
           />
           <Route
