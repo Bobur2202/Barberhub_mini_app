@@ -928,7 +928,7 @@ async def get_super_admin_stats(
     user: dict = Depends(require_super_admin),
     db: AsyncSession = Depends(get_db),
 ):
-    all_barbers = await barber_service.list_barbers(db)
+    all_barbers = await barber_service.list_barbers(db, only_verified=False)
     from sqlalchemy import select
     from db.models import AppointmentORM
     res_apts = await db.execute(select(AppointmentORM))

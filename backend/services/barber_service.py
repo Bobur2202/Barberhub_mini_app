@@ -98,12 +98,14 @@ def _is_actively_promoted(b: BarberORM) -> bool:
         return bool(b.is_promoted)
 
 
-async def list_barbers(db: AsyncSession, query: Optional[str] = None) -> list[Barber]:
-    stmt = (
-        select(BarberORM)
-        .options(selectinload(BarberORM.services), selectinload(BarberORM.reviews))
-        .where(BarberORM.is_verified.is_(True))
+async def list_barbers(
+    db: AsyncSession, query: Optional[str] = None, only_verified: bool = True
+) -> list[Barber]:
+    stmt = select(BarberORM).options(
+        selectinload(BarberORM.services), selectinload(BarberORM.reviews)
     )
+    if only_verified:
+        stmt = stmt.where(BarberORM.is_verified.is_(True))
     result = await db.execute(stmt)
     rows = result.scalars().all()
     rows_sorted = sorted(
