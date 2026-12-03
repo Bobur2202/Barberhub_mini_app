@@ -804,11 +804,11 @@ class SalonPhotoAdd(BaseModel):
 
 
 class BarberProfileUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1, max_length=120)
-    role: Optional[str] = Field(default=None, min_length=1, max_length=120)
-    bio: Optional[str] = Field(default=None, max_length=1000)
-    phone: Optional[str] = Field(default=None, max_length=32)
-    address: Optional[str] = Field(default=None, min_length=1, max_length=255)
+    name: Optional[str] = PydanticField(default=None, min_length=1, max_length=120)
+    role: Optional[str] = PydanticField(default=None, min_length=1, max_length=120)
+    bio: Optional[str] = PydanticField(default=None, max_length=1000)
+    phone: Optional[str] = PydanticField(default=None, max_length=32)
+    address: Optional[str] = PydanticField(default=None, min_length=1, max_length=255)
     coordinates: Optional[dict] = None
 
 
