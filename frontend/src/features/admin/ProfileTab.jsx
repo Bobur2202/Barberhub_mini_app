@@ -423,30 +423,36 @@ export default function ProfileTab(props) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleActivatePromoted}
-          disabled={barberProfile.is_promoted}
-          className={`w-full py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-2 shadow-sm ${
-            barberProfile.is_promoted
-              ? 'bg-success-bg text-success border border-success/30 cursor-default'
-              : 'bg-primary hover:bg-primary-hover text-on-primary active:scale-98'
-          }`}
-        >
-          <span>
-            {barberProfile.is_promoted
-              ? lang === 'ru'
-                ? 'Реклама активна'
+        {barberProfile.is_promoted ? (
+          <div className="w-full py-3 px-4 rounded-xl text-xs font-black bg-success-bg text-success border border-success/30 text-center">
+            {lang === 'ru' ? 'Реклама активна' : lang === 'en' ? 'Promotion Active' : 'Reklama Faol'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleActivatePromoted('click')}
+              className="py-3 px-3 rounded-xl text-xs font-black bg-primary hover:bg-primary-hover text-on-primary transition-all shadow-sm active:scale-98"
+            >
+              {lang === 'ru'
+                ? 'Через Click'
                 : lang === 'en'
-                  ? 'Promotion Active'
-                  : 'Reklama Faol'
-              : lang === 'ru'
-                ? 'Оплатить рекламу (Telegram Stars)'
+                  ? 'Pay with Click'
+                  : 'Click orqali yoqish'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleActivatePromoted('payme')}
+              className="py-3 px-3 rounded-xl text-xs font-black bg-info-bg hover:brightness-95 text-info border border-info/30 transition-all shadow-sm active:scale-98"
+            >
+              {lang === 'ru'
+                ? 'Через Payme'
                 : lang === 'en'
-                  ? 'Promote via Telegram Stars'
-                  : 'Telegram Stars orqali Reklama yoqish'}
-          </span>
-        </button>
+                  ? 'Pay with Payme'
+                  : 'Payme orqali yoqish'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 5. Akkaunt va Xavfsizlik */}

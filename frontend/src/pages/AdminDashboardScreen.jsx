@@ -78,7 +78,7 @@ export default function AdminDashboardScreen({
   };
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('telegram_stars');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('click');
   const [selectedPlanId, setSelectedPlanId] = useState('monthly');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
@@ -118,10 +118,16 @@ export default function AdminDashboardScreen({
     setShowAvatarModal(false);
   };
 
-  const handleActivatePromoted = async () => {
+  const handleActivatePromoted = async (provider = 'click') => {
+    const chosenProvider = ['click', 'payme'].includes(provider) ? provider : 'click';
+    const providerLabel = chosenProvider === 'payme' ? 'Payme' : 'Click';
     const price = (platformSettings.vip_boost_price || 40000).toLocaleString();
     const ok = await tgConfirm(
-      `Katalogda TOP-1 Reklama (Promoted) xizmati uchun Telegram Stars to'lov oynasini ochamizmi? (Standart narx: ${price} UZS)`
+      lang === 'ru'
+        ? `Открыть оплату TOP-1 Рекламы через ${providerLabel}? (Цена: ${price} UZS)`
+        : lang === 'en'
+          ? `Open ${providerLabel} payment for TOP-1 Promotion? (Price: ${price} UZS)`
+          : `Katalogda TOP-1 Reklama (Promoted) xizmati uchun ${providerLabel} orqali to'lov oynasini ochamizmi? (Narx: ${price} UZS)`
     );
     if (!ok) {
       return;
@@ -132,15 +138,17 @@ export default function AdminDashboardScreen({
         barberId: barberProfile.id,
         purpose: 'promotion',
         planId: 'promo_7d',
-        provider: 'telegram_stars',
+        provider: chosenProvider,
       });
       if (res?.invoice_url) {
-        if (window.Telegram?.WebApp?.openInvoice) {
-          window.Telegram.WebApp.openInvoice(res.invoice_url);
-        } else {
-          openExternalUrl(res.invoice_url);
-        }
-        showScheduleToast("To'lov havolasi ochildi. To'lov tasdiqlangach Reklama avtomatik yoqiladi.");
+        openExternalUrl(res.invoice_url);
+        showScheduleToast(
+          lang === 'ru'
+            ? 'Ссылка на оплату открыта. После оплаты реклама включится автоматически.'
+            : lang === 'en'
+              ? 'Payment link opened. Promotion activates automatically after payment.'
+              : "To'lov havolasi ochildi. To'lov tasdiqlangach Reklama avtomatik yoqiladi."
+        );
       }
     } catch (err) {
       showScheduleToast(err?.message || "To'lovni boshlab bo'lmadi.");
@@ -150,9 +158,9 @@ export default function AdminDashboardScreen({
   const handleProcessSubscriptionPayment = async () => {
     setIsProcessingPayment(true);
     try {
-      const provider = ['telegram_stars', 'click', 'payme'].includes(selectedPaymentMethod)
+      const provider = ['click', 'payme'].includes(selectedPaymentMethod)
         ? selectedPaymentMethod
-        : 'telegram_stars';
+        : 'click';
       const res = await createPayment({
         barberId: barberProfile.id,
         purpose: 'subscription',
@@ -160,11 +168,7 @@ export default function AdminDashboardScreen({
         provider,
       });
       if (res?.invoice_url) {
-        if (provider === 'telegram_stars' && window.Telegram?.WebApp?.openInvoice) {
-          window.Telegram.WebApp.openInvoice(res.invoice_url);
-        } else {
-          openExternalUrl(res.invoice_url);
-        }
+        openExternalUrl(res.invoice_url);
         setShowPaymentModal(false);
         showScheduleToast("To'lov havolasi ochildi. Tasdiqlangach obuna faollashadi.");
       }

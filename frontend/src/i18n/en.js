@@ -94,7 +94,6 @@ export default {
   "pay_with_click": "Click Up",
   "pay_with_uzum": "Uzum Bank",
   "pay_with_paynet": "Paynet",
-  "pay_with_stars": "Telegram Stars ⭐️",
   "per_month": "per month",
   "my_services_title": "My Services & Pricing",
   "btn_new_service": "New Service",

@@ -275,7 +275,7 @@ export async function cancelBarberSubscription(barberId) {
   });
 }
 
-export async function createPayment({ barberId, purpose = 'subscription', planId = 'monthly', provider = 'telegram_stars' }) {
+export async function createPayment({ barberId, purpose = 'subscription', planId = 'monthly', provider = 'click' }) {
   return apiFetch('/payments', {
     method: 'POST',
     body: JSON.stringify({
