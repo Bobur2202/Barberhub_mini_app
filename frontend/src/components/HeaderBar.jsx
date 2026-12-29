@@ -1,6 +1,12 @@
-import React from 'react';
-import { Scissors, Crown, Sun, Moon } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Scissors, Crown, Sun, Moon, ChevronDown, Check } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptics';
+
+const LANG_OPTIONS = [
+  { code: 'uz', short: 'UZ', label: "O'zbekcha" },
+  { code: 'ru', short: 'RU', label: 'Русский' },
+  { code: 'en', short: 'EN', label: 'English' },
+];
 
 export default function HeaderBar({ 
   lang, 
@@ -11,6 +17,22 @@ export default function HeaderBar({
   isDarkMode, 
   onToggleTheme 
 }) {
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target)) {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [langMenuOpen]);
+
+  const activeLang = LANG_OPTIONS.find((item) => item.code === lang) || LANG_OPTIONS[0];
+
   return (
     <div className="bg-surface/95 backdrop-blur-md sticky top-0 z-50 border-b border-border px-4 py-2.5 flex items-center justify-between shadow-2xs transition-colors">
       {/* Brand logo / name */}
@@ -67,40 +89,47 @@ export default function HeaderBar({
           </button>
         )}
 
-        <div className="relative flex items-center bg-surface-2 rounded-full p-0.5 border border-border">
+        <div className="relative" ref={langMenuRef}>
           <button
+            type="button"
             onClick={() => {
               hapticFeedback.selection();
-              setLang('uz');
+              setLangMenuOpen((prev) => !prev);
             }}
-            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
-              lang === 'uz' ? 'bg-primary text-on-primary shadow' : 'text-ink-2 hover:text-ink'
-            }`}
+            aria-label="Language"
+            aria-expanded={langMenuOpen}
+            className="flex items-center space-x-1 px-2 py-1 rounded-full bg-surface-2 hover:bg-border border border-border text-xs font-bold text-ink transition-colors"
           >
-            UZ
+            <span>{activeLang.short}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-muted transition-transform ${langMenuOpen ? 'rotate-180' : ''}`} />
           </button>
-          <button
-            onClick={() => {
-              hapticFeedback.selection();
-              setLang('ru');
-            }}
-            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
-              lang === 'ru' ? 'bg-primary text-on-primary shadow' : 'text-ink-2 hover:text-ink'
-            }`}
-          >
-            RU
-          </button>
-          <button
-            onClick={() => {
-              hapticFeedback.selection();
-              setLang('en');
-            }}
-            className={`px-2 py-0.5 text-xs font-bold rounded-full transition-all ${
-              lang === 'en' ? 'bg-primary text-on-primary shadow' : 'text-ink-2 hover:text-ink'
-            }`}
-          >
-            EN
-          </button>
+
+          {langMenuOpen && (
+            <div className="absolute right-0 mt-1.5 w-32 bg-surface border border-border rounded-xl shadow-lg p-1 z-50">
+              {LANG_OPTIONS.map((item) => {
+                const isSelected = lang === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => {
+                      hapticFeedback.selection();
+                      setLang(item.code);
+                      setLangMenuOpen(false);
+                    }}
+                    className={`w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors ${
+                      isSelected
+                        ? 'bg-primary/15 text-ink font-bold'
+                        : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-accent" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
